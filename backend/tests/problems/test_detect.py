@@ -98,6 +98,40 @@ async def test_what_hangs_now_is_opened_at_once(world: SyncWorld) -> None:
     )
 
 
+async def test_what_sonarr_cannot_match_is_asked_of_sonarr(world: SyncWorld) -> None:
+    # Sonarr's entry for a series it does not know has no series, season or episode, so only
+    # the queue it stands in says whose it is.
+    async with world.session_factory() as session:
+        sonarr = (
+            await session.scalars(select(Connection).where(Connection.kind == ServiceKind.SONARR))
+        ).one()
+        session.add(
+            QueueItem(
+                connection_id=sonarr.id,
+                service_id=999,
+                download_id="unknown-series",
+                release="Some.Unknown.Show.S01.1080p.WEB.h264-DEMO",
+                status="completed",
+                tracked_state="importBlocked",
+                tracked_status="warning",
+                messages=["Series title mismatch; automatic import is not possible."],
+                protocol="torrent",
+                size_bytes=1000,
+                size_left_bytes=0,
+                progress=1.0,
+            )
+        )
+        await session.commit()
+
+    await detect(world)
+
+    row = next(r for r in await problems(world) if r.download_id == "unknown-series")
+    assert row.data["service"] == "sonarr"
+    events = await problem_events(world)
+    said = [event.message or "" for event in events if "Some.Unknown.Show" in (event.message or "")]
+    assert said and said[0].startswith("Sonarr weiß nicht, wohin")
+
+
 async def test_an_opened_intervention_says_why_in_the_history(world: SyncWorld) -> None:
     await detect(world)
 
