@@ -8,6 +8,72 @@ Diese Datei wird nicht von Hand bearbeitet: Jeder Pull Request legt einen Schnip
 
 ## Unveröffentlicht
 
+## 0.6.0 – 2026-12-22
+
+Problemmeldungen aus Seerr, der Fortschritt beim Jellyfin-Scan, Aufräumen auch für Titel, die nur in
+Jellyfin liegen, und viele Korrekturen aus einer Durchsicht der App. Drei Migrationen (0013 bis 0015);
+Filmarr legt vorher selbst eine Kopie der Datenbank an.
+
+### Neu
+
+- **Fortschritt beim Jellyfin-Scan.** Nach „Jellyfin scannen lassen“ zeigen die Karten unter
+  „Eingriffe“ und auf der Titelseite, wie weit der Scan ist. Ist er vorbei, liest Filmarr sofort
+  nach. Fehlt der Titel dann immer noch, steht das auf der Karte.
+- **Problemmeldungen aus Seerr.** Was in Seerr über „Problem melden“ offen ist, steht jetzt unter
+  „Eingriffe“, mit dem Text der Meldung. Von dort lässt sich antworten, als erledigt melden,
+  ein anderes Release laden oder Untertitel neu suchen.
+- **Neue Folgen, die nicht in Jellyfin ankommen.** Hat Sonarr eine Folge importiert, die Jellyfin
+  nach 30 Minuten (einstellbar) nicht zeigt, gibt es dafür jetzt einen Eingriff mit
+  „Bibliothek scannen“.
+- **Statistik zeigt den Anteil in Prozent.** Bei „Belegt“ steht neben den GB, wie viel Prozent
+  der Festplatte Filme und Serien zusammen belegen, und darunter der Anteil je für Filme und
+  Serien.
+
+### Geändert
+
+- **Aufräumen** und **Nicht mehr angeschaut** prüfen jetzt auch Filme und Serien, die nur in Jellyfin liegen. Löschen lassen sie sich nur in Jellyfin; die Zeile führt dorthin. Bei Filmen zählt für „seit wann da“ auch das Datum aus Jellyfin. Die Größen kommen mit dem nächsten vollen Abgleich der Mediathek.
+- **Update-Hinweis ohne Token.** Für ein öffentliches Repository fragt Filmarr GitHub ohne
+  Token; das Feld „GitHub-Token“ ist nur noch nötig, wenn das Repository nicht öffentlich ist.
+  Hinweise und Anleitungen sagen das jetzt so.
+- **Fehlende Untertitel** sind nur noch ein Eingriff mit Zahl und Sprachen statt einer Karte und
+  Meldung je Titel. 0 Stunden bei „Untertitel fehlen seit“ schaltet ihn ab.
+- **Aufräumen** schlägt nichts vor, was Jellyfin nicht zeigt, und pausiert, wenn „Wiedergaben
+  mitschreiben“ aus ist oder der Stand aus Jellyfin zwei Tage alt ist. Die Seite sagt, warum.
+- Vor „Sperren und neu suchen“ und „Anderes Release laden“ steht jetzt, dass die geladenen
+  Dateien gelöscht werden. „Trotzdem importieren“ nennt die Dateien, die dabei ersetzt werden.
+- **Ultrawide-Monitore.** Ab 2000 px Breite nutzt Filmarr den Platz: Der Inhalt steht mittig,
+  Listen, Übersicht und Einstellungen verteilen sich auf mehrere Spalten. Auf kleineren
+  Bildschirmen ändert sich nichts.
+
+### Behoben
+
+- Ein Film, der lange in Radarr stand und erst vor Kurzem geladen wurde, gilt nicht mehr als alt: Es zählt, seit wann die Datei da ist.
+- Gab es bei **Aufräumen** keinen Vorschlag, stand dort nur „Keine Vorschläge mit diesen Filtern“. Jetzt sagt die Seite, wie viele Filme oder Serien geprüft wurden und warum keiner passt.
+- Hörbücher in einer Kategorie von Radarr oder Sonarr erscheinen nicht mehr als „Import hängt“.
+  Der Schutz aus 0.4.0 blendete nur Downloads außerhalb dieser Kategorien aus. Lag ein Hörbuch
+  selbst in der Kategorie `radarr` (von Hand dorthin gelegt oder früher dort geladen), zeigte
+  Filmarr es weiter, und „Download entfernen“ hätte seine Dateien gelöscht. Jetzt sieht Filmarr
+  bei qBittorrent in die Dateiliste jedes Torrents, zu dem Radarr oder Sonarr keinen Titel
+  kennen: Enthält er nur Audio- oder Buchdateien und kein Video, ist er kein Film und keine
+  Serie, und seine Karte verschwindet von allein. Unbekannte Filme und Serien bleiben sichtbar.
+  Bei SABnzbd gilt weiter nur die Regel mit den Kategorien.
+- **Filme aus Sammlungen.** Filme und Serien, die in Jellyfin zu einer Sammlung gehören, sah Filmarr nicht. Sie standen als „nicht in Jellyfin“ unter „Eingriffe“,
+  obwohl Jellyfin sie längst hatte. Nach dem Update klärt sich das beim nächsten Abgleich von
+  selbst.
+- Jedes weitere „Jellyfin scannen lassen“ hat den laufenden Scan abgebrochen und von vorn
+  begonnen. Jetzt läuft er einfach weiter.
+- Kinofilme, die Radarr noch gar nicht sucht, standen als „Gesucht“ und „Nichts gefunden“ da.
+  Jetzt sind sie angekündigt, bis Radarr sie sucht.
+- Fand sich für eine angefragte Staffel nichts, gab es keinen Eingriff, sobald die Serie schon
+  andere Folgen hatte.
+- Gelöschte Titel mit alter Anfrage blieben „Freigegeben“.
+- Die Kachel „In Jellyfin“ auf der Übersicht zählt jetzt, was die Liste dahinter zeigt.
+- Auf der Titelseite steht, an welchem Schritt ein Titel wartet, statt „läuft“; die Systemseite
+  und der Verlauf nennen Aufgaben und Aktionen beim Namen.
+- Downloads, die Sonarr keiner Serie zuordnen kann, standen unter „Eingriffe“ als Radarr. Dadurch
+  fragten „Download entfernen“, „Import neu versuchen“ und „Sperren und neu suchen“ den falschen
+  Dienst.
+
 ## 0.5.0 – 2026-12-16
 
 ### Neu
