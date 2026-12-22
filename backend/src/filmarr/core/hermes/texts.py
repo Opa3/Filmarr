@@ -216,6 +216,7 @@ _DE: dict[str, str] = {
     "decision.working": (
         "Daran wird gerade gearbeitet ({option}); erledigt es sich, verschwindet der Eingriff."
     ),
+    "decision.scan_share": "Der Scan ist bei {percent} %.",
     "decision.failed": "Der letzte Versuch ({option}) ging nicht: {error}",
     "decision.snoozed": "Zurückgestellt, noch {span}.",
     "decision.closed": "Dieser Eingriff ist erledigt.",
@@ -276,6 +277,7 @@ _DE: dict[str, str] = {
     "done.decline_reason": "Die Anfrage für {title} ist abgelehnt. Grund: {reason}",
     "done.retry_request": "Seerr gibt die Anfrage für {title} erneut an {manager}.",
     "done.scan_library": "Jellyfin durchsucht jetzt seine Bibliotheken.",
+    "done.scan_joined": "Jellyfin durchsucht seine Bibliotheken bereits, der Scan läuft weiter.",
     "done.search_subtitles": "Bazarr sucht die fehlenden Untertitel für {title} erneut.",
     "done.check_service.ok": "{service} ist wieder erreichbar.",
     "done.check_service.failed": "{service} ist weiterhin nicht erreichbar.",
@@ -574,6 +576,7 @@ _EN: dict[str, str] = {
     "decision.working": (
         "This is being worked on ({option}); once it is done, the intervention goes away."
     ),
+    "decision.scan_share": "The scan is at {percent} %.",
     "decision.failed": "The last try ({option}) did not work: {error}",
     "decision.snoozed": "Put off, for another {span}.",
     "decision.closed": "This intervention is resolved.",
@@ -634,6 +637,7 @@ _EN: dict[str, str] = {
     "done.decline_reason": "The request for {title} is declined. Reason: {reason}",
     "done.retry_request": "Seerr hands the request for {title} to {manager} again.",
     "done.scan_library": "Jellyfin is scanning its libraries now.",
+    "done.scan_joined": "Jellyfin is already scanning its libraries, that scan goes on.",
     "done.search_subtitles": "Bazarr searches the missing subtitles for {title} again.",
     "done.check_service.ok": "{service} is reachable again.",
     "done.check_service.failed": "{service} is still not reachable.",

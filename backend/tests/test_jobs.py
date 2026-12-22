@@ -947,6 +947,7 @@ async def test_the_handlers_of_this_version_register_themselves(
         "playback.hook",
         "playback.purge",
         "problems.detect",
+        "problems.scan",
         "problems.services",
         "quality.sync",
         "subtitles.recheck",

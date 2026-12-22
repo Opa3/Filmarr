@@ -13,6 +13,7 @@ Endpoints used:
 - ``GET  /Users``                   accounts with their last activity
 - ``GET  /System/ActivityLog/Entries`` the activity log: who started and stopped what, when
 - ``POST /Library/Refresh``         scan all libraries
+- ``GET  /ScheduledTasks``          how far that scan is, and how the last one ended
 - ``POST /Items/{id}/Refresh``      scan one library, look at one entry again
 
 The API key travels in ``Authorization: MediaBrowser Token="..."``. Jellyfin switches the older
@@ -52,6 +53,7 @@ from filmarr.integrations.mediaserver.base import (
     ActivityEntry,
     ActivityKind,
     LibraryKind,
+    LibraryScan,
     MediaEventKind,
     MediaItem,
     MediaKind,
@@ -63,6 +65,7 @@ from filmarr.integrations.mediaserver.base import (
     Page,
     PlaybackSession,
     PlayMethod,
+    ScanResult,
     WatchState,
 )
 from filmarr.logging import register_secret
@@ -76,6 +79,10 @@ _KINDS = {name: kind for kind, name in _ITEM_TYPES.items()}
 _KINDS_LOWER = {name.lower(): kind for name, kind in _KINDS.items()}
 _EVENTS = {kind.value.lower(): kind for kind in MediaEventKind}
 _ACTIVITIES = {kind.value: kind for kind in ActivityKind if kind is not ActivityKind.OTHER}
+
+_SCAN_TASK = "RefreshLibrary"
+"""Key of the scheduled task behind ``POST /Library/Refresh``. Its name is translated."""
+_SCAN_RESULTS = {result.value: result for result in ScanResult}
 
 _ITEM_FIELDS = "ProviderIds,DateCreated,Path"
 """What Jellyfin only sends on request. Name, year, type and runtime always come."""
@@ -185,6 +192,18 @@ class _WireActivity(_Wire):
 class _WireActivities(_Wire):
     items: list[_WireActivity] = Field(alias="Items")
     total: int | None = Field(default=None, alias="TotalRecordCount")
+
+
+class _WireTaskResult(_Wire):
+    end_time: str | None = Field(default=None, alias="EndTimeUtc")
+    status: str | None = Field(default=None, alias="Status")
+
+
+class _WireTask(_Wire):
+    key: str | None = Field(default=None, alias="Key")
+    state: str | None = Field(default=None, alias="State")
+    progress: float | None = Field(default=None, alias="CurrentProgressPercentage")
+    last: _WireTaskResult | None = Field(default=None, alias="LastExecutionResult")
 
 
 class _WirePolicy(_Wire):
@@ -336,6 +355,9 @@ def _listing(kinds: Sequence[MediaKind]) -> dict[str, str]:
         "recursive": "true",
         "includeItemTypes": ",".join(_ITEM_TYPES[kind] for kind in kinds),
         "isMissing": "false",
+        # Without this Jellyfin 12 answers a request without an account with the collection in
+        # place of every film and series that belongs to one, and those look missing.
+        "collapseBoxSetItems": "false",
         "fields": _ITEM_FIELDS,
         "enableImages": "false",
         "enableUserData": "false",
@@ -716,6 +738,24 @@ class Jellyfin:
             await self._post("/Library/Refresh")
         else:
             await self._refresh(self._known_id(library_id, "library"), "library")
+
+    async def scan_state(self) -> LibraryScan:
+        tasks = self._parse_list(_WireTask, await self._get("/ScheduledTasks"), "tasks")
+        task = next((task for task in tasks if task.key == _SCAN_TASK), None)
+        if task is None:
+            raise IntegrationResponseError(f"{self._system}: no library scan among its tasks")
+        # "Cancelling" is a scan that has not stopped yet.
+        running = task.state in ("Running", "Cancelling")
+        progress = None
+        if running and task.progress is not None:
+            progress = min(1.0, max(0.0, task.progress / 100))
+        last = task.last
+        return LibraryScan(
+            running=running,
+            progress=progress,
+            finished_at=_utc(last.end_time) if last else None,
+            result=_SCAN_RESULTS.get(last.status or "") if last else None,
+        )
 
     async def refresh_item(self, item_id: str) -> None:
         await self._refresh(self._known_id(item_id, "item"), "item")
