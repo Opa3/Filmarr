@@ -120,7 +120,8 @@ async def from_rows(
 ) -> Findings:
     findings = Findings(scope=set(ROW_SCOPE))
     titles = await _titles(session)
-    findings.candidates += _downloads(await queue_groups(session), titles, settings, now)
+    services = await _queue_services(session)
+    findings.candidates += _downloads(await queue_groups(session), titles, services, settings, now)
     findings.candidates += await _requests(session, titles)
     findings.candidates += await _not_found(session, titles, settings)
     if known.has(ServiceKind.JELLYFIN):
@@ -138,16 +139,16 @@ async def _titles(session: AsyncSession) -> dict[int, Title]:
     return {title.id: title for title in found.all()}
 
 
+async def _queue_services(session: AsyncSession) -> dict[int, str]:
+    """Connection ID → kind: whose queue an entry stands in. That is the service every option
+    of the intervention asks. Nothing in the entry itself tells: what Sonarr cannot match
+    carries no series, season or episode, just as an unknown film does."""
+    rows = await session.execute(select(Connection.id, Connection.kind))
+    return {connection_id: kind.value for connection_id, kind in rows.all()}
+
+
 def _title_facts(title: Title | None) -> dict[str, Any]:
     return {"title_kind": title.kind.value} if title is not None else {}
-
-
-def _service_of(group: QueueGroup, titles: dict[int, Title]) -> str:
-    title = titles.get(group.first.title_id or 0)
-    if title is not None:
-        return ServiceKind.RADARR.value if title.kind is TitleKind.MOVIE else "sonarr"
-    # Unmatched entries: Sonarr's carry season and episode.
-    return "sonarr" if group.first.season_number is not None else ServiceKind.RADARR.value
 
 
 def _download_facts(group: QueueGroup, service: str) -> dict[str, Any]:
@@ -186,6 +187,7 @@ def _download_facts(group: QueueGroup, service: str) -> dict[str, Any]:
 def _downloads(
     groups: Sequence[QueueGroup],
     titles: dict[int, Title],
+    services: dict[int, str],
     settings: ProblemSettings,
     now: datetime,
 ) -> list[Candidate]:
@@ -196,7 +198,7 @@ def _downloads(
         if not first.download_id:
             continue  # held back by a delay profile: nothing is loading yet
         title = titles.get(first.title_id or 0)
-        service = _service_of(group, titles)
+        service = services[first.connection_id]
         since = min(entry.first_seen_at for entry in group.entries)
         title_id = title.id if title else None
         facts = {**_download_facts(group, service), **_title_facts(title)}
