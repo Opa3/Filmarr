@@ -309,6 +309,11 @@ class LibraryItem(Base):
     episode_count: Mapped[int] = mapped_column(default=0)
     seasons: Mapped[dict[str, int]] = mapped_column(JSON, default=dict)
     """Series: episodes there per season, ``{"1": 10, "2": 4}`` (JSON keys are text)."""
+    size_bytes: Mapped[int | None] = mapped_column()
+    """Size of the files, as Jellyfin names it: every film, and the series Sonarr has no files
+    of. Empty: not known (yet). What Radarr and Sonarr say about their titles goes first."""
+    season_sizes: Mapped[dict[str, int]] = mapped_column(JSON, default=dict)
+    """Series with ``size_bytes``: the same per season, ``{"1": 32212254720}``."""
     added_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     """When Jellyfin added it. Series: the newest episode."""
     first_seen_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

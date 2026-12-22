@@ -24,6 +24,8 @@ export interface Suggestion {
 	last_watched_at: string | null;
 	last_watched_by: string | null;
 	requested_by: string[];
+	/** Radarr or Sonarr have no file of it: it can only be deleted in Jellyfin. */
+	only_in_jellyfin: boolean;
 	/** Passed over then, and nothing changed since. */
 	dismissed_at: string | null;
 }
@@ -37,6 +39,16 @@ export interface CleanupRules {
 	seasons: boolean;
 }
 
+/** What the rules looked at (of the kind asked for), and why the rest stays. */
+export interface CleanupChecked {
+	/** Films and series with files. */
+	titles: number;
+	/** Watched within `watched_months`. */
+	watched_lately: number;
+	/** Never watched, but not there for `never_months` yet. */
+	too_new: number;
+}
+
 export interface SuggestionPage {
 	items: Suggestion[];
 	total: number;
@@ -45,6 +57,7 @@ export interface SuggestionPage {
 	/** Matches passed over; listed with `dismissed`. */
 	dismissed: number;
 	rules: CleanupRules;
+	checked: CleanupChecked;
 	limit: number;
 	offset: number;
 }

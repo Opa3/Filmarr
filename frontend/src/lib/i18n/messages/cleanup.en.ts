@@ -48,6 +48,10 @@ const messages: Record<keyof typeof de, string> = {
 	'cleanup.restore': 'Suggest again',
 	'cleanup.actionFailed': 'That did not work. Please try again.',
 
+	'cleanup.onlyJellyfin':
+		'Only in Jellyfin: {service} has no file of it. It can only be deleted in Jellyfin.',
+	'cleanup.openJellyfin': 'Open in Jellyfin',
+
 	'cleanup.delete.open': 'Delete …',
 	'cleanup.delete.done': 'Deleted. The list is up to date after the next sync.',
 	'cleanup.delete.seasonGone': 'Sonarr no longer has this season.',
@@ -55,8 +59,12 @@ const messages: Record<keyof typeof de, string> = {
 		'Sonarr stops monitoring season {season} of “{name}” and deletes its files from disk ({count}, {size}). The series and its other seasons stay.',
 
 	'cleanup.empty.title': 'Nothing to clean up',
-	'cleanup.empty.text':
-		'By the rules there is nothing right now that nobody has watched for long. The rules are in the settings.',
+	'cleanup.empty.movie': 'No film meets the rules',
+	'cleanup.empty.series': 'No series meets the rules',
+	'cleanup.empty.noFiles': 'Filmarr knows nothing with a file here yet.',
+	'cleanup.empty.checked':
+		'With a file and checked: {titles}. Watched in the last {watched} months: {lately}. Never watched, but not there for {never} months yet: {fresh}.',
+	'cleanup.empty.hint': 'To clean up sooner, shorten the months under “Change the rules”.',
 	'cleanup.none.title': 'No suggestions with these filters',
 	'cleanup.none.text': 'Other filters, or none, may bring some.',
 	'cleanup.noPassed.title': 'Nothing passed over',

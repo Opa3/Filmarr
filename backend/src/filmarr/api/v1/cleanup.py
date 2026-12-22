@@ -37,7 +37,7 @@ class SuggestionOut(BaseModel):
     """Why: ``never`` (never watched), ``long_ago`` (watched long ago), ``large`` (big and not
     watched for a while)."""
     size_bytes: int | None
-    """What deleting frees; ``None``: not known yet (a season before the next sync)."""
+    """What deleting frees; ``None``: not known yet (before the next sync)."""
     episodes: int | None
     """Episodes with a file, of the series or the season."""
     added_at: datetime | None
@@ -47,6 +47,9 @@ class SuggestionOut(BaseModel):
     last_watched_by: str | None
     requested_by: list[str]
     """Who asked for it in Seerr."""
+    only_in_jellyfin: bool
+    """Neither Radarr nor Sonarr have a file of it, so it can only be deleted in Jellyfin
+    (``title.jellyfin_url``)."""
     dismissed_at: datetime | None
     """Passed over then, and nothing changed since."""
 
@@ -61,6 +64,17 @@ class RulesOut(BaseModel):
     seasons: bool
 
 
+class CheckedOut(BaseModel):
+    """What the rules looked at (of the ``kind`` asked for), and why the rest stays."""
+
+    titles: int
+    """Films and series with files."""
+    watched_lately: int
+    """Watched within ``watched_months``."""
+    too_new: int
+    """Never watched, but not there for ``never_months`` yet."""
+
+
 class SuggestionPageOut(BaseModel):
     items: list[SuggestionOut]
     total: int
@@ -69,6 +83,7 @@ class SuggestionPageOut(BaseModel):
     dismissed: int
     """Matches passed over and unchanged since; listed with ``dismissed=true``."""
     rules: RulesOut
+    checked: CheckedOut
     limit: int
     offset: int
 
@@ -110,6 +125,7 @@ def _out(item: Suggestion, titles: dict[int, TitleOut]) -> SuggestionOut:
         last_watched_at=entry.last_watched_at,
         last_watched_by=entry.last_watched_by,
         requested_by=list(entry.requested_by),
+        only_in_jellyfin=entry.only_in_jellyfin,
         dismissed_at=item.dismissed_at,
     )
 
@@ -150,6 +166,11 @@ async def list_suggestions(
             large_bytes=rules.large_bytes,
             large_months=rules.large_months,
             seasons=rules.seasons,
+        ),
+        checked=CheckedOut(
+            titles=page.checked.titles,
+            watched_lately=page.checked.watched_lately,
+            too_new=page.checked.too_new,
         ),
         limit=limit,
         offset=offset,

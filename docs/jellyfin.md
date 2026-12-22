@@ -58,7 +58,7 @@ benutzt nur diese Schnittstelle.
 | --- | --- | --- |
 | `status()` | `GET /System/Info` | Version, Name und Kennung des Servers. Bei Fehlern `ok=False` mit Meldung, nie eine Ausnahme. |
 | `list_libraries()` | `GET /Library/VirtualFolders` | Bibliotheken mit Art (`movies`, `tvshows`, `mixed`, …) und Ordnern. |
-| `list_items(kind, start=, limit=, library_id=)` | `GET /Items` | Eine Seite aller Filme, Serien oder Folgen, ältester Zugang zuerst. |
+| `list_items(kind, start=, limit=, library_id=, sizes=)` | `GET /Items` | Eine Seite aller Filme, Serien oder Folgen, ältester Zugang zuerst. Mit `sizes` auch die Größe der Dateien (`fields=…,MediaSources`, alle Versionen zusammen), ebenso bei `list_episodes`. |
 | `list_episodes(series_id)` | `GET /Shows/{id}/Episodes` | Alle vorhandenen Folgen einer Serie in der Reihenfolge der Serie. |
 | `get_item(item_id)` | `GET /Items?ids=` | Ein Eintrag über seine Kennung in Jellyfin, sonst `None`. |
 | `find_titles(kind, names, tmdb_id=, tvdb_id=, imdb_id=)` | `GET /Items?searchTerm=` | Film oder Serie über die Kennung bei TMDB, TVDB oder IMDb. |

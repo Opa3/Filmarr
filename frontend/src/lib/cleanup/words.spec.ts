@@ -2,7 +2,7 @@ import type { Suggestion } from '#lib/api/cleanup.ts';
 import type { Title } from '#lib/api/titles.ts';
 import { formatBytes, formatRelative } from '#lib/format.ts';
 import { describe, expect, it } from 'vitest';
-import { reason, rulesSentence } from './words.ts';
+import { nothing, reason, rulesSentence } from './words.ts';
 
 const NOW = new Date('2026-12-10T12:00:00Z');
 const GB = 1024 ** 3;
@@ -19,6 +19,7 @@ function suggestion(over: Partial<Suggestion>): Suggestion {
 		last_watched_at: '2025-09-10T20:30:00Z',
 		last_watched_by: 'Alex',
 		requested_by: [],
+		only_in_jellyfin: false,
 		dismissed_at: null,
 		...over
 	};
@@ -81,5 +82,39 @@ describe('rulesSentence', () => {
 			params: { watched: 12, never: 6, size: formatBytes(50 * GB, 'de'), large: 4 }
 		});
 		expect(rulesSentence({ ...rules, seasons: false }, 'de').key).toBe('cleanup.rules.noSeasons');
+	});
+});
+
+describe('nothing', () => {
+	const rules = {
+		watched_months: 12,
+		never_months: 6,
+		large_bytes: 50 * GB,
+		large_months: 4,
+		seasons: true
+	};
+
+	it('says what was checked and why it stays', () => {
+		const found = nothing({ titles: 35, watched_lately: 5, too_new: 30 }, rules, 'movie');
+
+		expect(found.title).toBe('cleanup.empty.movie');
+		expect(found.sentences.map((sentence) => sentence.key)).toEqual([
+			'cleanup.empty.checked',
+			'cleanup.empty.hint'
+		]);
+		expect(found.sentences[0].params).toEqual({
+			titles: 35,
+			watched: 12,
+			lately: 5,
+			never: 6,
+			fresh: 30
+		});
+	});
+
+	it('says when there is nothing to check yet', () => {
+		const found = nothing({ titles: 0, watched_lately: 0, too_new: 0 }, rules, 'all');
+
+		expect(found.title).toBe('cleanup.empty.title');
+		expect(found.sentences.map((sentence) => sentence.key)).toEqual(['cleanup.empty.noFiles']);
 	});
 });
