@@ -21,6 +21,8 @@ export interface UnwatchedEntry {
 	last_watched_at: string | null;
 	last_watched_by: string | null;
 	requested_by: string[];
+	/** Radarr or Sonarr have no file of it. */
+	only_in_jellyfin: boolean;
 }
 
 export interface UnwatchedPage {

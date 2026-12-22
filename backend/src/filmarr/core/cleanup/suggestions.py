@@ -16,6 +16,9 @@ does not know when a single season came.
 Passed over ("übergehen") is kept in ``cleanup_dismissals`` with what the suggestion looked
 like: size, episodes, when it was watched last. While that stays the same, the suggestion stays
 away; once something changes, it is back. Nothing here deletes anything.
+
+Titles only Jellyfin has are suggested too (``Unwatched.only_in_jellyfin``). They cannot be
+deleted from here: Filmarr deletes through Radarr and Sonarr, never in Jellyfin.
 """
 
 import calendar
@@ -82,6 +85,19 @@ class Suggestion:
 
 
 @dataclass(frozen=True)
+class Checked:
+    """What the rules looked at, so an empty page can say why it is empty. Films and series
+    as a whole, of the kind asked for."""
+
+    titles: int = 0
+    """All with files."""
+    watched_lately: int = 0
+    """Not suggested: somebody watched them within ``watched_months``."""
+    too_new: int = 0
+    """Not suggested: nobody watched them, but they are not there for ``never_months`` yet."""
+
+
+@dataclass(frozen=True)
 class SuggestionPage:
     items: list[Suggestion]
     total: int
@@ -89,6 +105,7 @@ class SuggestionPage:
     """What all matches take together, not only this page."""
     dismissed: int
     """Matches passed over (and unchanged since)."""
+    checked: Checked
 
 
 class NotSuggestedError(Exception):
@@ -196,9 +213,10 @@ async def find_suggestions(
 ) -> SuggestionPage:
     """The suggestions the page lists, the biggest first. ``dismissed``: only those passed
     over instead of only the others."""
+    every = await suggestions(session, rules, now=now)
     chosen = [
         item
-        for item in await suggestions(session, rules, now=now)
+        for item in every
         if (kind is None or item.entry.title.kind is kind) and (rule is None or item.rule is rule)
     ]
     passed = [item for item in chosen if item.dismissed_at is not None]
@@ -210,7 +228,18 @@ async def find_suggestions(
         total=len(shown),
         total_size_bytes=sum(item.entry.size_bytes or 0 for item in shown),
         dismissed=len(passed),
+        checked=await _checked(session, kind, every),
     )
+
+
+async def _checked(
+    session: AsyncSession, kind: TitleKind | None, every: list[Suggestion]
+) -> Checked:
+    whole = {item.entry.title.id for item in every if item.entry.season_number is None}
+    rows = (await find_unwatched(session, UnwatchedQuery(kind=kind, limit=_ALL))).items
+    kept = [row for row in rows if row.title.id not in whole]
+    lately = sum(1 for row in kept if row.watched)
+    return Checked(titles=len(rows), watched_lately=lately, too_new=len(kept) - lately)
 
 
 async def dismiss(

@@ -5,6 +5,10 @@ series that have files, each with its size, when it was added, when it was watch
 whom, and who asked for it in Seerr; a series as a whole or one row per season. Nothing here
 deletes anything.
 
+Files count wherever they are known: what Radarr or Sonarr have, and what only Jellyfin has (a
+film copied there by hand, or from before Radarr). For the latter Jellyfin says the size and
+when it came, and the row carries ``only_in_jellyfin``: Radarr and Sonarr cannot delete it.
+
 Watched means started, from the playbacks and from what Jellyfin keeps per account
 (``queries.py``). A title watched at a time Jellyfin did not say counts as watched long ago.
 See ``docs/wiedergaben.md``.
@@ -20,7 +24,14 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from filmarr.db.models.playback import Playback, WatchStateRow
-from filmarr.db.models.titles import Title, TitleInstance, TitleKind, TitleRequest, TitleStatus
+from filmarr.db.models.titles import (
+    LibraryItem,
+    Title,
+    TitleInstance,
+    TitleKind,
+    TitleRequest,
+    TitleStatus,
+)
 
 from .queries import _played_state, account_names
 
@@ -64,7 +75,7 @@ class Unwatched:
     season_number: int | None
     """Only with ``per_season``; ``None``: the whole title."""
     size_bytes: int | None
-    """``None``: not known (a season before the sync has written its size)."""
+    """``None``: not known (before the sync has written it)."""
     episodes: int | None
     """Episodes with a file: of the series, or of the season."""
     added_at: datetime | None
@@ -73,6 +84,8 @@ class Unwatched:
     """``None`` with ``watched``: watched, but Jellyfin did not say when."""
     last_watched_by: str | None
     requested_by: tuple[str, ...]
+    only_in_jellyfin: bool = False
+    """Jellyfin has it, but neither Radarr nor Sonarr have a file of it."""
 
 
 @dataclass(frozen=True)
@@ -102,10 +115,22 @@ class _Seen:
 @dataclass
 class _Candidate:
     title: Title
-    size: int = 0
+    size: int | None = None
     episodes: int = 0
     added_at: datetime | None = None
     seasons: dict[int, dict[str, Any]] = field(default_factory=dict)
+    only_in_jellyfin: bool = False
+
+    def came(self, at: datetime | None) -> None:
+        """The earliest known moment counts."""
+        if at is not None and (self.added_at is None or at < self.added_at):
+            self.added_at = at
+
+    def season(self, number: int, files: int, size: object) -> None:
+        known = self.seasons.setdefault(number, {"files": 0, "size": None})
+        known["files"] = int(known["files"]) + files
+        if isinstance(size, int):
+            known["size"] = (known["size"] or 0) + size
 
 
 _GONE = (TitleStatus.REMOVED,)
@@ -173,6 +198,7 @@ def _row(
         last_watched_at=seen.at,
         last_watched_by=names.get(seen.user_id, seen.user_id) if seen.user_id else None,
         requested_by=tuple(asked),
+        only_in_jellyfin=candidate.only_in_jellyfin,
     )
 
 
@@ -206,7 +232,8 @@ def _sort_key(row: Unwatched, sort: UnwatchedSort) -> Any:
 
 
 async def _candidates(session: AsyncSession, kind: TitleKind | None) -> dict[int, _Candidate]:
-    """Films and series with files, with their size, episodes and when they were added."""
+    """Films and series with files, with their size, episodes and when they were added: those
+    of Radarr and Sonarr, then those only Jellyfin has."""
     query = (
         select(Title, TitleInstance)
         .join(TitleInstance, TitleInstance.title_id == Title.id)
@@ -217,21 +244,44 @@ async def _candidates(session: AsyncSession, kind: TitleKind | None) -> dict[int
     found: dict[int, _Candidate] = {}
     for title, instance in await session.execute(query):
         candidate = found.setdefault(title.id, _Candidate(title))
-        candidate.size += instance.size_bytes
+        candidate.size = (candidate.size or 0) + instance.size_bytes
         candidate.episodes += instance.episode_file_count
-        added = instance.added_at or instance.file_added_at
-        if added is not None and (candidate.added_at is None or added < candidate.added_at):
-            candidate.added_at = added
+        # The file's day, not the day Radarr first heard of the film: one wished for long ago
+        # and downloaded yesterday is new. A series has no file date of its own.
+        candidate.came(instance.file_added_at or instance.added_at)
         for season in instance.seasons or ():
             number = season.get("season")
-            if not isinstance(number, int):
-                continue
-            known = candidate.seasons.setdefault(number, {"files": 0, "size": None})
-            known["files"] = int(known["files"]) + int(season.get("files") or 0)
-            size = season.get("size")
-            if isinstance(size, int):
-                known["size"] = (known["size"] or 0) + size
+            if isinstance(number, int):
+                candidate.season(number, int(season.get("files") or 0), season.get("size"))
+    await _add_only_in_jellyfin(session, kind, found)
     return found
+
+
+async def _add_only_in_jellyfin(
+    session: AsyncSession, kind: TitleKind | None, found: dict[int, _Candidate]
+) -> None:
+    """What Jellyfin has and ``found`` (the files of Radarr and Sonarr) does not.
+
+    A film both have has been there since the earlier of the two dates: Radarr names the day
+    its file arrived there, which is late for a film that was in the library before."""
+    query = select(Title, LibraryItem).join(LibraryItem, LibraryItem.title_id == Title.id)
+    if kind is not None:
+        query = query.where(Title.kind == kind)
+    managed = set(found)
+    for title, item in await session.execute(query.order_by(LibraryItem.id)):
+        if title.id in managed:
+            if title.kind is TitleKind.MOVIE:  # a series only has the date of its newest episode
+                found[title.id].came(item.added_at)
+            continue
+        if title.kind is TitleKind.SERIES and not item.episode_count:
+            continue
+        candidate = found.setdefault(title.id, _Candidate(title, only_in_jellyfin=True))
+        if item.size_bytes is not None:
+            candidate.size = (candidate.size or 0) + item.size_bytes
+        candidate.episodes += item.episode_count
+        candidate.came(item.added_at)
+        for number, episodes in item.seasons.items():
+            candidate.season(int(number), episodes, item.season_sizes.get(number))
 
 
 async def _seen(

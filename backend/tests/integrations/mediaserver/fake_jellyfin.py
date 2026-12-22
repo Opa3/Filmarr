@@ -60,7 +60,7 @@ USER_NEW = "a5e00000000000000000000000000004"
 UNKNOWN_ID = "dead0000000000000000000000000000"
 """Has the shape of an id, but the fake has nothing under it."""
 
-_ON_REQUEST = ("ProviderIds", "DateCreated", "Path")
+_ON_REQUEST = ("ProviderIds", "DateCreated", "Path", "MediaSources")
 """Jellyfin sends these only if ``fields`` names them."""
 _EPISODES = re.compile(r"/Shows/([^/]+)/Episodes")
 _REFRESH = re.compile(r"/Items/([^/]+)/Refresh")

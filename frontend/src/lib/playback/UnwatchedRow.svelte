@@ -66,6 +66,9 @@
 			{#if entry.episodes !== null}
 				<span>{t('unwatched.episodes', { count: entry.episodes })}</span>
 			{/if}
+			{#if entry.only_in_jellyfin}
+				<span>{t('unwatched.onlyJellyfin')}</span>
+			{/if}
 			{#if entry.requested_by.length > 0}
 				<span>{t('unwatched.requestedBy', { names: entry.requested_by.join(', ') })}</span>
 			{/if}

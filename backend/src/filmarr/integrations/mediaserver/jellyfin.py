@@ -79,6 +79,8 @@ _ACTIVITIES = {kind.value: kind for kind in ActivityKind if kind is not Activity
 
 _ITEM_FIELDS = "ProviderIds,DateCreated,Path"
 """What Jellyfin only sends on request. Name, year, type and runtime always come."""
+_SIZE_FIELDS = f"{_ITEM_FIELDS},MediaSources"
+"""With the files of an entry, which carry their size. Jellyfin looks them up per entry."""
 _SEARCH_LIMIT = 100
 _EPISODE_PAGE_SIZE = 200
 _MAX_EPISODE_PAGES = 250
@@ -125,6 +127,11 @@ class _WireUserData(_Wire):
     unplayed_item_count: int | None = Field(default=None, alias="UnplayedItemCount")
 
 
+class _WireMediaSource(_Wire):
+    id: str | None = Field(default=None, alias="Id")
+    size: int | None = Field(default=None, alias="Size")
+
+
 class _WireItem(_Wire):
     id: str = Field(alias="Id", min_length=1)
     name: str | None = Field(default=None, alias="Name")
@@ -142,6 +149,7 @@ class _WireItem(_Wire):
     index_number: int | None = Field(default=None, alias="IndexNumber")
     index_number_end: int | None = Field(default=None, alias="IndexNumberEnd")
     recursive_item_count: int | None = Field(default=None, alias="RecursiveItemCount")
+    media_sources: list[_WireMediaSource] | None = Field(default=None, alias="MediaSources")
     user_data: _WireUserData | None = Field(default=None, alias="UserData")
 
 
@@ -280,6 +288,14 @@ def _external_ids(raw: Mapping[str, Any] | None) -> tuple[int | None, int | None
         _external_number(ids.get("tvdb")),
         _imdb_id(ids.get("imdb")),
     )
+
+
+def _size(sources: Sequence[_WireMediaSource] | None) -> int | None:
+    """The files of an entry together: a film can be there in several versions. ``None`` if
+    Jellyfin names no size."""
+    sizes = {source.id or str(index): source.size for index, source in enumerate(sources or ())}
+    known = [size for size in sizes.values() if size is not None and size > 0]
+    return sum(known) if known else None
 
 
 def _progress(position: timedelta | None, runtime: timedelta | None) -> float | None:
@@ -425,6 +441,7 @@ class Jellyfin:
         start: int = 0,
         limit: int = DEFAULT_PAGE_SIZE,
         library_id: str | None = None,
+        sizes: bool = False,
     ) -> Page[MediaItem]:
         if kind not in _ITEM_TYPES:
             raise ValueError(f"cannot list entries of the kind {kind.value}")
@@ -437,6 +454,8 @@ class Jellyfin:
             "limit": str(limit),
             "enableTotalRecordCount": "true",
         }
+        if sizes:
+            query["fields"] = _SIZE_FIELDS
         if library_id is not None:
             query["parentId"] = self._known_id(library_id, "library")
         data = await self._get(
@@ -446,11 +465,11 @@ class Jellyfin:
         items = tuple(self._item(entry) for entry in wire.items)
         return Page[MediaItem](items=items, start=start, total=self._total(wire, start))
 
-    async def list_episodes(self, series_id: str) -> list[MediaItem]:
+    async def list_episodes(self, series_id: str, *, sizes: bool = False) -> list[MediaItem]:
         series = self._known_id(series_id, "series")
         query = {
             "isMissing": "false",
-            "fields": _ITEM_FIELDS,
+            "fields": _SIZE_FIELDS if sizes else _ITEM_FIELDS,
             "enableImages": "false",
             "enableUserData": "false",
             "limit": str(_EPISODE_PAGE_SIZE),
@@ -819,6 +838,7 @@ class Jellyfin:
             added_at=_utc(wire.date_created),
             runtime=_duration(wire.run_time_ticks) or None,
             path=wire.path or None,
+            size_bytes=_size(wire.media_sources),
             url=self.item_url(item_id, server_id=_guid(wire.server_id)),
             series_id=_guid(wire.series_id) if is_episode else None,
             series_name=(_text(wire.series_name) or None) if is_episode else None,
