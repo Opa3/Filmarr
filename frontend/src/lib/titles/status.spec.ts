@@ -7,6 +7,7 @@ import {
 	stageLabel,
 	statusGroups,
 	statusLabel,
+	stepLabel,
 	titleBadge
 } from './status.ts';
 
@@ -21,6 +22,18 @@ describe('the words of a title', () => {
 			expect(dictionaries.de[key], key).toBeTruthy();
 			expect(dictionaries.en[key], key).toBeTruthy();
 		}
+	});
+
+	it('do not say "running" for a step that waits or misses something', () => {
+		expect(stepLabel('approved', 'current')).toBe('titles.step.waitingApproval');
+		expect(stepLabel('subtitles', 'current')).toBe('titles.step.subtitlesMissing');
+		for (const stage of trackStages) {
+			if (stage === 'requested') continue; // never the current step
+			const key = stepLabel(stage, 'current');
+			expect(dictionaries.de[key], key).not.toBe('Läuft');
+			expect(dictionaries.en[key], key).toBeTruthy();
+		}
+		expect(stepLabel('approved', 'done')).toBe('titles.step.done');
 	});
 
 	it('name the problem instead of the status of a stuck title', () => {
