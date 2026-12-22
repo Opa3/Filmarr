@@ -183,7 +183,7 @@
 
 		<div class="flex min-w-0 flex-1 flex-col">
 			<header
-				class="sticky top-0 z-20 flex h-14 items-center gap-1.5 border-b border-border bg-surface px-4 lg:h-16 lg:gap-4 lg:px-8"
+				class="sticky top-0 z-20 flex h-14 items-center gap-1.5 border-b border-border bg-surface px-4 lg:h-16 lg:gap-4 lg:px-8 uw:frame-x"
 			>
 				<a href={resolve('/')} class="mr-auto lg:hidden">
 					<BrandMark />
@@ -234,7 +234,7 @@
 				{/each}
 			</nav>
 
-			<main class="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-7">
+			<main class="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-7 uw:frame-x">
 				{#if data.auth && refused}
 					<div
 						class="grid max-w-xl justify-items-start gap-3 rounded-lg border border-border bg-surface-raised px-4 py-4"

@@ -13,6 +13,7 @@ const messages: Record<keyof typeof de, string> = {
 	'stats.library.episodes': 'Episodes',
 	'stats.library.episodesHint': 'as files',
 	'stats.library.size': 'In use',
+	'stats.library.share': '{percent} of {total}',
 	'stats.library.sizeHint': 'Films {movies} · Series {series}',
 	'stats.library.byQuality': 'Films by quality of the file',
 	'stats.library.byProfile': 'Series by quality profile',

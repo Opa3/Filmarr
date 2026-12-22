@@ -7,7 +7,10 @@ from fastapi import FastAPI
 
 from filmarr.config import Settings
 from filmarr.core.events import record
+from filmarr.core.system.readings import Readings, ServiceReading, get_readings
 from filmarr.core.titles.events import RELEASE_GRABBED, TITLE_IMPORTED
+from filmarr.integrations.base import ServiceKind
+from filmarr.integrations.managers.base import RootFolder
 from tests.sync.support import sync_world
 
 GB = 1024**3
@@ -32,6 +35,44 @@ async def test_the_library_of_the_demo_world_by_kind_and_quality(
     assert series["kind"] == "series"
     assert series["episode_files"] > 0
     assert sum(group["titles"] for group in series["groups"]) == series["with_files"]
+
+
+async def test_the_size_of_the_disks_comes_with_the_library(
+    app: FastAPI, settings: Settings, client: httpx.AsyncClient
+) -> None:
+    await app.state.job_worker.stop()
+    world = await sync_world(app.state.session_factory, settings.config_dir)
+    await world.all_beats()
+    kept = get_readings(app.state.context)
+
+    def root(kind: ServiceKind, total: int | None, error: str | None = None) -> ServiceReading:
+        folder = RootFolder(
+            id=1, path="/media", accessible=True, free_bytes=1024 * GB, total_bytes=total
+        )
+        return ServiceReading(kind, None, error=error, root_folders=(folder,))
+
+    async def disks() -> list[int | None]:
+        body = (await client.get("/api/v1/stats/library")).json()
+        return [*(kind["disk_bytes"] for kind in body["kinds"]), body["disk_bytes"]]
+
+    kept.latest = None
+    assert await disks() == [None, None, None]
+
+    now = datetime.now(UTC)
+    radarr = root(ServiceKind.RADARR, 6000 * GB)
+    kept.keep(Readings(at=now, services=(radarr, root(ServiceKind.SONARR, 4000 * GB))))
+    assert await disks() == [6000 * GB, 4000 * GB, 10_000 * GB]
+
+    kept.keep(Readings(at=now, services=(radarr, root(ServiceKind.SONARR, 6000 * GB))))
+    assert await disks() == [6000 * GB, 6000 * GB, 6000 * GB]
+
+    # Sonarr has series but names no disk: no share for both together.
+    kept.keep(Readings(at=now, services=(radarr,), absent=frozenset({ServiceKind.SONARR})))
+    assert await disks() == [6000 * GB, None, None]
+
+    # Smaller than what lies on it: not the disk of the library.
+    kept.keep(Readings(at=now, services=(root(ServiceKind.RADARR, 1), radarr)))
+    assert (await disks())[0] is None
 
 
 async def test_downloads_per_day_in_the_time_zone_asked_for(

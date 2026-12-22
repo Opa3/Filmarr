@@ -68,6 +68,8 @@ class FakeQBittorrent:
     server_state: dict[str, Any] = field(
         default_factory=lambda: fixture("maindata")["server_state"]
     )
+    files: dict[str, list[str]] = field(default_factory=dict)
+    """The files of a torrent by its hash. A torrent without an entry has no metadata yet."""
     sessions: set[str] = field(default_factory=set)
     calls: list[Call] = field(default_factory=list)
     deleted_with_files: list[str] = field(default_factory=list)
@@ -134,6 +136,8 @@ class FakeQBittorrent:
             return httpx.Response(200, text=self.version)
         if endpoint == "torrents/info":
             return httpx.Response(200, json=self._listed(call.params))
+        if endpoint == "torrents/files":
+            return self._files(call)
         if endpoint == "sync/maindata":
             return httpx.Response(200, json=self._maindata())
         if endpoint == f"torrents/{stop}":
@@ -191,6 +195,16 @@ class FakeQBittorrent:
         if "hashes" in params:
             found = [entry for entry in found if entry.get("hash") in self._named(params["hashes"])]
         return found
+
+    def _files(self, call: Call) -> httpx.Response:
+        info_hash = call.params.get("hash", "")
+        if not self.has(info_hash):
+            return httpx.Response(404, text="Not Found")
+        if info_hash not in self.files:
+            return httpx.Response(409, text="Conflict")
+        return httpx.Response(
+            200, json=[{"name": name, "size": 1, "progress": 1.0} for name in self.files[info_hash]]
+        )
 
     def _maindata(self) -> dict[str, Any]:
         answer: dict[str, Any] = fixture("maindata")

@@ -17,6 +17,12 @@ because Filmarr cannot see the client:
 - the client's sync has gone through lately and without failure,
 - it read the client by category (``scoped`` in its cursor). Without categories it keeps every
   download the queues name, so it could not tell.
+
+A second rule needs no certainty about the categories. An audiobook that someone put in a
+category of Radarr is in those categories and so passes the first rule, but what a torrent holds
+does not change: the sync looks into the unmatched ones (``content.py``), and one that holds
+only audio or books is no film and no series, whatever category it is in. The sync keeps these
+in the cursor of the client (``files.audio``), and an unmatched entry for one is left out too.
 """
 
 from collections import defaultdict
@@ -48,6 +54,14 @@ def downloads_source(client: ServiceKind) -> str:
     return f"{client.value}.downloads"
 
 
+def _audiobooks(state: SyncState | None) -> set[str]:
+    """The torrents of a client that hold only audio or books (``sync_downloads`` found them)."""
+    if state is None or state.connection_id is None:
+        return set()
+    files = (state.cursor or {}).get("files") or {}
+    return {str(key) for key in files.get("audio") or ()}
+
+
 def _is_certain(state: SyncState | None, now: datetime) -> bool:
     return (
         state is not None
@@ -63,7 +77,7 @@ async def foreign_entries(
     session: AsyncSession, items: Sequence[ServiceQueueItem], now: datetime
 ) -> set[int]:
     """The IDs (in the service) of the unmatched entries of a queue that are not in a category
-    of Radarr or Sonarr."""
+    of Radarr or Sonarr, or whose torrent holds only audio or books."""
     by_client: dict[ServiceKind, list[ServiceQueueItem]] = defaultdict(list)
     for item in items:
         client = _CLIENT.get(item.protocol)
@@ -74,15 +88,17 @@ async def foreign_entries(
     foreign: set[int] = set()
     for client, entries in by_client.items():
         state = await session.get(SyncState, downloads_source(client))
-        if state is None or not _is_certain(state, now):
-            continue
-        rows = await session.scalars(
-            select(DownloadItem.download_id).where(
-                DownloadItem.connection_id == state.connection_id
+        audiobooks = _audiobooks(state)
+        known: set[str] | None = None
+        if state is not None and _is_certain(state, now):
+            rows = await session.scalars(
+                select(DownloadItem.download_id).where(
+                    DownloadItem.connection_id == state.connection_id
+                )
             )
-        )
-        known = set(rows.all())
-        foreign |= {
-            entry.id for entry in entries if download_key(entry.download_id or "") not in known
-        }
+            known = set(rows.all())
+        for entry in entries:
+            key = download_key(entry.download_id or "")
+            if key in audiobooks or (known is not None and key not in known):
+                foreign.add(entry.id)
     return foreign

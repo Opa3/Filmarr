@@ -202,6 +202,29 @@ class QBittorrent:
             return None
         return await self._torrent(torrent_hash, wanted)
 
+    async def file_names(self, download_id: str) -> list[str] | None:
+        """The names of the files of a torrent, whatever its category (reading only).
+
+        ``None``: qBittorrent does not have the torrent, or does not know its files yet (a
+        magnet link whose metadata has not arrived).
+        """
+        torrent_hash = download_key(download_id)
+        if not _HASH.fullmatch(torrent_hash):
+            return None
+        try:
+            payload = await self._json("GET", "torrents/files", params={"hash": torrent_hash})
+        except IntegrationResponseError as exc:
+            if exc.status_code in {404, 409}:
+                return None
+            raise
+        if not isinstance(payload, list):
+            raise IntegrationResponseError(f"{self._system}: unexpected file list")
+        return [
+            name
+            for entry in payload
+            if isinstance(entry, dict) and (name := _text(entry.get("name")))
+        ]
+
     async def overview(self) -> ClientOverview:
         """What the status bar of qBittorrent shows.
 

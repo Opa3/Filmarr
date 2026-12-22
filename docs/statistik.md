@@ -2,7 +2,7 @@
 
 Die Seite „Statistik“ unter „Betrieb“ zeigt, was Radarr und Sonarr halten und was geladen
 wurde (FP-19.1, #91), wer was angefragt hat und was geschaut wurde (FP-19.2, #92). Sie liest nur
-Filmarrs eigene Tabellen, keinen Dienst. Code: `backend/src/filmarr/api/v1/stats.py`,
+Filmarrs eigene Tabellen und fragt keinen Dienst. Code: `backend/src/filmarr/api/v1/stats.py`,
 `backend/src/filmarr/core/stats/` (`library.py` Bestand, `downloads.py` Downloads, `requests.py`
 Anfragen, `watching.py` Wiedergaben, `periods.py` die Zeiträume), `frontend/src/routes/stats/`,
 Bausteine in `frontend/src/lib/stats/` (`StatTile`, `BarList`, `StackedColumns`,
@@ -14,13 +14,18 @@ Wiedergaben, nicht für den Bestand und nicht für „Nie gesehen“.
 ## Bestand
 
 Aus Filmarrs Abschrift von Radarr und Sonarr (`title_instances`), so wie der Abgleich sie zuletzt
-gelesen hat. Entfernte Titel zählen nicht.
+gelesen hat; nur die Größe der Festplatten stammt aus den Meldungen der Dienste. Entfernte Titel zählen nicht.
 
 - **Filme:** Filme mit Datei, dazu wie viele Radarr insgesamt hat.
 - **Serien:** Serien mit mindestens einer Folge als Datei, dazu wie viele Sonarr insgesamt hat.
 - **Folgen:** Folgen, die als Datei da sind (Sonarrs `episodeFileCount`, über alle Serien).
 - **Belegt:** Größe auf der Platte, Filme und Serien getrennt (Radarrs und Sonarrs
-  `sizeOnDisk`).
+  `sizeOnDisk`), daneben der Anteil an den Festplatten, auf denen die Stammordner liegen. Deren
+  Größe kommt aus dem, was der Job `problems.services` zuletzt von Radarr und Sonarr gelesen hat
+  (`core/system/readings.py`, `library_capacity`). Liegen Filme und Serien auf derselben
+  Festplatte (gleiche Größe und bis auf 1 % gleich viel frei), zählt sie einmal. Ein Anteil fehlt,
+  solange nicht gelesen wurde (kurz nach einem Start), ein Dienst nicht antwortet oder keine
+  Größe nennt.
 - **Filme nach Qualität der Datei:** je Qualität, wie Radarr sie nennt (`Bluray-1080p`,
   `WEBDL-2160p`), Zahl der Filme und ihre Größe; die meisten zuerst. Ab acht Zeilen stehen die
   übrigen zusammen unter „Weitere“.
@@ -107,8 +112,9 @@ und Wiedergaben gleich. `/requests` und `/watching` sagen, wer was angefragt und
 sie bleiben auch dann Admins vorbehalten, wenn andere Logins die Seite sehen dürfen. Verweigert
 der Server sie (403), lässt die Seite diese beiden Abschnitte weg und zeigt den Rest.
 
-- `GET /api/v1/stats/library`: `kinds` mit je Art (`movie`, `series`) `titles`, `with_files`,
-  `episode_files`, `size_bytes` und `groups` (je `name`, `titles`, `size_bytes`; `name` ist
+- `GET /api/v1/stats/library`: `disk_bytes` (die Festplatten zusammen, `null`: unbekannt) und
+  `kinds` mit je Art (`movie`, `series`) `titles`, `with_files`,
+  `episode_files`, `size_bytes`, `disk_bytes` und `groups` (je `name`, `titles`, `size_bytes`; `name` ist
   `null`, wenn der Dienst keine Qualität oder kein Profil nennt).
 - `GET /api/v1/stats/downloads?period=days|weeks|months&tz=Europe/Berlin`: `buckets` (je `start`,
   `grabbed` nach `usenet`, `torrent`, `unknown` mit `count` und `size_bytes`, `imported`,

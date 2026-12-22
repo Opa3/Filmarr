@@ -18,7 +18,7 @@
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import { button } from '#lib/components/classes.ts';
-	import { formatBytes, formatDate } from '#lib/format.ts';
+	import { formatBytes, formatDate, formatShare } from '#lib/format.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/translate.ts';
 	import { reloadOnLive } from '#lib/live/live.ts';
@@ -176,6 +176,13 @@
 	);
 	const count = (value: number): string => formatCount(value, i18n.locale);
 	const size = (value: number): string => formatBytes(value, i18n.locale);
+	const stored = $derived((films?.size_bytes ?? 0) + (series?.size_bytes ?? 0));
+
+	/** "300,67 GB (5 %)", the share of the disks with the root folders; without it while unknown. */
+	function sizeAndShare(kind: KindStock): string {
+		if (kind.disk_bytes === null) return size(kind.size_bytes);
+		return `${size(kind.size_bytes)} (${formatShare(kind.size_bytes / kind.disk_bytes, i18n.locale)})`;
+	}
 </script>
 
 <PageHeader title={t('stats.title')} note={t('stats.note')} />
@@ -189,7 +196,7 @@
 {:else if !library || !downloads || !films || !series}
 	<p class="text-sm text-fg-muted">{t('common.loading')}</p>
 {:else}
-	<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10">
+	<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 uw:max-w-none">
 		<section aria-labelledby="stats-library" class="grid grid-cols-[minmax(0,1fr)] gap-4">
 			<div>
 				<h2 id="stats-library" class="font-semibold">{t('stats.library.title')}</h2>
@@ -213,10 +220,16 @@
 				/>
 				<StatTile
 					label={t('stats.library.size')}
-					value={size(films.size_bytes + series.size_bytes)}
+					value={size(stored)}
+					aside={library.disk_bytes === null
+						? undefined
+						: t('stats.library.share', {
+								percent: formatShare(stored / library.disk_bytes, i18n.locale),
+								total: size(library.disk_bytes)
+							})}
 					hint={t('stats.library.sizeHint', {
-						movies: size(films.size_bytes),
-						series: size(series.size_bytes)
+						movies: sizeAndShare(films),
+						series: sizeAndShare(series)
 					})}
 				/>
 			</div>

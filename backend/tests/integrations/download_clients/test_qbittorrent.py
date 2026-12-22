@@ -724,6 +724,43 @@ async def test_get_answers_none_for_what_is_no_hash_without_asking(
     assert fake.calls == []
 
 
+# --- the files of a torrent -----------------------------------------------------------------
+
+
+async def test_file_names_lists_the_files_of_any_category(
+    fake: FakeQBittorrent, qbittorrent: QBittorrent
+) -> None:
+    fake.files[FOREIGN] = ["Book/01.m4b", "Book/cover.jpg"]
+
+    assert await qbittorrent.file_names(FOREIGN.upper()) == ["Book/01.m4b", "Book/cover.jpg"]
+    assert [call.params for call in fake.calls_to("torrents/files")] == [{"hash": FOREIGN}]
+
+
+@pytest.mark.parametrize("info_hash", ["9" * 40, MOVIE])
+async def test_file_names_answers_none_for_an_unknown_torrent_or_one_without_metadata(
+    qbittorrent: QBittorrent, info_hash: str
+) -> None:
+    # ``9...`` is not there (404), ``1...`` is there but has no files yet (409).
+    assert await qbittorrent.file_names(info_hash) is None
+
+
+@pytest.mark.parametrize("download_id", ["", "all", "xyz", f"{MOVIE}|{FOREIGN}", "1" * 41])
+async def test_file_names_asks_nothing_for_what_is_no_hash(
+    fake: FakeQBittorrent, qbittorrent: QBittorrent, download_id: str
+) -> None:
+    assert await qbittorrent.file_names(download_id) is None
+    assert fake.calls == []
+
+
+async def test_file_names_fails_on_an_answer_it_does_not_know() -> None:
+    def answer(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"name": "not a list"})
+
+    async with answering(answer, **KEY) as adapter:
+        with pytest.raises(IntegrationResponseError):
+            await adapter.file_names(MOVIE)
+
+
 # --- changing one download ------------------------------------------------------------------
 
 

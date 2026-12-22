@@ -140,7 +140,7 @@
 {:else if !title}
 	<p class="text-sm text-fg-muted">{t('common.loading')}</p>
 {:else}
-	<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6">
+	<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 uw:max-w-none" data-page="detail">
 		<header
 			class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6"
 		>
