@@ -61,7 +61,7 @@ from filmarr.integrations.managers.base import (
     collect_pages,
 )
 from filmarr.integrations.mediaserver.base import MediaServer
-from filmarr.integrations.portal.base import RequestPortal
+from filmarr.integrations.portal.base import PortalNotFoundError, RequestPortal
 from filmarr.integrations.subtitles.base import SubtitleManager
 
 from . import store
@@ -86,6 +86,8 @@ LIBRARY_SCANNED = "action.library_scanned"
 SUBTITLES_SEARCHED = "action.subtitles_searched"
 SUBTITLE_DOWNLOADED = "action.subtitle_downloaded"
 INDEXER_TESTED = "action.indexer_tested"
+ISSUE_RESOLVED = "action.issue_resolved"
+ISSUE_COMMENTED = "action.issue_commented"
 
 _SERVICE_NAMES = {
     "radarr": "Radarr",
@@ -158,6 +160,8 @@ class Choice:
     """``pick_subtitles``: a ``SubtitleChoice.id`` of ``Actions.subtitles``."""
     reason: str | None = None
     """``decline``: why, for Filmarr's history."""
+    comment: str | None = None
+    """``comment``: the answer to the report, sent to Seerr."""
 
 
 @dataclass(frozen=True)
@@ -175,6 +179,8 @@ class Outcome:
     """Films (Radarr) or series (Sonarr) the sync should look at again, by their ID there."""
     ask_services: bool = False
     """The detection that asks the services (``from_services``) should look again."""
+    ask_reports: bool = False
+    """The reports in Seerr should be read again (``problems.reports``)."""
     data: dict[str, Any] = field(default_factory=dict)
     """The facts of the ``action.*`` entry (the release loaded, what it replaced ...), for a
     sentence of its own (Hermes)."""
@@ -307,6 +313,7 @@ class _Done:
     sources: tuple[str, ...] = ()
     items: dict[ServiceKind, tuple[int, ...]] = field(default_factory=dict)
     ask_services: bool = False
+    ask_reports: bool = False
     noted: bool = False
     """The handler already noted the choice on the intervention."""
 
@@ -354,6 +361,15 @@ async def _asking(what: str) -> AsyncIterator[None]:
         raise ActionError("unreachable", str(exc) or type(exc).__name__) from exc
     except UnreadableCredentialsError as exc:
         raise ActionError("auth", str(exc)) from exc
+
+
+@asynccontextmanager
+async def _reported() -> AsyncIterator[None]:
+    """Seerr says a report that somebody deleted meanwhile is not there."""
+    try:
+        yield
+    except PortalNotFoundError as exc:
+        raise ActionError("gone", str(exc)) from exc
 
 
 @asynccontextmanager
@@ -437,6 +453,8 @@ class Actions:
             Option.PICK_SUBTITLES: self._pick_subtitle,
             Option.CHECK_SERVICE: self._check_service,
             Option.TEST_INDEXER: self._test_indexer,
+            Option.RESOLVE_ISSUE: self._resolve_issue,
+            Option.COMMENT: self._comment,
         }
 
     # ------------------------------------------------------------------------ choosing
@@ -473,6 +491,7 @@ class Actions:
             sources=done.sources,
             items=done.items,
             ask_services=done.ask_services,
+            ask_reports=done.ask_reports,
             data=dict(done.data),
         )
 
@@ -974,6 +993,39 @@ class Actions:
             "reachable" if outcome.ok else f"still failing: {outcome.message}",
             ok=outcome.ok,
         )
+
+    async def _resolve_issue(self, case: _Case, choice: Choice, actor: str, who: str) -> _Done:
+        issue_id = self._issue(case)
+        await self._need(ServiceKind.SEERR)
+        async with _asking("seerr"), _reported(), self._services.seerr() as seerr:
+            await seerr.resolve_issue(issue_id)
+        return _Done(
+            "the report is resolved",
+            ISSUE_RESOLVED,
+            f"{who} hat die Meldung zu {case.label} in Seerr als erledigt markiert",
+            ask_reports=True,
+        )
+
+    async def _comment(self, case: _Case, choice: Choice, actor: str, who: str) -> _Done:
+        issue_id = self._issue(case)
+        if not choice.comment:
+            raise ActionError("invalid", "a comment needs a text")
+        await self._need(ServiceKind.SEERR)
+        async with _asking("seerr"), _reported(), self._services.seerr() as seerr:
+            await seerr.comment_issue(issue_id, choice.comment)
+        return _Done(
+            "comment sent",
+            ISSUE_COMMENTED,
+            f"{who} hat auf die Meldung zu {case.label} geantwortet",
+            ask_reports=True,
+        )
+
+    @staticmethod
+    def _issue(case: _Case) -> int:
+        issue_id = case.data.get("issue")
+        if not isinstance(issue_id, int):
+            raise ActionError("invalid", f"intervention {case.id} names no report")
+        return issue_id
 
     async def _test_indexer(self, case: _Case, choice: Choice, actor: str, who: str) -> _Done:
         indexer_id = case.data.get("indexer_id")

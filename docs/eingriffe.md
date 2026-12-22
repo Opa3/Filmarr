@@ -29,7 +29,16 @@ in `core/problems/downloads.py`. Hängende Downloads ersetzt Filmarr auf Wunsch 
 | `request_failed` | Seerr konnte die Anfrage nicht weitergeben | sofort | Erneut weitergeben |
 | `not_in_jellyfin` | Titel `imported`, aber nicht in Jellyfin | Einstellung „nicht in Jellyfin nach“ (30 Min.) | Bibliothek scannen |
 | `subtitles_missing` | Bazarr vermisst Untertitel; **ein** Eingriff für alle Titel zusammen (Zahl und Sprachen), ohne Titel | Einstellung „Untertitel fehlen seit“ (48 Std., 0: nie) | Keine eigenen; der Link führt zur Seite „Untertitel“, dort je Titel suchen oder wählen |
+| `report` | In Seerr ist eine Problemmeldung zu einem Film oder einer Serie offen (Bild, Ton, Untertitel, Sonstiges) | sofort, ohne Webhook nach höchstens 10 Minuten | Anderes Release ansehen und laden, Als erledigt melden, Antworten; mehr: Neu suchen. Bei Untertiteln stattdessen: Untertitel neu suchen, Selbst wählen (nur Film), Als erledigt melden; mehr: Antworten |
 | `service` | Verbindung `down`/`auth_failed`; Health-Meldung (Warnung, Fehler) von Radarr, Sonarr, Prowlarr, Bazarr; Wurzelordner mit weniger freiem Platz als eingestellt (50 GB); Indexer von Prowlarr gesperrt | sofort | Verbindung: Erneut prüfen; Indexer: Erneut testen; sonst nur der Hinweis |
+
+Eine Problemmeldung aus Seerr („Problem melden“) steht mit dem Text der Meldung und der letzten
+Antwort auf der Karte und erledigt sich, sobald sie in Seerr erledigt ist. „Antworten“ und „Als
+erledigt melden“ schreiben nach Seerr; die Karte bleibt nach einer Antwort offen. Ist die Datei
+selbst kaputt, ist „Treffer ansehen“ der Weg: ein anderes Release laden. Kommt der Import dann
+nicht von selbst zustande, steht dort, welche Datei er ersetzen würde. Bei einer ganzen Serie
+ohne Staffel gibt es keine Treffer zu wählen (die Suche läuft je Staffel). Hermes zeigt die
+Meldungen, beantwortet und erledigt sie aber nicht.
 
 Fehlende Untertitel sind bewusst ein Eingriff: Je Titel wären es bei einer Mediathek mit
 Lücken hunderte Karten und Meldungen, unter denen echte Fehler untergehen. Die Meldung kommt
@@ -54,7 +63,7 @@ jedem Eingriff und zählen nicht als Möglichkeit.
 
 Jede Ursache hat einen Schlüssel (`key`), etwa `import_blocked:<verbindung>:<download_id>`,
 `not_found:<titel>`, `approval:<anfrage>`, `service:connection:<verbindung>`,
-`service:health:<dienst>:<verbindung>:disk:<pfad>`. Unter den nicht geschlossenen Zeilen ist er
+`service:health:<dienst>:<verbindung>:disk:<pfad>`, `report:<verbindung>:<meldung>`. Unter den nicht geschlossenen Zeilen ist er
 eindeutig; die erledigten bleiben als Verlauf stehen.
 
 ## Erkennen
@@ -66,6 +75,9 @@ eindeutig; die erledigten bleiben als Verlauf stehen.
   Health-Meldungen, freien Platz der Wurzelordner, gesperrte Indexer. Alle 10 Minuten. Gelesen
   wird mit `core/system/readings.py`; derselbe Lauf liest auch den freien Platz von SABnzbd und
   qBittorrent und hebt alles für die Systemseite auf ([betrieb.md](betrieb.md#meldungen-der-dienste-und-speicherplatz)).
+- **`problems.reports`** liest die offenen Problemmeldungen aus Seerr (`core/problems/reports.py`;
+  Filmarr speichert keine Abschrift). Alle 10 Minuten und sofort, wenn Seerrs Webhook eine
+  Meldung, Antwort oder Erledigung ansagt.
 
 Ein Lauf schließt nur, was er angesehen hat: Ist Radarr gerade nicht erreichbar, bleiben seine
 Health-Meldungen offen, bis er wieder antwortet. Fällt eine Verbindung ganz weg, gehen auch

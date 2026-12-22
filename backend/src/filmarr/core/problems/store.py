@@ -55,6 +55,11 @@ _EVENT_FACTS = (
     "state",
     "indexer",
     "path",
+    "issue_type",
+    "reporter",
+    "season",
+    "episode",
+    "media_name",
 )
 """What of ``data`` goes into the events: enough for a sentence in another language."""
 

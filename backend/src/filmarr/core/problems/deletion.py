@@ -120,6 +120,7 @@ class Deleted:
     """What the sync should look at again now (``Syncer.nudge``)."""
     items: dict[ServiceKind, tuple[int, ...]]
     ask_services: bool = False
+    ask_reports: bool = False
 
 
 @dataclass(frozen=True)

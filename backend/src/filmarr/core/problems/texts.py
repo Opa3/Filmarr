@@ -43,6 +43,13 @@ _TEXTS: dict[str, dict[str, str]] = {
         "subtitles_missing": "Für {label} fehlen seit {since} Untertitel ({languages})",
         "subtitles_missing.one": "Für einen Titel findet Bazarr keine Untertitel ({languages})",
         "subtitles_missing.many": "Für {count} Titel findet Bazarr keine Untertitel ({languages})",
+        "report.video": "{person} meldet ein Problem mit dem Bild von {label}",
+        "report.audio": "{person} meldet ein Problem mit dem Ton von {label}",
+        "report.subtitles": "{person} meldet ein Problem mit den Untertiteln von {label}",
+        "report.other": "{person} meldet ein Problem mit {label}",
+        "report.nobody": "Jemand",
+        "report.season": "{label}, Staffel {season}",
+        "report.episode": "{label}, Staffel {season} Folge {episode}",
         "service.connection.down": "{service} ist nicht erreichbar",
         "service.connection.auth_failed": "{service} lässt Filmarr nicht herein",
         "service.health": "{service} meldet ein Problem",
@@ -86,6 +93,13 @@ _TEXTS: dict[str, dict[str, str]] = {
         "subtitles_missing": "Subtitles for {label} have been missing for {since} ({languages})",
         "subtitles_missing.one": "Bazarr finds no subtitles for one title ({languages})",
         "subtitles_missing.many": "Bazarr finds no subtitles for {count} titles ({languages})",
+        "report.video": "{person} reports a problem with the picture of {label}",
+        "report.audio": "{person} reports a problem with the sound of {label}",
+        "report.subtitles": "{person} reports a problem with the subtitles of {label}",
+        "report.other": "{person} reports a problem with {label}",
+        "report.nobody": "Somebody",
+        "report.season": "{label}, season {season}",
+        "report.episode": "{label}, season {season} episode {episode}",
         "service.connection.down": "{service} is not reachable",
         "service.connection.auth_failed": "{service} does not let Filmarr in",
         "service.health": "{service} reports a problem",
@@ -171,7 +185,8 @@ def reason(
     ``detail`` (the service's words) is added after a colon where it says more.
     """
     title_kind = data.get("title_kind")
-    shown = name or data.get("release") or "?"
+    # ``media_name``: a title Filmarr does not know, named by Seerr (reports).
+    shown = name or data.get("release") or data.get("media_name") or "?"
     the_label = label(language, str(shown), title_kind if name else None, year if name else None)
     service = SERVICES.get(str(data.get("service")), str(data.get("service") or ""))
     span = duration(language, (now - since) if since and now else timedelta())
@@ -227,6 +242,8 @@ def reason(
                 languages=", ".join(languages) or "?",
             )
             add_detail = False
+        case ProblemKind.REPORT:
+            sentence = _report_sentence(language, data, the_label)
         case ProblemKind.SERVICE:
             sentence = _service_sentence(language, data, service)
     if add_detail and detail:
@@ -274,6 +291,20 @@ def healed(
         tries=attempt,
     )
     return _say(language, "end", sentence=sentence)
+
+
+def _report_sentence(language: Lang, data: Mapping[str, Any], the_label: str) -> str:
+    season, episode = data.get("season"), data.get("episode")
+    if season is not None and episode is not None:
+        the_label = _say(
+            language, "report.episode", label=the_label, season=season, episode=episode
+        )
+    elif season is not None:
+        the_label = _say(language, "report.season", label=the_label, season=season)
+    kind = str(data.get("issue_type") or "other")
+    key = f"report.{kind}" if f"report.{kind}" in _TEXTS[language] else "report.other"
+    person = data.get("reporter") or _say(language, "report.nobody")
+    return _say(language, key, person=person, label=the_label)
 
 
 def _service_sentence(language: Lang, data: Mapping[str, Any], service: str) -> str:

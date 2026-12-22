@@ -25,6 +25,7 @@ from filmarr.core.requests.decide import REASON_LENGTH
 from filmarr.db.base import utcnow
 from filmarr.db.models.problems import ACTIVE_STATES, Problem, ProblemKind, ProblemState
 from filmarr.jobs.handlers.problems import (
+    ask_reports_soon,
     ask_services_soon,
     detect_soon,
     follow_up,
@@ -324,6 +325,7 @@ async def detect(context: ContextDep) -> DetectStarted:
     """Look for interventions now, in Filmarr's copy and at the services."""
     await detect_soon(context)
     await ask_services_soon(context)
+    await ask_reports_soon(context)
     return DetectStarted()
 
 
@@ -637,6 +639,9 @@ async def subtitles(problem_id: int, context: ContextDep) -> list[SubtitleOut]:
 # --------------------------------------------------------------------------- deciding
 
 
+COMMENT_LENGTH = 1000
+
+
 class ActionIn(BaseModel):
     release_id: Annotated[str | None, Field(max_length=64)] = None
     """``other_release``, ``pick_release``: an ``id`` of ``GET …/releases``."""
@@ -644,6 +649,8 @@ class ActionIn(BaseModel):
     """``pick_subtitles``: an ``id`` of ``GET …/subtitles``."""
     reason: Annotated[str | None, Field(max_length=REASON_LENGTH)] = None
     """``decline``: why, for Filmarr's history."""
+    comment: Annotated[str | None, Field(max_length=COMMENT_LENGTH)] = None
+    """``comment``: the answer to the report, sent to Seerr."""
 
 
 class ActionOut(BaseModel):
@@ -677,6 +684,7 @@ async def act(
                 release_id=body.release_id,
                 subtitle_id=body.subtitle_id,
                 reason=(body.reason or "").strip() or None,
+                comment=(body.comment or "").strip() or None,
             ),
         )
     except ActionError as exc:

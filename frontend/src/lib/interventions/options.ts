@@ -26,6 +26,7 @@ export const kindTone: Record<InterventionKind, Tone> = {
 	request_failed: 'danger',
 	not_in_jellyfin: 'warn',
 	subtitles_missing: 'warn',
+	report: 'warn',
 	service: 'danger'
 };
 
@@ -41,10 +42,11 @@ export function optionHint(option: InterventionOption): MessageKey {
 
 /**
  * What an option needs before it runs: `releases` a hit of the search, `import` a look at the
- * files, `subtitles` a subtitle of the providers, `reason` the reason of a decline, `confirm` a
- * second click (the download is removed). `null`: it runs on the click.
+ * files, `subtitles` a subtitle of the providers, `reason` the reason of a decline, `comment`
+ * the answer to a report, `confirm` a second click (the download is removed). `null`: it runs
+ * on the click.
  */
-export type Step = 'releases' | 'import' | 'subtitles' | 'reason' | 'confirm';
+export type Step = 'releases' | 'import' | 'subtitles' | 'reason' | 'comment' | 'confirm';
 
 export function stepOf(option: InterventionOption): Step | null {
 	switch (option) {
@@ -57,6 +59,8 @@ export function stepOf(option: InterventionOption): Step | null {
 			return 'subtitles';
 		case 'decline':
 			return 'reason';
+		case 'comment':
+			return 'comment';
 		case 'remove':
 		case 'blocklist_search':
 			return 'confirm';

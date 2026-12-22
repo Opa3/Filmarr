@@ -107,6 +107,10 @@ _FACTS = (
     "free_bytes",
     "progress",
     "reason",
+    "issue_type",
+    "reporter",
+    "season",
+    "episode",
 )
 """What of an intervention's ``data`` the agent gets: no internal IDs, no markers."""
 
@@ -128,6 +132,7 @@ type Kind = Literal[
     "request_failed",
     "not_in_jellyfin",
     "subtitles_missing",
+    "report",
     "service",
 ]
 
@@ -141,8 +146,8 @@ class ListDecisionsArgs(Args):
             "Only interventions of this kind: import_blocked (Radarr or Sonarr do not import a "
             "finished download), download_failed, stalled (a download does not go on), "
             "not_found (nothing found for a while), approval (a request waits for approval), "
-            "request_failed, not_in_jellyfin, subtitles_missing, service (a service has a "
-            "problem). Leave out for all."
+            "request_failed, not_in_jellyfin, subtitles_missing, report (somebody reported a "
+            "problem in Seerr), service (a service has a problem). Leave out for all."
         ),
     )
     limit: int = Field(default=10, ge=1, le=50, description="How many at most, oldest first.")
@@ -426,6 +431,8 @@ _TOOL_OF: dict[Option, tuple[str | None, dict[str, Any]]] = {
     Option.PICK_SUBTITLES: (None, {}),
     Option.CHECK_SERVICE: (RETRY_TOOL, {"option": "check_service"}),
     Option.TEST_INDEXER: (RETRY_TOOL, {"option": "test_indexer"}),
+    Option.RESOLVE_ISSUE: (None, {}),
+    Option.COMMENT: (None, {}),
 }
 """The tool and arguments of each option. ``None``: only on the page."""
 _THEN = {Option.OTHER_RELEASE: GRAB_TOOL, Option.PICK_RELEASE: GRAB_TOOL}
@@ -438,6 +445,8 @@ _SERVICE_OF = {
     Option.SEARCH_SUBTITLES: "bazarr",
     Option.PICK_SUBTITLES: "bazarr",
     Option.TEST_INDEXER: "prowlarr",
+    Option.RESOLVE_ISSUE: "seerr",
+    Option.COMMENT: "seerr",
 }
 _MANAGERS = {TitleKind.MOVIE: "Radarr", TitleKind.SERIES: "Sonarr"}
 
@@ -616,6 +625,9 @@ class AfterAction(Protocol):
     @property
     def ask_services(self) -> bool: ...
 
+    @property
+    def ask_reports(self) -> bool: ...
+
 
 @dataclass(frozen=True, slots=True)
 class ScanAsked:
@@ -625,6 +637,7 @@ class ScanAsked:
     sources: tuple[str, ...] = ()
     items: Mapping[Any, tuple[int, ...]] = field(default_factory=dict)
     ask_services: bool = False
+    ask_reports: bool = False
 
 
 @dataclass(frozen=True, slots=True)

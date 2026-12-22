@@ -38,6 +38,13 @@ _REQUESTS = {
     WebhookEventType.MEDIA_FAILED,
     WebhookEventType.MEDIA_AVAILABLE,
 }
+_REPORTS = {
+    WebhookEventType.ISSUE_CREATED,
+    WebhookEventType.ISSUE_COMMENT,
+    WebhookEventType.ISSUE_RESOLVED,
+    WebhookEventType.ISSUE_REOPENED,
+}
+"""Somebody reported a problem, or what became of a report (``problems.reports``)."""
 
 
 @dataclass(frozen=True)
@@ -46,9 +53,11 @@ class Nudge:
 
     sources: frozenset[str] = frozenset()
     items: dict[ServiceKind, frozenset[int]] = field(default_factory=dict)
+    reports: bool = False
+    """Read the reported problems in Seerr again."""
 
     def __bool__(self) -> bool:
-        return bool(self.sources or self.items)
+        return bool(self.sources or self.items or self.reports)
 
 
 def nudge_for(message: IncomingWebhook) -> Nudge:
@@ -59,6 +68,8 @@ def nudge_for(message: IncomingWebhook) -> Nudge:
         case ServiceKind.RADARR | ServiceKind.SONARR if isinstance(event, ManagerEvent):
             return _manager(message.kind, event)
         case ServiceKind.SEERR if isinstance(event, PortalEvent):
+            if event.type in _REPORTS:
+                return Nudge(reports=True)
             if event.type not in _REQUESTS:
                 return Nudge()
             sources = {"seerr.requests"}

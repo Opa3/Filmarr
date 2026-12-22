@@ -37,6 +37,8 @@ class ProblemKind(StrEnum):
     """Imported, but Jellyfin does not show it after a while."""
     SUBTITLES_MISSING = "subtitles_missing"
     """Bazarr finds no subtitle for a while."""
+    REPORT = "report"
+    """Somebody reported a problem with a film or series in Seerr."""
     SERVICE = "service"
     """A service is away, reports a problem of its own, blocks an indexer or runs out of space."""
 

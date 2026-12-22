@@ -69,6 +69,7 @@
 	let problem = $state<Text | null>(null);
 	let done = $state<{ option: InterventionOption; ok: boolean; message: string } | null>(null);
 	let reason = $state('');
+	let comment = $state('');
 	/** What the AI would choose, once asked and sure enough to point at an option. */
 	let advice = $state<Advice | null>(null);
 	const headId = $props.id();
@@ -76,7 +77,13 @@
 	const title = $derived(intervention.title);
 	const active = $derived(isActive(intervention));
 	const options = $derived(splitOptions(intervention));
-	const name = $derived(title?.name ?? serviceOf(intervention) ?? t(kindLabel(intervention.kind)));
+	/** What Seerr calls a reported title that Filmarr does not know. */
+	const mediaName = $derived(
+		typeof intervention.data.media_name === 'string' ? intervention.data.media_name : null
+	);
+	const name = $derived(
+		title?.name ?? mediaName ?? serviceOf(intervention) ?? t(kindLabel(intervention.kind))
+	);
 	const href = $derived(title ? resolve('/titles/[id]', { id: String(title.id) }) : null);
 	const meta = $derived(
 		title ? [title.year, t(titleKindLabel[title.kind])].filter(Boolean).join(' · ') : ''
@@ -112,6 +119,7 @@
 			const result = await runOption(intervention.id, option, choice, i18n.locale);
 			opened = null;
 			reason = '';
+			comment = '';
 			done = { option, ok: result.ok, message: result.message };
 			onchange(result.intervention);
 			void interventionCount.refresh();
@@ -419,6 +427,36 @@
 						<span class="flex flex-wrap gap-2">
 							<button type="submit" class={button.danger} disabled={busy}
 								>{t('interventions.decline.now')}</button
+							>
+							<button
+								type="button"
+								class={button.quiet}
+								disabled={busy}
+								onclick={() => (opened = null)}>{t('interventions.cancel')}</button
+							>
+						</span>
+					</form>
+				{:else if opened.step === 'comment'}
+					<form
+						class="grid w-full max-w-md gap-2"
+						onsubmit={(event) => {
+							event.preventDefault();
+							if (comment.trim()) void run(option, { comment: comment.trim() });
+						}}
+					>
+						<label for="{headId}-comment" class="text-xs font-semibold text-fg-muted"
+							>{t('interventions.comment.label')}</label
+						>
+						<textarea
+							id="{headId}-comment"
+							class={[input, 'min-h-20 w-full']}
+							bind:value={comment}
+							maxlength={1000}
+							required
+							placeholder={t('interventions.comment.placeholder')}></textarea>
+						<span class="flex flex-wrap gap-2">
+							<button type="submit" class={button.primary} disabled={busy || !comment.trim()}
+								>{t('interventions.comment.now')}</button
 							>
 							<button
 								type="button"

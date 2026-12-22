@@ -27,6 +27,7 @@ const messages = {
 	'interventions.kind.request_failed': 'Request failed',
 	'interventions.kind.not_in_jellyfin': 'Not in Jellyfin',
 	'interventions.kind.subtitles_missing': 'Subtitles missing',
+	'interventions.kind.report': 'Problem reported',
 	'interventions.kind.service': 'Service trouble',
 
 	'interventions.state.snoozed': 'Put off until {time}',
@@ -57,6 +58,8 @@ const messages = {
 	'interventions.option.scan_library': 'Have Jellyfin scan',
 	'interventions.option.search_subtitles': 'Search subtitles again',
 	'interventions.option.pick_subtitles': 'Choose subtitles',
+	'interventions.option.resolve_issue': 'Mark as resolved',
+	'interventions.option.comment': 'Answer',
 	'interventions.option.check_service': 'Check the connection',
 	'interventions.option.test_indexer': 'Test the indexer',
 
@@ -80,6 +83,8 @@ const messages = {
 	'interventions.hint.search_subtitles': 'Bazarr searches the missing subtitles once more.',
 	'interventions.hint.pick_subtitles':
 		'Shows what the providers have for the film. You load one of them.',
+	'interventions.hint.resolve_issue': 'Sets the report to resolved in Seerr.',
+	'interventions.hint.comment': 'Writes an answer under the report in Seerr.',
 	'interventions.hint.check_service': 'Filmarr asks the service again now.',
 	'interventions.hint.test_indexer':
 		'Prowlarr tests the indexer. If it works, the block is lifted.',
@@ -105,6 +110,10 @@ const messages = {
 	'interventions.decline.reason': 'Reason (kept in Filmarr’s history)',
 	'interventions.decline.placeholder': 'For example: we have it already',
 	'interventions.decline.now': 'Decline now',
+
+	'interventions.comment.label': 'Answer (shown in Seerr)',
+	'interventions.comment.placeholder': 'For example: it is being loaded again',
+	'interventions.comment.now': 'Send answer',
 
 	'interventions.releases.title': 'Hits of the search',
 	'interventions.releases.searching': 'Asking the indexers, this takes a moment …',

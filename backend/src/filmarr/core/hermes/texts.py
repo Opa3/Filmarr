@@ -238,6 +238,8 @@ _DE: dict[str, str] = {
     "option.pick_subtitles": "Untertitel von Hand wählen (nur in Filmarr)",
     "option.check_service": "die Verbindung erneut prüfen",
     "option.test_indexer": "den Indexer erneut testen lassen",
+    "option.resolve_issue": "die Meldung als erledigt markieren (nur in Filmarr)",
+    "option.comment": "auf die Meldung antworten (nur in Filmarr)",
     "releases.none": "{service} hat für {title}{scope} kein Release gefunden.",
     "releases.found": (
         "{service} hat für {title}{scope} {count} Releases gefunden, {approved} davon würde es "
@@ -601,6 +603,8 @@ _EN: dict[str, str] = {
     "option.pick_subtitles": "pick subtitles by hand (only in Filmarr)",
     "option.check_service": "check the connection again",
     "option.test_indexer": "have the indexer tested again",
+    "option.resolve_issue": "mark the report as resolved (only in Filmarr)",
+    "option.comment": "answer the report (only in Filmarr)",
     "releases.none": "{service} found no release for {title}{scope}.",
     "releases.found": (
         "{service} found {count} releases for {title}{scope}, it would take {approved} of them "

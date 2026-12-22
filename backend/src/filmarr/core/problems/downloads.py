@@ -85,6 +85,10 @@ class Switched:
     def ask_services(self) -> bool:
         return False
 
+    @property
+    def ask_reports(self) -> bool:
+        return False
+
 
 class DownloadSwitch:
     def __init__(

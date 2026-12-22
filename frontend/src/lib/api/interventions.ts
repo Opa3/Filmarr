@@ -15,6 +15,7 @@ export const interventionKinds = [
 	'request_failed',
 	'not_in_jellyfin',
 	'subtitles_missing',
+	'report',
 	'service'
 ] as const;
 export type InterventionKind = (typeof interventionKinds)[number];
@@ -37,6 +38,8 @@ export const interventionOptions = [
 	'scan_library',
 	'search_subtitles',
 	'pick_subtitles',
+	'resolve_issue',
+	'comment',
 	'check_service',
 	'test_indexer'
 ] as const;
@@ -249,6 +252,8 @@ export interface ActionChoice {
 	subtitle_id?: string;
 	/** `decline`: why, for Filmarr's history. */
 	reason?: string;
+	/** `comment`: the answer to the report, sent to Seerr. */
+	comment?: string;
 }
 
 export interface ActionResult {

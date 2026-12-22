@@ -27,6 +27,7 @@ const messages = {
 	'interventions.kind.request_failed': 'Anfrage fehlgeschlagen',
 	'interventions.kind.not_in_jellyfin': 'Nicht in Jellyfin',
 	'interventions.kind.subtitles_missing': 'Untertitel fehlen',
+	'interventions.kind.report': 'Problem gemeldet',
 	'interventions.kind.service': 'Dienst gestört',
 
 	'interventions.state.snoozed': 'Zurückgestellt bis {time}',
@@ -57,6 +58,8 @@ const messages = {
 	'interventions.option.scan_library': 'Jellyfin scannen lassen',
 	'interventions.option.search_subtitles': 'Untertitel neu suchen',
 	'interventions.option.pick_subtitles': 'Untertitel selbst wählen',
+	'interventions.option.resolve_issue': 'Als erledigt melden',
+	'interventions.option.comment': 'Antworten',
 	'interventions.option.check_service': 'Verbindung prüfen',
 	'interventions.option.test_indexer': 'Indexer testen',
 
@@ -81,6 +84,8 @@ const messages = {
 	'interventions.hint.search_subtitles': 'Bazarr sucht die fehlenden Untertitel noch einmal.',
 	'interventions.hint.pick_subtitles':
 		'Zeigt, was die Anbieter für den Film haben. Du lädst einen davon.',
+	'interventions.hint.resolve_issue': 'Setzt die Meldung in Seerr auf erledigt.',
+	'interventions.hint.comment': 'Schreibt in Seerr eine Antwort unter die Meldung.',
 	'interventions.hint.check_service': 'Filmarr fragt den Dienst jetzt noch einmal.',
 	'interventions.hint.test_indexer': 'Prowlarr testet den Indexer. Klappt es, ist die Sperre weg.',
 
@@ -105,6 +110,10 @@ const messages = {
 	'interventions.decline.reason': 'Grund (steht im Verlauf von Filmarr)',
 	'interventions.decline.placeholder': 'Zum Beispiel: haben wir schon',
 	'interventions.decline.now': 'Jetzt ablehnen',
+
+	'interventions.comment.label': 'Antwort (steht in Seerr)',
+	'interventions.comment.placeholder': 'Zum Beispiel: wird neu geladen',
+	'interventions.comment.now': 'Antwort senden',
 
 	'interventions.releases.title': 'Treffer der Suche',
 	'interventions.releases.searching': 'Die Indexer werden gefragt, das dauert etwas …',
