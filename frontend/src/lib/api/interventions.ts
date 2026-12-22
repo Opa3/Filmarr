@@ -219,6 +219,8 @@ export interface ImportFile {
 	rejections: string[];
 	/** Taken by "import". */
 	chosen: boolean;
+	/** Files of the film or of its episodes that the import replaces. */
+	replaces: { quality: string | null; size_bytes: number }[];
 }
 
 export function previewImport(id: number): Promise<ImportFile[]> {

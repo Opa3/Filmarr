@@ -176,9 +176,11 @@ daneben. Die Zahl hält sich über die Live-Aktualisierung aktuell (`problem.*`,
 - **Was vorher gefragt wird:** „Anderes Release wählen“ und „Treffer ansehen“ zeigen die Treffer
   der Suche mit Ablehnungsgrund, zuerst die, die der Dienst nehmen würde, und sagen vorher in
   einem Satz, welcher Download entfernt und gesperrt wird. „Trotzdem importieren“ zeigt die
-  Dateien und als was sie importiert werden. „Untertitel selbst wählen“ zeigt die Untertitel
+  Dateien, als was sie importiert werden und welche vorhandene Datei (Qualität, Größe) dabei
+  ersetzt wird; dann heißt der Knopf „Vorhandenes ersetzen und importieren“. „Untertitel selbst wählen“ zeigt die Untertitel
   der Anbieter. „Ablehnen“ fragt nach dem Grund. „Download entfernen“ und „Sperren und neu
-  suchen“ brauchen einen zweiten Klick, der sagt, welcher Download entfernt wird.
+  suchen“ brauchen einen zweiten Klick, der sagt, welcher Download entfernt und dass seine Daten
+  gelöscht werden.
 - **Rat der KI:** Ist sie eingeschaltet (Einstellungen → KI), gibt es bei Import blockiert,
   Download fehlgeschlagen, Download steht und nichts gefunden den Knopf „Rat der KI“. Er fragt auf
   Knopfdruck, welche Möglichkeit die KI wählen würde, und zeigt ihren Satz dazu; die Möglichkeit

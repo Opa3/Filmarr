@@ -557,6 +557,11 @@ async def releases(
     )
 
 
+class ReplacedFileOut(BaseModel):
+    quality: str | None
+    size_bytes: int
+
+
 class ImportFileOut(BaseModel):
     name: str
     size_bytes: int
@@ -567,6 +572,8 @@ class ImportFileOut(BaseModel):
     """Why the service did not import it itself."""
     chosen: bool
     """Imported by "import" (the largest file per film or episode)."""
+    replaces: list[ReplacedFileOut]
+    """The files of the film or of its episodes that the import replaces."""
 
 
 @router.get("/{problem_id}/import", responses=_ERRORS)
@@ -584,6 +591,10 @@ async def import_preview(problem_id: int, context: ContextDep) -> list[ImportFil
             target=file.target,
             rejections=list(file.rejections),
             chosen=file.chosen,
+            replaces=[
+                ReplacedFileOut(quality=old.quality, size_bytes=old.size_bytes)
+                for old in file.replaces
+            ],
         )
         for file in files
     ]

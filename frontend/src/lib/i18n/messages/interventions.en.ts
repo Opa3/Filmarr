@@ -131,6 +131,8 @@ const messages = {
 	'interventions.import.none': 'No file can be imported.',
 	'interventions.import.as': 'as {target}',
 	'interventions.import.skipped': 'stays where it is',
+	'interventions.import.replaces': 'Replaces the existing file ({file}), even if it is better.',
+	'interventions.import.replace': 'Replace and import',
 	'interventions.import.run': 'Import these files',
 
 	'interventions.subtitles.title': 'Subtitles of the providers',

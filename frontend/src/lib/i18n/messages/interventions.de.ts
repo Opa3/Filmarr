@@ -133,6 +133,9 @@ const messages = {
 	'interventions.import.as': 'als {target}',
 	'interventions.import.skipped': 'bleibt liegen',
 	'interventions.import.run': 'Diese Dateien importieren',
+	'interventions.import.replaces':
+		'Ersetzt die vorhandene Datei ({file}), auch wenn sie besser ist.',
+	'interventions.import.replace': 'Vorhandenes ersetzen und importieren',
 
 	'interventions.subtitles.title': 'Untertitel der Anbieter',
 	'interventions.subtitles.searching': 'Die Anbieter werden gefragt, das dauert etwas …',

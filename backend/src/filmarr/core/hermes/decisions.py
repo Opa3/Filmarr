@@ -312,7 +312,9 @@ DECISION_TOOLS: tuple[ToolSpec, ...] = (
         description=(
             "Import the files of a finished download that Radarr or Sonarr do not import by "
             "themselves (option import). With preview true it only says which files would be "
-            "imported. Only after the person chose it."
+            "imported and which existing files they replace. An import replaces the files of "
+            "the same film or episodes, even better ones: use preview first and say so before "
+            "the person chooses."
         ),
         arguments=ImportArgs,
         read_only=False,
@@ -583,6 +585,11 @@ def _title_view(title: Title | None) -> dict[str, Any] | None:
             "tmdb_id": title.tmdb_id,
         }
     )
+
+
+def _quality_and_size(language: HermesLanguage, quality: str | None, size_bytes: int) -> str:
+    amount = size(language, size_bytes)
+    return f"{quality} ({amount})" if quality else amount
 
 
 def _cut(text: str) -> str:
@@ -959,6 +966,14 @@ class DecisionTools:
             sentences = [self._say("import.takes", files=listing(self._language, taken))]
         if left:
             sentences.append(self._say("import.leaves", files=listing(self._language, left)))
+        replaced = [
+            _quality_and_size(self._language, old.quality, old.size_bytes)
+            for file in files
+            if file.chosen
+            for old in file.replaces
+        ]
+        if replaced:
+            sentences.append(self._say("import.replaces", files=listing(self._language, replaced)))
         return {
             "result": "preview",
             "text": " ".join(sentences),
@@ -971,6 +986,11 @@ class DecisionTools:
                         "target": file.target,
                         "rejections": [_cut(reason) for reason in file.rejections[:3]],
                         "chosen": file.chosen,
+                        "replaces": [
+                            compact({"quality": old.quality, "size_bytes": old.size_bytes})
+                            for old in file.replaces
+                        ]
+                        or None,
                     }
                 )
                 for file in files

@@ -36,6 +36,8 @@
 	});
 
 	const chosen = $derived(files?.filter((file) => file.chosen).length ?? 0);
+	/** Importing deletes existing files, also better ones, so the button says it. */
+	const replacing = $derived(files?.some((file) => file.chosen && file.replaces.length > 0));
 </script>
 
 <div class="grid min-w-0 gap-3">
@@ -60,6 +62,17 @@
 						{#if file.quality}<span>{file.quality}</span>{/if}
 						<span>{formatBytes(file.size_bytes, i18n.locale)}</span>
 					</span>
+					{#if file.chosen}
+						{#each file.replaces as old, index (index)}
+							<span class="text-xs font-semibold text-warn">
+								{t('interventions.import.replaces', {
+									file: [old.quality, formatBytes(old.size_bytes, i18n.locale)]
+										.filter(Boolean)
+										.join(', ')
+								})}
+							</span>
+						{/each}
+					{/if}
 					{#if file.rejections.length > 0}
 						<ul class="grid gap-0.5 text-xs [overflow-wrap:anywhere] text-fg-muted">
 							{#each file.rejections as rejection, index (index)}<li>{rejection}</li>{/each}
@@ -71,7 +84,7 @@
 	{/if}
 	<span class="flex flex-wrap gap-2">
 		<button type="button" class={button.primary} disabled={busy || chosen === 0} onclick={onimport}
-			>{t('interventions.import.run')}</button
+			>{t(replacing ? 'interventions.import.replace' : 'interventions.import.run')}</button
 		>
 		<button type="button" class={button.quiet} disabled={busy} onclick={oncancel}
 			>{t('interventions.cancel')}</button

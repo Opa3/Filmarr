@@ -48,8 +48,10 @@ from filmarr.integrations.base import (
 )
 from filmarr.integrations.indexers.base import IndexerManager
 from filmarr.integrations.managers.base import (
+    Episode,
     ImportCandidate,
     ImportChoice,
+    MediaFile,
     MediaManager,
     MovieManager,
     Quality,
@@ -219,6 +221,14 @@ class ReleaseList:
 
 
 @dataclass(frozen=True)
+class ReplacedFile:
+    """A file the service has now and an import would replace."""
+
+    quality: str | None
+    size_bytes: int
+
+
+@dataclass(frozen=True)
 class ImportFile:
     """A file of a finished download, and whether "import" takes it."""
 
@@ -230,6 +240,8 @@ class ImportFile:
     rejections: tuple[str, ...]
     chosen: bool
     """Imported by "import": the largest file per film or episode (no samples). Others stay."""
+    replaces: tuple[ReplacedFile, ...] = ()
+    """The files of the film or of its episodes that go when this one is imported."""
 
 
 @dataclass(frozen=True)
@@ -374,6 +386,10 @@ def _one_per_download(entries: Sequence[QueueItem]) -> list[QueueItem]:
 
 def _quality(quality: Quality | None) -> str | None:
     return quality.name if quality is not None else None
+
+
+def _replaced_file(file: MediaFile) -> ReplacedFile:
+    return ReplacedFile(quality=_quality(file.quality), size_bytes=file.size_bytes)
 
 
 def _episode_codes(candidate: ImportCandidate) -> str | None:
@@ -628,7 +644,9 @@ class Actions:
             if not entries or not entries[0].download_id:
                 raise ActionError("gone", "the download is no longer in the queue")
             candidates = await manager.import_candidates(entries[0].download_id)
-        chosen = {id(c) for c, _ in _choose(case, candidates, entries)}
+        picked = _choose(case, candidates, entries)
+        replaced = await self._existing(case, picked)
+        chosen = {id(c) for c, _ in picked}
         return [
             ImportFile(
                 name=candidate.relative_path or candidate.name or candidate.path.rsplit("/", 1)[-1],
@@ -637,9 +655,40 @@ class Actions:
                 target=(case.name if case.service == "radarr" else _episode_codes(candidate)),
                 rejections=tuple(rejection.reason for rejection in candidate.rejections),
                 chosen=id(candidate) in chosen,
+                replaces=replaced.get(id(candidate), ()),
             )
             for candidate in candidates
         ]
+
+    async def _existing(
+        self, case: _Case, picked: Sequence[tuple[ImportCandidate, ImportChoice]]
+    ) -> dict[int, tuple[ReplacedFile, ...]]:
+        """What each picked file would replace (by ``id()`` of the candidate): the files the
+        film, or the episodes it is imported as, have now."""
+        if not picked:
+            return {}
+        if case.service == "radarr":
+            candidate, choice = picked[0]
+            if choice.movie_id is None:
+                return {}
+            async with self._radarr() as radarr:
+                film = await radarr.movie(choice.movie_id)
+            return {id(candidate): (_replaced_file(film.file),)} if film.file else {}
+        found: dict[int, tuple[ReplacedFile, ...]] = {}
+        async with self._sonarr() as sonarr:
+            episodes: dict[int, Episode] = {}
+            for series_id in {choice.series_id for _, choice in picked if choice.series_id}:
+                listed = await sonarr.episodes(series_id, include_files=True)
+                episodes.update({episode.id: episode for episode in listed})
+        for candidate, choice in picked:
+            files = {
+                file.id: file
+                for number in choice.episode_ids
+                if (episode := episodes.get(number)) and (file := episode.file)
+            }
+            if files:
+                found[id(candidate)] = tuple(_replaced_file(file) for file in files.values())
+        return found
 
     async def subtitles(self, problem_id: int) -> list[SubtitleChoice]:
         """Ask the providers what they have for the film of an intervention. Takes a while."""

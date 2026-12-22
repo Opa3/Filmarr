@@ -25,6 +25,7 @@ from filmarr.integrations.indexers.base import IndexerInfo, IndexerProtocol
 from filmarr.integrations.managers.base import (
     Episode,
     ImportCandidate,
+    MediaFile,
     Movie,
     Quality,
     QueueItem,
@@ -486,6 +487,10 @@ async def test_import_takes_the_film_and_leaves_the_sample(
 ) -> None:
     title_id = await add_title(session_factory, "The Zone of Interest")
     services.radarr_fake.entries = [queue_entry(306, "SABnzbd_nzo_ZONE", movie_id=5)]
+    better = MediaFile(id=9, size_bytes=30_000_000_000, quality=Quality(id=19, name="Bluray-2160p"))
+    services.radarr_fake.films[5] = Movie(
+        id=5, title="The Zone of Interest", has_file=True, file=better
+    )
     services.radarr_fake.candidates = [
         candidate(
             "/downloads/zone/zone.mkv",
@@ -513,6 +518,10 @@ async def test_import_takes_the_film_and_leaves_the_sample(
     ]
     assert preview[0].rejections == ("Not an upgrade for existing movie file",)
     assert preview[0].target == "The Zone of Interest"
+    assert [(old.quality, old.size_bytes) for old in preview[0].replaces] == [
+        ("Bluray-2160p", 30_000_000_000)
+    ]
+    assert preview[1].replaces == ()
     assert services.radarr_fake.made("candidates") == ["SABnzbd_nzo_ZONE"] * 2
     ((choice,),) = services.radarr_fake.made("import")
     assert (choice.path, choice.movie_id, choice.quality) == (
@@ -535,6 +544,11 @@ async def test_import_of_a_season_takes_one_file_per_episode(
     def episode(number: int) -> Episode:
         return Episode(id=100 + number, series_id=7, season_number=1, episode_number=number)
 
+    old = MediaFile(id=4, size_bytes=1_000)
+    services.sonarr_fake.listed_episodes = [
+        episode(1).model_copy(update={"has_file": True, "file": old}),
+        episode(2),
+    ]
     services.sonarr_fake.candidates = [
         candidate("/d/s01e01.mkv", 2_000, episodes=(episode(1),)),
         candidate("/d/s01e01.sample.mkv", 20, episodes=(episode(1),)),
@@ -558,6 +572,7 @@ async def test_import_of_a_season_takes_one_file_per_episode(
         ("S01E02", True),
         (None, False),
     ]
+    assert [len(file.replaces) for file in preview] == [1, 0, 0, 0]
     (choices,) = services.sonarr_fake.made("import")
     assert [(c.path, c.series_id, c.episode_ids) for c in choices] == [
         ("/d/s01e01.mkv", 7, (101,)),
