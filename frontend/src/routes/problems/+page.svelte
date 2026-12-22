@@ -268,7 +268,7 @@
 	{/snippet}
 </PageHeader>
 
-<div class="grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-5">
+<div class="grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-5 uw:max-w-none">
 	<div class="w-[26rem] max-w-full">
 		<Segmented
 			label={t('interventions.show')}
@@ -366,7 +366,10 @@
 			<BulkBar selected={ticked} onclear={() => (selectedIds = [])} onfinish={finished} />
 		{/if}
 
-		<ul class="grid grid-cols-[minmax(0,1fr)] gap-3" aria-label={t('interventions.title')}>
+		<ul
+			class="grid grid-cols-[minmax(0,1fr)] gap-3 uw:grid-cols-2 uw:items-start"
+			aria-label={t('interventions.title')}
+		>
 			{#each items as intervention (intervention.id)}
 				<li id="intervention-{intervention.id}" class="flex min-w-0 scroll-mt-20 gap-3">
 					{#if !access.readOnly && selectable(intervention)}

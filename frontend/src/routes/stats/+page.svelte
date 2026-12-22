@@ -189,7 +189,7 @@
 {:else if !library || !downloads || !films || !series}
 	<p class="text-sm text-fg-muted">{t('common.loading')}</p>
 {:else}
-	<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10">
+	<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 uw:max-w-none">
 		<section aria-labelledby="stats-library" class="grid grid-cols-[minmax(0,1fr)] gap-4">
 			<div>
 				<h2 id="stats-library" class="font-semibold">{t('stats.library.title')}</h2>
