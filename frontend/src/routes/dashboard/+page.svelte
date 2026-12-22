@@ -89,7 +89,7 @@
 
 <PageHeader title={t('dashboard.title')} note={t('dashboard.note')} />
 
-<div class="grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6">
+<div class="grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 uw:max-w-none">
 	{#if failed && !data}
 		<div
 			class="grid max-w-xl justify-items-start gap-3 rounded-lg border border-border bg-surface-raised px-4 py-4"

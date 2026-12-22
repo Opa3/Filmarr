@@ -115,7 +115,7 @@
 
 <PageHeader title={t('overview.title')} />
 
-<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6">
+<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 uw:max-w-none">
 	{#if connected}
 		{#if connections.list && !access.readOnly}
 			<ServiceStates connections={connections.list} />
@@ -166,7 +166,7 @@
 				</div>
 			{/if}
 
-			<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-2">
+			<div class="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-2 uw:grid-cols-4">
 				<Card title={t('overview.loading.title')} flush>
 					{#snippet actions()}
 						<a href={resolve('/activity')} class="link">{t('overview.loading.all')}</a>

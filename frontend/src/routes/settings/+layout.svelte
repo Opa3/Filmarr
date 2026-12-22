@@ -58,6 +58,6 @@
 	{/each}
 </nav>
 
-<div class="grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-6">
+<div class="uw-cards grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-6">
 	{@render children()}
 </div>

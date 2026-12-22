@@ -17,7 +17,7 @@
 <ul
 	aria-label={label}
 	class={[
-		'min-w-0 divide-y divide-border text-sm [&>li]:min-w-0',
+		'uw-rows min-w-0 divide-y divide-border text-sm [&>li]:min-w-0',
 		framed && 'rounded-lg border border-border'
 	]}
 >
