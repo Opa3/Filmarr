@@ -331,7 +331,13 @@ async def _not_found(
     for instance in instances.all():
         request = approved[instance.title_id]
         title = titles[instance.title_id]
-        since = max(request.changed_at, instance.added_at or request.changed_at)
+        # The waiting starts once Radarr can find something: after it was asked for, added
+        # and, for a film, available to search.
+        since = max(
+            moment
+            for moment in (request.changed_at, instance.added_at, instance.available_since)
+            if moment is not None
+        )
         service = "radarr" if title.kind is TitleKind.MOVIE else "sonarr"
         facts = {
             "service": service,

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from filmarr.core.problems import store, texts
@@ -16,7 +16,15 @@ from filmarr.core.titles.queries import QueueGroup
 from filmarr.db.models.connections import Connection, ConnectionState
 from filmarr.db.models.events import Event
 from filmarr.db.models.problems import Problem, ProblemKind, ProblemState
-from filmarr.db.models.titles import DownloadItem, QueueItem, SubtitleState
+from filmarr.db.models.titles import (
+    DownloadItem,
+    QueueItem,
+    SubtitleState,
+    Title,
+    TitleInstance,
+    TitleKind,
+    TitleStatus,
+)
 from filmarr.integrations.base import ServiceKind
 from tests.sync.support import START, SyncWorld, sync_world
 
@@ -200,6 +208,29 @@ async def test_missing_subtitles_can_be_left_alone(world: SyncWorld) -> None:
     await detect(world, ProblemSettings(subtitles_after_hours=0))
 
     assert not by_kind(await problems(world), ProblemKind.SUBTITLES_MISSING)
+
+
+async def test_not_found_waits_from_when_the_film_can_be_searched(world: SyncWorld) -> None:
+    """Wished for long ago, but Radarr searches it only since an hour (availability)."""
+    async with world.session_factory() as session:
+        [title] = [
+            found
+            for found in (
+                await session.scalars(select(Title).where(Title.status == TitleStatus.WANTED))
+            ).all()
+            if found.kind is TitleKind.MOVIE
+        ]
+        await session.execute(
+            update(TitleInstance)
+            .where(TitleInstance.title_id == title.id)
+            .values(available=True, available_since=world.clock() - timedelta(hours=1))
+        )
+        await session.commit()
+
+    await detect(world)
+
+    [row] = [row for row in await problems(world) if row.title_id == title.id]
+    assert (row.kind, row.state) == (ProblemKind.NOT_FOUND, ProblemState.WATCHING)
 
 
 async def test_a_download_without_data_is_opened_after_the_setting(world: SyncWorld) -> None:

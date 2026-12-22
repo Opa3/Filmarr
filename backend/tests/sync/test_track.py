@@ -236,6 +236,20 @@ def test_an_announced_film_is_upcoming_until_its_release() -> None:
     ).status is (TitleStatus.WANTED)
 
 
+def test_a_film_radarr_does_not_search_yet_is_upcoming() -> None:
+    """In the cinemas, and Radarr waits for the digital release (its minimum availability)."""
+    waiting = _movie(status="inCinemas", released_at=NOW - timedelta(days=10), available=False)
+    searched = _movie(status="inCinemas", released_at=NOW - timedelta(days=10), available=True)
+
+    track = compute_track(_title(), TitleRows(instances=[waiting]), now=NOW, subtitles_known=True)
+
+    assert track.status is TitleStatus.UPCOMING
+    assert _states(track)[TrackStage.FOUND] is StepState.PENDING
+    assert compute_track(
+        _title(), TitleRows(instances=[searched]), now=NOW, subtitles_known=True
+    ).status is (TitleStatus.WANTED)
+
+
 def test_a_series_has_a_track_per_season() -> None:
     instance = _series(
         [

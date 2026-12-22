@@ -132,7 +132,7 @@ Stands. Die Wörter stehen in `lib/i18n/messages/titles.*.ts`, die Farben in `li
 | `approved` | Freigegeben | blau (ein Dienst arbeitet) |
 | `wanted` | Gesucht | blau |
 | `unmonitored` | Nicht überwacht | grau |
-| `upcoming` | Angekündigt | grau |
+| `upcoming` | Angekündigt (auch: läuft im Kino, Radarr sucht noch nicht) | grau |
 | `downloading` | Lädt | blau |
 | `importing` | Wird importiert | blau |
 | `imported` | Importiert | blau |

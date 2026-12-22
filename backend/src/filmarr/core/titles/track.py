@@ -281,7 +281,7 @@ def compute_track(title: Title, rows: TitleRows, *, now: datetime, subtitles_kno
         )
     first_queued = min((item.first_seen_at for item in rows.queue), default=None)
     found_done = has_files or bool(rows.queue) or in_library
-    searching = instance is not None and instance.monitored
+    searching = instance is not None and instance.monitored and instance.available is not False
     steps.append(
         Step(
             TrackStage.FOUND,
@@ -425,8 +425,9 @@ def _status(
             return complete
         if not instance.monitored:
             return TitleStatus.UNMONITORED
-        if instance.status in _UPCOMING_MOVIE and (
-            instance.released_at is None or instance.released_at > now
+        if instance.available is False or (
+            instance.status in _UPCOMING_MOVIE
+            and (instance.released_at is None or instance.released_at > now)
         ):
             return TitleStatus.UPCOMING
         return TitleStatus.WANTED

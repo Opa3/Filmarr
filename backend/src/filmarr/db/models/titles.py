@@ -158,6 +158,12 @@ class TitleInstance(Base):
     "next_airing": "2026-12-12T02:00:00+00:00"}]``. Films: empty."""
     released_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     """Films: the digital or physical release, else the cinema release. Series: next airing."""
+    available: Mapped[bool | None] = mapped_column()
+    """Films: whether Radarr searches it yet (``isAvailable``, by its minimum availability).
+    ``None``: not known (series)."""
+    available_since: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    """Films: when Filmarr saw Radarr start to search it. ``None``: it did already when first
+    seen."""
     path: Mapped[str | None] = mapped_column(String(1000))
     slug: Mapped[str | None] = mapped_column(String(500))
     """Series: the name of the series in the addresses of Sonarr's web UI (``/series/<slug>``).

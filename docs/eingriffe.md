@@ -24,7 +24,7 @@ in `core/problems/downloads.py`. Hängende Downloads ersetzt Filmarr auf Wunsch 
 | `import_blocked` | Radarr/Sonarr meldet den Download als `importBlocked` | sofort | Importieren, Anderes Release laden, Entfernen; mehr: Erneut versuchen, Sperren und neu suchen |
 | `download_failed` | Queue-Eintrag `error`/`failed` oder Download im Client `error` | sofort | Sperren und neu suchen, Anderes Release laden, Entfernen |
 | `stalled` | Der Client meldet „keine Daten“ (`stalled`), oder der Rest des Downloads ändert sich nicht | Einstellung „steht seit“ (60 Min.) | Eine Stunde warten, Anderes Release laden, Entfernen; mehr: Sperren und neu suchen |
-| `not_found` | Titel `wanted`, Anfrage freigegeben, seitdem nichts geladen | Einstellung „nichts gefunden nach“ (24 Std.) | Erneut suchen, Treffer ansehen und trotzdem laden |
+| `not_found` | Titel `wanted`, Anfrage freigegeben, seitdem nichts geladen. Ein Film zählt erst, wenn Radarr ihn sucht (`isAvailable`, nach seiner Mindestverfügbarkeit), die Zeit läuft ab dann | Einstellung „nichts gefunden nach“ (24 Std.) | Erneut suchen, Treffer ansehen und trotzdem laden |
 | `approval` | Anfrage in Seerr wartet | sofort | Freigeben, Ablehnen (mit Grund) |
 | `request_failed` | Seerr konnte die Anfrage nicht weitergeben | sofort | Erneut weitergeben |
 | `not_in_jellyfin` | Titel `imported`, aber nicht in Jellyfin | Einstellung „nicht in Jellyfin nach“ (30 Min.) | Bibliothek scannen |

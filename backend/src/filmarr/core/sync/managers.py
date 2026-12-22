@@ -84,7 +84,10 @@ def _fill_movie(instance: TitleInstance, movie: Movie, profile: str | None, now:
         "path": movie.path,
         "added_at": movie.added_at,
         "file_added_at": movie.file.added_at if movie.file else None,
+        "available": movie.is_available,
     }
+    if movie.is_available and instance.available is False:
+        values["available_since"] = now
     if profile is not None:
         values["quality_profile"] = profile
     return _assign(instance, values, now)
