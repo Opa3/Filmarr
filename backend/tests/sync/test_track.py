@@ -307,6 +307,20 @@ def test_a_series_in_parts_without_a_download() -> None:
     ]
 
 
+def test_a_deleted_title_with_its_old_request_is_removed() -> None:
+    rows = TitleRows(requests=(_request("completed", media_status="deleted"),))
+
+    track = compute_track(_title(), rows, now=NOW, subtitles_known=True)
+
+    assert track.status is TitleStatus.REMOVED
+    # Asked for again: Seerr has the media on its way, and so has Filmarr.
+    again = _request("approved", service_id=2, media_status="processing", requested_at=NOW)
+    rows = TitleRows(requests=(*rows.requests, again))
+    assert compute_track(_title(), rows, now=NOW, subtitles_known=True).status is (
+        TitleStatus.APPROVED
+    )
+
+
 def test_a_title_nobody_knows_any_more_is_removed() -> None:
     track = compute_track(_title(), TitleRows(), now=NOW, subtitles_known=True)
 

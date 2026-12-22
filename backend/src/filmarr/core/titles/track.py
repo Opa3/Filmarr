@@ -435,6 +435,9 @@ def _status(
         return complete
     if request is None:
         return TitleStatus.REMOVED
+    # Seerr's words for the media of the request (``MediaStatus.DELETED``).
+    if request.status in ("approved", "completed") and request.media_status == "deleted":
+        return TitleStatus.REMOVED  # it was there and was deleted: nothing is coming
     return {
         "pending": TitleStatus.REQUESTED,
         "declined": TitleStatus.DECLINED,
