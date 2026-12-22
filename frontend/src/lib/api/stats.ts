@@ -22,12 +22,16 @@ export interface KindStock {
 	/** Series: episode files. Films: 0. */
 	episode_files: number;
 	size_bytes: number;
+	/** Size of the disks with the root folders; `null`: not known (yet). */
+	disk_bytes: number | null;
 	/** Titles with files, the most first. */
 	groups: StockGroup[];
 }
 
 export interface LibraryStats {
 	kinds: KindStock[];
+	/** The disks of films and series, one they share counted once. */
+	disk_bytes: number | null;
 }
 
 export const statsPeriods = ['days', 'weeks', 'months'] as const;

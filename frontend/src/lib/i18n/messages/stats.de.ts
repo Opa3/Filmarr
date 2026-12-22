@@ -12,6 +12,7 @@ const messages = {
 	'stats.library.episodes': 'Folgen',
 	'stats.library.episodesHint': 'als Datei da',
 	'stats.library.size': 'Belegt',
+	'stats.library.share': '{percent} von {total}',
 	'stats.library.sizeHint': 'Filme {movies} · Serien {series}',
 	'stats.library.byQuality': 'Filme nach Qualität der Datei',
 	'stats.library.byProfile': 'Serien nach Qualitätsprofil',
