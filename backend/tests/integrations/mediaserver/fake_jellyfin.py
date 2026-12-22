@@ -102,6 +102,8 @@ class FakeJellyfin:
         self.user_data: dict[str, dict[str, Json]] = load("user_data")
         self.sessions: list[Json] = load("sessions")
         self.activity: list[Json] = load("activity_log")["Items"]
+        self.collections: dict[str, list[str]] = {}
+        """Collections by name, each with the ids of its films and series."""
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -186,7 +188,37 @@ class FakeJellyfin:
                 if self._state(user, entry)["PlaybackPositionTicks"] > 0
                 and not self._state(user, entry)["Played"]
             ]
+        if self._collapses(query, user):
+            entries = self._collapsed(entries)
         return self._page(self._sorted(entries, query, user), query, user)
+
+    def _collapses(self, query: httpx.QueryParams, user: str | None) -> bool:
+        """As Jellyfin 12.4: a listing without an account shows collections, not their films."""
+        kinds = (query.get("includeItemTypes") or "").split(",")
+        return (
+            user is None
+            and query.get("collapseBoxSetItems") != "false"
+            and query.get("ids") is None
+            and not query.get("searchTerm")
+            and ("Movie" in kinds or "Series" in kinds)
+        )
+
+    def _collapsed(self, entries: list[Json]) -> list[Json]:
+        for number, (name, members) in enumerate(self.collections.items(), start=1):
+            inside = [entry for entry in entries if entry["Id"] in members]
+            if not inside:
+                continue
+            entries = [entry for entry in entries if entry["Id"] not in members]
+            entries.append(
+                {
+                    "Id": f"b0c5{number:028d}",
+                    "Name": name,
+                    "Type": "BoxSet",
+                    "LocationType": "FileSystem",
+                    "DateCreated": max(entry["DateCreated"] for entry in inside),
+                }
+            )
+        return entries
 
     def _activity(self, query: httpx.QueryParams) -> httpx.Response:
         """The activity log, newest first, as Jellyfin returns it without ``sortBy``."""

@@ -264,6 +264,15 @@ class Syncer:
         result.active = await self._active()
         return result
 
+    async def read(self, name: str) -> BeatResult:
+        """Run one source now and derive the titles from it. Unlike ``nudge`` and ``now`` no
+        other caller can take the turn away: the source is read when this returns."""
+        result = BeatResult()
+        touched: set[int] = set()
+        await self._source(result, touched, SOURCES[name], force=True)
+        result.titles_changed = await self._refresh(touched)
+        return result
+
     async def _items(self, result: BeatResult, touched: set[int]) -> None:
         items, self._nudged_items = self._nudged_items, {}
         for kind, ids in items.items():

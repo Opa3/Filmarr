@@ -37,7 +37,7 @@ from filmarr.integrations.managers.base import (
     Series,
     SeriesManager,
 )
-from filmarr.integrations.mediaserver.base import MediaServer
+from filmarr.integrations.mediaserver.base import LibraryScan, MediaServer, ScanResult
 from filmarr.integrations.portal.base import RequestPortal
 from filmarr.integrations.subtitles.base import HealthIssue, SubtitleCandidate, SubtitleManager
 
@@ -215,10 +215,24 @@ class FakeBazarr:
 
 @dataclass
 class FakeJellyfin:
+    """``state`` is what Jellyfin says about its scan; ``scan`` only sets it running."""
+
     scans: int = 0
+    state: LibraryScan = field(default_factory=lambda: LibraryScan(running=False))
+    silent: bool = False
+    """It starts scans, but does not tell how they are doing."""
 
     async def scan(self, library_id: str | None = None) -> None:
         self.scans += 1
+        self.state = self.state.model_copy(update={"running": True, "progress": 0.0})
+
+    async def scan_state(self) -> LibraryScan:
+        if self.silent:
+            raise IntegrationResponseError("Jellyfin: no library scan among its tasks")
+        return self.state
+
+    def finish(self, at: datetime, result: ScanResult = ScanResult.COMPLETED) -> None:
+        self.state = LibraryScan(running=False, finished_at=at, result=result)
 
 
 @dataclass

@@ -35,6 +35,12 @@ const messages = {
 	'interventions.since': 'begann {time}',
 	'interventions.working': '„{option}“ läuft, die Dienste sind dran.',
 	'interventions.decidedBy': 'gewählt von {person}',
+	'interventions.scan.label': 'Fortschritt des Jellyfin-Scans',
+	'interventions.scan.starting': 'Jellyfin nimmt den Scan an.',
+	'interventions.scan.running': 'Jellyfin scannt die Bibliotheken.',
+	'interventions.scan.reading': 'Der Scan ist durch. Filmarr liest nach, was er gebracht hat.',
+	'interventions.scan.missing': 'Der Scan war {time} fertig, der Titel fehlt Jellyfin weiterhin.',
+	'interventions.scan.stopped': 'Der Scan wurde {time} abgebrochen oder ist fehlgeschlagen.',
 	'interventions.lastError': '„{option}“ ging nicht durch: {error}',
 
 	'interventions.option.import': 'Trotzdem importieren',
