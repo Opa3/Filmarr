@@ -114,7 +114,7 @@ const messages = {
 	'hermes.tool.find_releases':
 		'Lässt Radarr oder Sonarr jetzt nach Releases suchen und listet die Treffer.',
 	'hermes.tool.grab_release':
-		'Lädt den gewählten Treffer. Ein Download des Titels in der Warteschlange wird vorher entfernt und gesperrt.',
+		'Lädt den gewählten Treffer. Ein Download des Titels in der Warteschlange wird vorher entfernt, seine Daten gelöscht und sein Release gesperrt.',
 	'hermes.tool.manual_import':
 		'Importiert die Dateien eines fertigen Downloads von Hand, auf Wunsch erst als Vorschau.',
 	'hermes.tool.retry':

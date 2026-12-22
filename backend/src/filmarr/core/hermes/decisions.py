@@ -190,9 +190,10 @@ class RetryArgs(DecisionArgs):
     option: RetryOption = Field(
         description=(
             "Which way to try again, as get_decision names it: retry_import (Radarr or Sonarr "
-            "look at the finished download again), blocklist_search (remove the download, "
-            "block its release, search another), search (search again), retry_request (Seerr "
-            "hands the request on again), search_subtitles (Bazarr searches again), "
+            "look at the finished download again), blocklist_search (remove the download "
+            "with its data, block its release, search another), search (search again), "
+            "retry_request (Seerr hands the request on again), search_subtitles (Bazarr searches "
+            "again), "
             "check_service (check the connection again), test_indexer (Prowlarr tests the "
             "blocked indexer)."
         )
@@ -284,8 +285,9 @@ DECISION_TOOLS: tuple[ToolSpec, ...] = (
             "Have Radarr or Sonarr search the indexers now for an intervention that offers "
             "other_release or pick_release; takes up to a minute. Lists the hits with "
             "release_id, quality, size and why the service would not take one by itself. If a "
-            "download of the title is still in the queue, the answer says it is removed and "
-            "blocked before a hit is loaded: say that before the person chooses."
+            "download of the title is still in the queue, the answer says it is removed, its "
+            "data deleted and its release blocked before a hit is loaded: say that before the "
+            "person chooses."
         ),
         arguments=FindReleasesArgs,
         read_only=True,
@@ -296,8 +298,8 @@ DECISION_TOOLS: tuple[ToolSpec, ...] = (
         title="Load a release",
         description=(
             "Load the hit the person chose from find_releases (valid for 30 minutes). A "
-            "download of the title still in the queue is removed and its release blocked "
-            "first, as find_releases said."
+            "download of the title still in the queue is removed with its data and its "
+            "release blocked first, as find_releases said."
         ),
         arguments=GrabArgs,
         read_only=False,
@@ -321,7 +323,8 @@ DECISION_TOOLS: tuple[ToolSpec, ...] = (
         title="Try again",
         description=(
             "Carry out one of the options that try again, as get_decision names it (option): "
-            "look at the import again, block and search another release, search again, hand "
+            "look at the import again, block and search another release (deletes the "
+            "downloaded data), search again, hand "
             "the request on again, search subtitles, check a service, test an indexer."
         ),
         arguments=RetryArgs,

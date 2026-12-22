@@ -250,8 +250,8 @@ async def test_the_list_shows_each_open_intervention_with_its_options_and_their_
     assert listed["text"].startswith("Ein Eingriff wartet auf eine Entscheidung. Radarr importiert")
     assert decision["text"].endswith(
         "Möglich: die Dateien trotzdem importieren, ein anderes Release laden, den Download "
-        "entfernen, den Import erneut prüfen lassen oder das Release sperren und ein anderes "
-        "suchen lassen."
+        "samt Daten entfernen, den Import erneut prüfen lassen oder das Release sperren, die "
+        "geladenen Daten löschen und ein anderes suchen lassen."
     )
     assert [(o["option"], o["tool"], o["arguments"]) for o in decision["options"]] == [
         ("import", "manual_import", {"decision_id": stuck}),

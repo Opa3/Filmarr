@@ -65,9 +65,9 @@ const messages = {
 	'interventions.hint.retry_import':
 		'Radarr oder Sonarr sehen sich die fertigen Downloads jetzt noch einmal an.',
 	'interventions.hint.other_release':
-		'Zeigt die Treffer der Suche. Ein Download des Titels, der noch läuft, wird vorher entfernt und gesperrt.',
+		'Zeigt die Treffer der Suche. Ein Download des Titels, der noch läuft, wird vorher entfernt, seine Daten gelöscht und sein Release gesperrt.',
 	'interventions.hint.blocklist_search':
-		'Entfernt den Download, sperrt sein Release und lässt Radarr oder Sonarr ein anderes suchen.',
+		'Entfernt den Download samt seinen Daten, sperrt sein Release und lässt Radarr oder Sonarr ein anderes suchen.',
 	'interventions.hint.remove':
 		'Nimmt den Download aus der Warteschlange und aus dem Download-Programm, sonst nichts.',
 	'interventions.hint.wait': 'Stellt den Eingriff für eine Stunde zurück.',
@@ -97,9 +97,9 @@ const messages = {
 	'interventions.confirm.removeAny': 'Der Download wird entfernt, seine Daten gelöscht.',
 	'interventions.confirm.removeNow': 'Jetzt entfernen',
 	'interventions.confirm.blocklist_search':
-		'Der Download „{release}“ wird entfernt und sein Release gesperrt. Danach sucht {service} ein anderes.',
+		'Der Download „{release}“ wird entfernt, seine Daten gelöscht und sein Release gesperrt. Danach sucht {service} ein anderes.',
 	'interventions.confirm.blocklistAny':
-		'Der Download wird entfernt und sein Release gesperrt. Danach wird ein anderes gesucht.',
+		'Der Download wird entfernt, seine Daten gelöscht und sein Release gesperrt. Danach wird ein anderes gesucht.',
 	'interventions.confirm.blocklistNow': 'Sperren und neu suchen',
 
 	'interventions.decline.reason': 'Grund (steht im Verlauf von Filmarr)',
@@ -110,7 +110,7 @@ const messages = {
 	'interventions.releases.searching': 'Die Indexer werden gefragt, das dauert etwas …',
 	'interventions.releases.none': 'Die Suche hat nichts gefunden.',
 	'interventions.releases.replaces':
-		'Vorher wird entfernt und gesperrt: {releases}. Erst dann lädt das gewählte Release.',
+		'Vorher wird entfernt, samt Daten gelöscht und gesperrt: {releases}. Erst dann lädt das gewählte Release.',
 	'interventions.releases.replacesNothing':
 		'Es läuft kein Download des Titels, nichts wird ersetzt.',
 	'interventions.releases.season': 'Staffel',
@@ -163,7 +163,7 @@ const messages = {
 		'Der Dienst lässt Filmarr nicht herein. Prüfe den API-Schlüssel in den Verbindungen.',
 	'interventions.failure.unreachable': 'Der Dienst ist gerade nicht erreichbar.',
 	'interventions.failure.removed':
-		'Der alte Download ist entfernt und gesperrt, das neue Release kam aber nicht an. Wähl ein anderes oder such neu.',
+		'Der alte Download ist mit seinen Daten gelöscht und gesperrt, das neue Release kam aber nicht an. Wähl ein anderes oder such neu.',
 	'interventions.failure.other': 'Das ging nicht durch. Versuch es gleich noch einmal.',
 
 	'interventions.failure.confirm_required': 'Das Entfernen von Downloads muss bestätigt werden.',
@@ -191,7 +191,7 @@ const messages = {
 	'interventions.bulk.confirm.remove':
 		'Diese Downloads werden aus Radarr oder Sonarr und aus dem Download-Programm entfernt, ihre Daten gelöscht. Betroffen: {count}.',
 	'interventions.bulk.confirm.blocklist_search':
-		'Diese Downloads werden entfernt und ihre Releases gesperrt, danach suchen Radarr und Sonarr jeweils ein anderes. Betroffen: {count}.',
+		'Diese Downloads werden entfernt, ihre Daten gelöscht und ihre Releases gesperrt, danach suchen Radarr und Sonarr jeweils ein anderes. Betroffen: {count}.',
 	'interventions.bulk.confirm.others': 'und weitere: {count}',
 	'interventions.bulk.confirm.unmatched':
 		'Darunter Downloads ohne Titel: {count}. Radarr und Sonarr können sie keinem Film und keiner Serie zuordnen, es können Downloads einer anderen App sein, etwa Hörbücher von AudioARR. Ich habe geprüft: keiner davon gehört zu einer anderen App.',
@@ -251,7 +251,7 @@ const messages = {
 	'interventions.settings.heal.heading': 'Hängende Downloads',
 	'interventions.settings.heal': 'Hängende Downloads selbst ersetzen',
 	'interventions.settings.heal.hint':
-		'Steht ein Download zu lange, entfernt Filmarr ihn, sperrt das Release und lässt Radarr oder Sonarr ein anderes suchen. Du bekommst eine Meldung. Aus, bis du es einschaltest.',
+		'Steht ein Download zu lange, entfernt Filmarr ihn samt seinen Daten, sperrt das Release und lässt Radarr oder Sonarr ein anderes suchen. Du bekommst eine Meldung. Aus, bis du es einschaltest.',
 	'interventions.settings.healAfter': 'Ersetzen nach (Stunden)',
 	'interventions.settings.healAfter.hint':
 		'So lange muss ein Download ohne Fortschritt stehen, gerechnet ab dem Eingriff „Download steht“. Nach einem Ausfall eines Download-Clients beginnt die Zeit neu.'

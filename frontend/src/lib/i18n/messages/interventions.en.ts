@@ -64,9 +64,9 @@ const messages = {
 		'Imports the files of the finished download, even though Radarr or Sonarr have doubts.',
 	'interventions.hint.retry_import': 'Radarr or Sonarr look at the finished downloads again now.',
 	'interventions.hint.other_release':
-		'Shows the hits of the search. A download of the title that still runs is removed and blocked first.',
+		'Shows the hits of the search. A download of the title that still runs is removed, its data deleted and its release blocked first.',
 	'interventions.hint.blocklist_search':
-		'Removes the download, blocks its release and lets Radarr or Sonarr search for another.',
+		'Removes the download and its data, blocks its release and lets Radarr or Sonarr search for another.',
 	'interventions.hint.remove':
 		'Takes the download out of the queue and the download client, nothing else.',
 	'interventions.hint.wait': 'Puts the intervention off for an hour.',
@@ -97,9 +97,9 @@ const messages = {
 	'interventions.confirm.removeAny': 'The download is removed and its data deleted.',
 	'interventions.confirm.removeNow': 'Remove now',
 	'interventions.confirm.blocklist_search':
-		'The download “{release}” is removed and its release blocked. Then {service} searches for another.',
+		'The download “{release}” is removed, its data deleted and its release blocked. Then {service} searches for another.',
 	'interventions.confirm.blocklistAny':
-		'The download is removed and its release blocked. Then another one is searched for.',
+		'The download is removed, its data deleted and its release blocked. Then another one is searched for.',
 	'interventions.confirm.blocklistNow': 'Block and search again',
 
 	'interventions.decline.reason': 'Reason (kept in Filmarr’s history)',
@@ -110,7 +110,7 @@ const messages = {
 	'interventions.releases.searching': 'Asking the indexers, this takes a moment …',
 	'interventions.releases.none': 'The search found nothing.',
 	'interventions.releases.replaces':
-		'Removed and blocked first: {releases}. Only then does the chosen release load.',
+		'Removed with their data and blocked first: {releases}. Only then does the chosen release load.',
 	'interventions.releases.replacesNothing': 'No download of the title runs, nothing is replaced.',
 	'interventions.releases.season': 'Season',
 	'interventions.releases.seasonNumber': 'Season {number}',
@@ -160,7 +160,7 @@ const messages = {
 		'The service does not let Filmarr in. Check the API key in the connections.',
 	'interventions.failure.unreachable': 'The service cannot be reached right now.',
 	'interventions.failure.removed':
-		'The old download is removed and blocked, but the new release did not arrive. Choose another one or search again.',
+		'The old download is removed with its data and blocked, but the new release did not arrive. Choose another one or search again.',
 	'interventions.failure.other': 'That did not go through. Try again in a moment.',
 
 	'interventions.failure.confirm_required': 'Removing downloads has to be confirmed.',
@@ -187,7 +187,7 @@ const messages = {
 	'interventions.bulk.confirm.remove':
 		'These downloads are removed from Radarr or Sonarr and from the download client, their data deleted. Affected: {count}.',
 	'interventions.bulk.confirm.blocklist_search':
-		'These downloads are removed and their releases blocked, then Radarr and Sonarr each search for another. Affected: {count}.',
+		'These downloads are removed, their data deleted and their releases blocked, then Radarr and Sonarr each search for another. Affected: {count}.',
 	'interventions.bulk.confirm.others': 'and more: {count}',
 	'interventions.bulk.confirm.unmatched':
 		'Among them downloads without a title: {count}. Radarr and Sonarr cannot match them to a film or series, they may be downloads of another app, such as audiobooks of AudioARR. I have checked: none of them belongs to another app.',
@@ -247,7 +247,7 @@ const messages = {
 	'interventions.settings.heal.heading': 'Stuck downloads',
 	'interventions.settings.heal': 'Replace stuck downloads by itself',
 	'interventions.settings.heal.hint':
-		'When a download stands for too long, Filmarr removes it, blocks the release and lets Radarr or Sonarr search for another one. You get a message. Off until you switch it on.',
+		'When a download stands for too long, Filmarr removes it with its data, blocks the release and lets Radarr or Sonarr search for another one. You get a message. Off until you switch it on.',
 	'interventions.settings.healAfter': 'Replace after (hours)',
 	'interventions.settings.healAfter.hint':
 		'How long a download has to stand without progress, counted from the intervention "Download stalled". After a download client was out of reach, the time starts again.'

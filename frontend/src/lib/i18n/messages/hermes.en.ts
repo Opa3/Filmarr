@@ -108,7 +108,7 @@ const messages: Record<keyof typeof de, string> = {
 	'hermes.tool.decide_request': 'Approves or declines a request once someone said so in the chat.',
 	'hermes.tool.find_releases': 'Has Radarr or Sonarr search for releases now and lists the hits.',
 	'hermes.tool.grab_release':
-		'Loads the chosen hit. A download of the title in the queue is removed and blocked first.',
+		'Loads the chosen hit. A download of the title in the queue is removed, its data deleted and its release blocked first.',
 	'hermes.tool.manual_import':
 		'Imports the files of a finished download by hand, as a preview first if asked.',
 	'hermes.tool.retry':
