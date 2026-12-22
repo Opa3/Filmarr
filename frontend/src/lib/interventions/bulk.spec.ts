@@ -34,6 +34,7 @@ function intervention(overrides: Partial<Intervention> = {}): Intervention {
 		action_at: null,
 		action_error: null,
 		working: false,
+		progress: null,
 		options: ['import', 'other_release', 'remove', 'retry_import', 'blocklist_search'],
 		primary: 3,
 		advisable: false,

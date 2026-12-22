@@ -25,7 +25,7 @@ second call with that code deletes (``core/problems/deletion.py``).
 """
 
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Literal, Protocol
 
@@ -51,6 +51,7 @@ from filmarr.core.problems.actions import (
 from filmarr.core.problems.deletion import Deleted, DeletionError, Deletions, Plan
 from filmarr.core.problems.downloads import DownloadSwitch, Switched
 from filmarr.core.problems.options import Option
+from filmarr.core.problems.scan import Progress
 from filmarr.core.problems.store import ProblemError, ProblemQuery
 from filmarr.core.requests.decide import REASON_LENGTH
 from filmarr.core.settings import SettingsStore
@@ -493,19 +494,24 @@ def decision_view(
     now: datetime,
     base_url: str,
     details: bool = False,
+    progress: Progress | None = None,
 ) -> dict[str, Any]:
     """An intervention as the agent sees it: the sentence (``text``) with the options, the
-    title, and with ``details`` the facts and the service's own words."""
+    title, and with ``details`` the facts and the service's own words. ``progress``: what
+    Jellyfin says about the scan that was asked for (``ScanWatch.progress_of``)."""
     reason = reason_text(language, row, title, now)
     sentences = [reason]
     options: list[Option] = []
     active = row.closed_at is None and row.state in ACTIVE_STATES
-    working = active and store.working(row, now)
+    working = active and store.working(row, now, progress)
     last = Option(row.action) if row.action in set(Option) else None
     if not active:
         sentences.append(say(language, "decision.closed"))
     elif working and last is not None:
         sentences.append(say(language, "decision.working", option=option_words(language, last)))
+        if progress is not None and progress.share is not None:
+            percent = round(progress.share * 100)
+            sentences.append(say(language, "decision.scan_share", percent=percent))
     else:
         options = list(store.options(row))
         if row.action_error and last is not None:
@@ -602,6 +608,16 @@ class AfterAction(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
+class ScanAsked:
+    """After a scan of Jellyfin without an intervention: nothing to look at yet, what it brings
+    is read when it is over (``jobs/handlers/problems.follow_up`` has it watched)."""
+
+    sources: tuple[str, ...] = ()
+    items: Mapping[Any, tuple[int, ...]] = field(default_factory=dict)
+    ask_services: bool = False
+
+
+@dataclass(frozen=True, slots=True)
 class Reach:
     """What the decisions reach beyond the database. ``api/mcp.py`` builds it."""
 
@@ -676,9 +692,17 @@ class DecisionTools:
                 ProblemQuery(states=(ProblemState.OPEN,), kinds=kinds, limit=args.limit),
             )
             titles = await _titles(session, rows)
+        scans = self._reach.actions().scans
+        if any(scans.asks(row) for row in rows):
+            await scans.look()
         views = [
             decision_view(
-                self._language, row, titles.get(row.title_id or 0), now=now, base_url=self._base_url
+                self._language,
+                row,
+                titles.get(row.title_id or 0),
+                now=now,
+                base_url=self._base_url,
+                progress=scans.progress_of(row, now),
             )
             for row in rows
         ]
@@ -698,13 +722,18 @@ class DecisionTools:
 
     async def get_decision(self, args: DecisionArgs) -> dict[str, Any]:
         row, title = await self._load(args.decision_id)
+        now = self._clock()
+        scans = self._reach.actions().scans
+        if scans.asks(row):
+            await scans.look()
         return decision_view(
             self._language,
             row,
             title,
-            now=self._clock(),
+            now=now,
             base_url=self._base_url,
             details=True,
+            progress=scans.progress_of(row, now),
         )
 
     async def _load(self, decision_id: int) -> tuple[Problem, Title | None]:
@@ -984,7 +1013,7 @@ class DecisionTools:
         try:
             async with self._reach.jellyfin() as jellyfin:
                 server: MediaServer = jellyfin
-                await server.scan()
+                joined = await self._reach.actions().scans.start(server)
         except LookupError:
             raise ToolError(self._say("error.no_jellyfin")) from None
         except (IntegrationError, TimeoutError, UnreadableCredentialsError) as exc:
@@ -1001,7 +1030,11 @@ class DecisionTools:
                 actor=HERMES,
             )
             await session.commit()
-        return {"result": "scanning", "text": self._say("done.scan_library")}
+        await self._reach.after(ScanAsked())
+        return {
+            "result": "scanning",
+            "text": self._say("done.scan_joined" if joined else "done.scan_library"),
+        }
 
     async def put_off(self, args: PutOffArgs) -> dict[str, Any]:
         row, title = await self._open(args.decision_id)

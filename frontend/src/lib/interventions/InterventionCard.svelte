@@ -15,6 +15,7 @@
 	import MoreMenu from '#lib/components/MoreMenu.svelte';
 	import Poster from '#lib/components/Poster.svelte';
 	import StatusBadge from '#lib/components/StatusBadge.svelte';
+	import Progress from '#lib/titles/Progress.svelte';
 	import { access } from '#lib/auth/access.svelte.ts';
 	import { button, input } from '#lib/components/classes.ts';
 	import { formatDateTime, formatRelative } from '#lib/format.ts';
@@ -27,6 +28,7 @@
 	import { interventionCount } from './count.svelte.ts';
 	import ImportPreview from './ImportPreview.svelte';
 	import ReleasePicker from './ReleasePicker.svelte';
+	import { scanMessage } from './scan.ts';
 	import SubtitlePicker from './SubtitlePicker.svelte';
 	import {
 		confirmLabel,
@@ -198,7 +200,19 @@
 			<p class="max-w-3xl text-xs [overflow-wrap:anywhere] text-fg-muted">{detail}</p>
 		{/if}
 
-		{#if intervention.working && intervention.action}
+		{#if intervention.progress && active}
+			{@const progress = intervention.progress}
+			<div class="grid max-w-md min-w-0 gap-1">
+				<p class={['text-sm', progress.phase === 'over' ? 'text-warn' : 'text-info']} role="status">
+					{t(scanMessage(progress), {
+						time: progress.finished_at ? formatRelative(progress.finished_at, i18n.locale) : ''
+					})}
+				</p>
+				{#if progress.phase === 'running' && progress.share !== null}
+					<Progress value={progress.share} label={t('interventions.scan.label')} />
+				{/if}
+			</div>
+		{:else if intervention.working && intervention.action}
 			<p class="text-sm text-info" role="status">
 				{t('interventions.working', { option: t(optionLabel(intervention.action)) })}
 				{#if person}<span class="text-fg-muted">· {t('interventions.decidedBy', { person })}</span

@@ -4,6 +4,7 @@
 	import { reloadOnLive } from '#lib/live/live.ts';
 	import InterventionCard from './InterventionCard.svelte';
 	import { isActive } from './options.ts';
+	import { SCAN_POLL_MS, scanning } from './scan.ts';
 
 	/**
 	 * What waits for a person on one title, on the page of the title: the same cards as on the
@@ -33,6 +34,13 @@
 			events: ['problem.', 'action.'],
 			filter: (event) => event.title_id === id
 		});
+	});
+
+	const scanRuns = $derived(scanning(items));
+	$effect(() => {
+		if (!scanRuns) return;
+		const timer = setInterval(() => void load(titleId), SCAN_POLL_MS);
+		return () => clearInterval(timer);
 	});
 
 	function changed(next: Intervention): void {
