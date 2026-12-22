@@ -1,17 +1,19 @@
 /** The numbers of the start page, worked out from what the API counts. */
 import type { Overview, SyncSource } from '#lib/api/overview.ts';
 import type { HistoryEntry } from '#lib/api/titles.ts';
+import { statusGroups } from '#lib/titles/status.ts';
 
 /** Stuck titles, whatever the problem. */
 export function sumProblems(overview: Pick<Overview, 'problems'>): number {
 	return Object.values(overview.problems).reduce((sum, count) => sum + (count ?? 0), 0);
 }
 
-/** Films and series in Jellyfin (with or without every subtitle). */
+/** Films and series in Jellyfin, a series with a part of its episodes too: the same set as the
+ * list behind the tile (filter "there"). */
 export function countThere(overview: Pick<Overview, 'titles'>): number {
 	let count = 0;
 	for (const statuses of Object.values(overview.titles)) {
-		count += (statuses?.available ?? 0) + (statuses?.complete ?? 0);
+		for (const status of statusGroups.there) count += statuses?.[status] ?? 0;
 	}
 	return count;
 }
