@@ -15,6 +15,7 @@ Each finds ``Candidate`` s, one per cause, and says which causes it looked at (`
 prefixes of the keys): only those can be found gone. ``store.apply`` turns them into rows.
 """
 
+from collections import defaultdict
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -32,10 +33,13 @@ from filmarr.core.system.readings import (
     ServiceSource,
     read_services,
 )
+from filmarr.core.titles.events import TITLE_IMPORTED
 from filmarr.core.titles.queries import QueueGroup, queue_groups
 from filmarr.db.models.connections import Connection
+from filmarr.db.models.events import Event
 from filmarr.db.models.problems import ProblemKind
 from filmarr.db.models.titles import (
+    LibraryItem,
     SubtitleState,
     Title,
     TitleInstance,
@@ -125,8 +129,10 @@ async def from_rows(
     findings.candidates += await _requests(session, titles)
     findings.candidates += await _not_found(session, titles, settings)
     if known.has(ServiceKind.JELLYFIN):
-        findings.candidates += _not_in_jellyfin(
-            titles, settings, known.connections[ServiceKind.JELLYFIN]
+        jellyfin_id = known.connections[ServiceKind.JELLYFIN]
+        findings.candidates += _not_in_jellyfin(titles, settings, jellyfin_id)
+        findings.candidates += await _episodes_not_in_jellyfin(
+            session, titles, settings, jellyfin_id, now
         )
     if known.has(ServiceKind.BAZARR):
         findings.candidates += await _subtitles(session, titles, settings, now)
@@ -411,6 +417,89 @@ def _not_in_jellyfin(
         for title in titles.values()
         if title.status is TitleStatus.IMPORTED
     ]
+
+
+async def _episodes_not_in_jellyfin(
+    session: AsyncSession,
+    titles: dict[int, Title],
+    settings: ProblemSettings,
+    jellyfin_id: int,
+    now: datetime,
+) -> list[Candidate]:
+    """Series of which Jellyfin shows fewer episodes than Sonarr has files: a new episode
+    that did not arrive, while the series still counts as available.
+
+    Only seasons with an import on record, and only if Jellyfin is short overall as well,
+    so a series it merely numbers differently is left alone. Timed from when the gap was
+    first seen."""
+    series = [
+        title.id
+        for title in titles.values()
+        if title.kind is TitleKind.SERIES and title.status is not TitleStatus.IMPORTED
+    ]
+    files: dict[int, dict[int, int]] = defaultdict(dict)
+    instances = await session.scalars(
+        select(TitleInstance).where(TitleInstance.title_id.in_(series))
+    )
+    for instance in instances.all():
+        seasons = files[instance.title_id]
+        for season in instance.seasons:
+            number = int(season.get("season", 0))
+            seasons[number] = max(seasons.get(number, 0), int(season.get("files", 0)))
+    there: dict[int, dict[int, int]] = defaultdict(dict)
+    overall: dict[int, int] = defaultdict(int)
+    items = await session.scalars(select(LibraryItem).where(LibraryItem.title_id.in_(series)))
+    for item in items.all():
+        if item.title_id is None:
+            continue
+        overall[item.title_id] = max(overall[item.title_id], item.episode_count)
+        counted = there[item.title_id]
+        for key, count in item.seasons.items():
+            counted[int(key)] = max(counted.get(int(key), 0), count)
+    short: dict[int, dict[int, int]] = {}
+    for title_id, seasons in files.items():
+        gaps = {
+            number: count - there[title_id].get(number, 0)
+            for number, count in seasons.items()
+            if number and count > there[title_id].get(number, 0)  # specials are often unknown
+        }
+        if gaps and sum(seasons.values()) > overall[title_id]:
+            short[title_id] = gaps
+    imported: dict[int | None, set[int]] = defaultdict(set)
+    records = await session.execute(
+        select(Event.title_id, Event.data).where(
+            Event.event_type == TITLE_IMPORTED, Event.title_id.in_(list(short))
+        )
+    )
+    for title_id, data in records:
+        imported[title_id].update(data.get("seasons") or [])
+    found: list[Candidate] = []
+    for title_id, gaps in short.items():
+        arrived = sorted(number for number in gaps if number in imported[title_id])
+        if not arrived:
+            continue
+        missing = min(
+            sum(gaps[number] for number in arrived),
+            sum(files[title_id].values()) - overall[title_id],
+        )
+        facts = {
+            "service": ServiceKind.JELLYFIN.value,
+            "seasons": arrived,
+            "missing": missing,
+            **_title_facts(titles[title_id]),
+        }
+        found.append(
+            Candidate(
+                f"not_in_jellyfin:{title_id}",
+                ProblemKind.NOT_IN_JELLYFIN,
+                now,
+                after=timedelta(minutes=settings.not_in_jellyfin_after_minutes),
+                title_id=title_id,
+                connection_id=jellyfin_id,
+                data=facts,
+            )
+        )
+    return found
 
 
 async def _subtitles(

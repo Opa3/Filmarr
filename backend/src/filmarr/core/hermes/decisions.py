@@ -99,6 +99,7 @@ _FACTS = (
     "size_bytes",
     "seasons",
     "episodes",
+    "missing",
     "requested_by",
     "languages",
     "subject",

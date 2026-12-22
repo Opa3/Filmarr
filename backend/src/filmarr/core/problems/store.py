@@ -49,6 +49,7 @@ _EVENT_FACTS = (
     "reason",
     "languages",
     "count",
+    "missing",
     "partial",
     "subject",
     "name",

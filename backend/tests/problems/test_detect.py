@@ -18,6 +18,7 @@ from filmarr.db.models.events import Event
 from filmarr.db.models.problems import Problem, ProblemKind, ProblemState
 from filmarr.db.models.titles import (
     DownloadItem,
+    LibraryItem,
     QueueItem,
     SubtitleState,
     Title,
@@ -297,6 +298,74 @@ async def test_a_requested_season_without_any_file_is_not_found(world: SyncWorld
     assert event.message == (
         "Für Staffel 2 von „Die Serie“ (Serie) hat Sonarr seit 3 Tagen nichts gefunden."
     )
+
+
+async def in_jellyfin(world: SyncWorld, name: str, seasons: dict[str, int]) -> None:
+    title = await world.title(name)
+    async with world.session_factory() as session:
+        await session.execute(
+            update(LibraryItem)
+            .where(LibraryItem.title_id == title.id)
+            .values(seasons=seasons, episode_count=sum(seasons.values()))
+        )
+        await session.commit()
+
+
+async def imported(world: SyncWorld, name: str, season: int) -> None:
+    title = await world.title(name)
+    async with world.session_factory() as session:
+        session.add(
+            Event(event_type="title.imported", title_id=title.id, data={"seasons": [season]})
+        )
+        await session.commit()
+
+
+async def test_a_new_episode_that_does_not_reach_jellyfin_is_an_intervention(
+    world: SyncWorld,
+) -> None:
+    await in_jellyfin(world, "Dark", {"1": 10, "2": 8, "3": 7})  # Sonarr has 8 of season 3
+    await imported(world, "Dark", 3)
+    dark = await world.title("Dark")
+
+    await detect(world)
+
+    row = next(r for r in await problems(world) if r.title_id == dark.id)
+    assert (row.kind, row.state) == (ProblemKind.NOT_IN_JELLYFIN, ProblemState.WATCHING)
+
+    world.clock.advance(minutes=31)
+    await detect(world)
+
+    row = next(r for r in await problems(world) if r.title_id == dark.id)
+    assert (row.state, row.data["seasons"], row.data["missing"]) == (ProblemState.OPEN, [3], 1)
+    assert store.options(row) == (Option.SCAN_LIBRARY,)
+    [event] = [e for e in await problem_events(world) if e.title_id == dark.id]
+    assert event.message is not None
+    assert event.message.startswith("Eine Folge von „Dark“")
+
+    await in_jellyfin(world, "Dark", {"1": 10, "2": 8, "3": 8})
+    changes = await detect(world)
+
+    assert row.id in changes.resolved
+
+
+@pytest.mark.parametrize(
+    ("seasons", "season"),
+    [
+        ({"1": 10, "2": 8, "3": 7}, None),  # no import on record: it was like this already
+        ({"1": 18, "3": 8}, 2),  # all there, only numbered differently
+    ],
+)
+async def test_a_series_jellyfin_merely_counts_differently_is_left_alone(
+    world: SyncWorld, seasons: dict[str, int], season: int | None
+) -> None:
+    await in_jellyfin(world, "Dark", seasons)
+    if season is not None:
+        await imported(world, "Dark", season)
+    dark = await world.title("Dark")
+
+    await detect(world)
+
+    assert not [r for r in await problems(world) if r.title_id == dark.id]
 
 
 async def test_a_download_without_data_is_opened_after_the_setting(world: SyncWorld) -> None:

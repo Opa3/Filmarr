@@ -27,7 +27,7 @@ in `core/problems/downloads.py`. Hängende Downloads ersetzt Filmarr auf Wunsch 
 | `not_found` | Titel `wanted`, Anfrage freigegeben, seitdem nichts geladen. Ein Film zählt erst, wenn Radarr ihn sucht (`isAvailable`, nach seiner Mindestverfügbarkeit), die Zeit läuft ab dann. Bei einer Serie, die schon etwas hat (`partial`): eine angefragte Staffel mit ausgestrahlten Folgen, aber ohne eine einzige Datei; „Erneut suchen“ sucht dann nur diese Staffeln | Einstellung „nichts gefunden nach“ (24 Std.) | Erneut suchen, Treffer ansehen und trotzdem laden |
 | `approval` | Anfrage in Seerr wartet | sofort | Freigeben, Ablehnen (mit Grund) |
 | `request_failed` | Seerr konnte die Anfrage nicht weitergeben | sofort | Erneut weitergeben |
-| `not_in_jellyfin` | Titel `imported`, aber nicht in Jellyfin | Einstellung „nicht in Jellyfin nach“ (30 Min.) | Bibliothek scannen |
+| `not_in_jellyfin` | Titel `imported`, aber nicht in Jellyfin. Serie, die Jellyfin kennt: es zeigt weniger Folgen, als Sonarr Dateien hat (ohne Specials) | Einstellung „nicht in Jellyfin nach“ (30 Min.) | Bibliothek scannen |
 | `subtitles_missing` | Bazarr vermisst Untertitel; **ein** Eingriff für alle Titel zusammen (Zahl und Sprachen), ohne Titel | Einstellung „Untertitel fehlen seit“ (48 Std., 0: nie) | Keine eigenen; der Link führt zur Seite „Untertitel“, dort je Titel suchen oder wählen |
 | `report` | In Seerr ist eine Problemmeldung zu einem Film oder einer Serie offen (Bild, Ton, Untertitel, Sonstiges) | sofort, ohne Webhook nach höchstens 10 Minuten | Anderes Release ansehen und laden, Als erledigt melden, Antworten; mehr: Neu suchen. Bei Untertiteln stattdessen: Untertitel neu suchen, Selbst wählen (nur Film), Als erledigt melden; mehr: Antworten |
 | `service` | Verbindung `down`/`auth_failed`; Health-Meldung (Warnung, Fehler) von Radarr, Sonarr, Prowlarr, Bazarr; Wurzelordner mit weniger freiem Platz als eingestellt (50 GB); Indexer von Prowlarr gesperrt | sofort | Verbindung: Erneut prüfen; Indexer: Erneut testen; sonst nur der Hinweis |
@@ -39,6 +39,11 @@ selbst kaputt, ist „Treffer ansehen“ der Weg: ein anderes Release laden. Kom
 nicht von selbst zustande, steht dort, welche Datei er ersetzen würde. Bei einer ganzen Serie
 ohne Staffel gibt es keine Treffer zu wählen (die Suche läuft je Staffel). Hermes zeigt die
 Meldungen, beantwortet und erledigt sie aber nicht.
+
+Bei Serien, die Jellyfin nur zum Teil zeigt, zählen allein Staffeln, für die Filmarr einen
+Import mitbekommen hat, und nur, wenn Jellyfin auch insgesamt weniger Folgen hat als Sonarr
+Dateien: Eine Serie, die Jellyfin bloß anders nummeriert, bleibt ohne Eingriff. Die Zeit läuft,
+sobald die Lücke auffällt.
 
 Fehlende Untertitel sind bewusst ein Eingriff: Je Titel wären es bei einer Mediathek mit
 Lücken hunderte Karten und Meldungen, unter denen echte Fehler untergehen. Die Meldung kommt

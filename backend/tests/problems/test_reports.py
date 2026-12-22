@@ -169,9 +169,7 @@ async def test_nothing_changes_while_seerr_is_away(world: SyncWorld) -> None:
         ),
     ],
 )
-def test_the_options_fit_the_report(
-    data: dict[str, object], expected: tuple[Option, ...]
-) -> None:
+def test_the_options_fit_the_report(data: dict[str, object], expected: tuple[Option, ...]) -> None:
     assert options_for(ProblemKind.REPORT, data) == expected
 
 

@@ -40,6 +40,12 @@ _TEXTS: dict[str, dict[str, str]] = {
         "approval.nobody": "Die Anfrage für {label} wartet auf Freigabe",
         "request_failed": "Seerr konnte die Anfrage für {label} nicht weitergeben",
         "not_in_jellyfin": "{label} ist importiert, aber seit {since} nicht in Jellyfin",
+        "not_in_jellyfin.episode": (
+            "Eine Folge von {label} ist importiert, aber seit {since} nicht in Jellyfin"
+        ),
+        "not_in_jellyfin.episodes": (
+            "{count} Folgen von {label} sind importiert, aber seit {since} nicht in Jellyfin"
+        ),
         "subtitles_missing": "Für {label} fehlen seit {since} Untertitel ({languages})",
         "subtitles_missing.one": "Für einen Titel findet Bazarr keine Untertitel ({languages})",
         "subtitles_missing.many": "Für {count} Titel findet Bazarr keine Untertitel ({languages})",
@@ -90,6 +96,12 @@ _TEXTS: dict[str, dict[str, str]] = {
         "approval.nobody": "The request for {label} waits for approval",
         "request_failed": "Seerr could not hand on the request for {label}",
         "not_in_jellyfin": "{label} is imported, but not in Jellyfin for {since}",
+        "not_in_jellyfin.episode": (
+            "One episode of {label} is imported, but not in Jellyfin for {since}"
+        ),
+        "not_in_jellyfin.episodes": (
+            "{count} episodes of {label} are imported, but not in Jellyfin for {since}"
+        ),
         "subtitles_missing": "Subtitles for {label} have been missing for {since} ({languages})",
         "subtitles_missing.one": "Bazarr finds no subtitles for one title ({languages})",
         "subtitles_missing.many": "Bazarr finds no subtitles for {count} titles ({languages})",
@@ -225,7 +237,11 @@ def reason(
         case ProblemKind.REQUEST_FAILED:
             sentence = _say(language, "request_failed", label=the_label)
         case ProblemKind.NOT_IN_JELLYFIN:
-            sentence = _say(language, "not_in_jellyfin", label=the_label, since=span)
+            missing = data.get("missing")
+            key = "not_in_jellyfin"
+            if isinstance(missing, int):  # episodes of a series Jellyfin shows in part
+                key += ".episode" if missing == 1 else ".episodes"
+            sentence = _say(language, key, label=the_label, since=span, count=missing)
             add_detail = False
         case ProblemKind.SUBTITLES_MISSING:
             languages = [str(code) for code in data.get("languages") or []]
