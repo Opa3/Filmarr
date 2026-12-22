@@ -113,6 +113,9 @@ def _fill_series(
                 "total": season.total_episode_count,
                 "size": season.size_on_disk_bytes,
                 "next_airing": season.next_airing.isoformat() if season.next_airing else None,
+                "previous_airing": (
+                    season.previous_airing.isoformat() if season.previous_airing else None
+                ),
             }
             for season in series.seasons
         ],

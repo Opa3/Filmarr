@@ -23,6 +23,7 @@ from filmarr.db.models.titles import (
     Title,
     TitleInstance,
     TitleKind,
+    TitleRequest,
     TitleStatus,
 )
 from filmarr.integrations.base import ServiceKind
@@ -231,6 +232,71 @@ async def test_not_found_waits_from_when_the_film_can_be_searched(world: SyncWor
 
     [row] = [row for row in await problems(world) if row.title_id == title.id]
     assert (row.kind, row.state) == (ProblemKind.NOT_FOUND, ProblemState.WATCHING)
+
+
+async def test_a_requested_season_without_any_file_is_not_found(world: SyncWorld) -> None:
+    """Season 1 is there, season 2 was asked for, has aired and nothing turned up."""
+    now = world.clock()
+    seasons = [
+        {
+            "season": number,
+            "monitored": True,
+            "files": files,
+            "episodes": 8,
+            "total": 8,
+            "previous_airing": (now - timedelta(days=3)).isoformat(),
+        }
+        for number, files in ((1, 8), (2, 0))
+    ]
+    async with world.session_factory() as session:
+        connections = {
+            connection.kind: connection.id
+            for connection in (await session.scalars(select(Connection))).all()
+        }
+        title = Title(
+            kind=TitleKind.SERIES,
+            tmdb_id=999_001,
+            name="Die Serie",
+            sort_name="die serie",
+            status=TitleStatus.PARTIAL,
+        )
+        session.add(title)
+        await session.flush()
+        session.add(
+            TitleInstance(
+                title_id=title.id,
+                connection_id=connections[ServiceKind.SONARR],
+                service_id=999,
+                monitored=True,
+                has_file=True,
+                episode_file_count=8,
+                episode_count=16,
+                seasons=seasons,
+                added_at=now - timedelta(days=30),
+            )
+        )
+        session.add(
+            TitleRequest(
+                title_id=title.id,
+                connection_id=connections[ServiceKind.SEERR],
+                service_id=999,
+                status="approved",
+                seasons=[2],
+                requested_at=now - timedelta(days=5),
+                changed_at=now - timedelta(days=5),
+            )
+        )
+        await session.commit()
+
+    await detect(world)
+
+    [row] = [row for row in await problems(world) if row.title_id == title.id]
+    assert (row.kind, row.state) == (ProblemKind.NOT_FOUND, ProblemState.OPEN)
+    assert (row.data["seasons"], row.data["partial"]) == ([2], True)
+    [event] = [e for e in await problem_events(world) if e.title_id == title.id]
+    assert event.message == (
+        "Für Staffel 2 von „Die Serie“ (Serie) hat Sonarr seit 3 Tagen nichts gefunden."
+    )
 
 
 async def test_a_download_without_data_is_opened_after_the_setting(world: SyncWorld) -> None:

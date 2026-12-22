@@ -30,6 +30,12 @@ _TEXTS: dict[str, dict[str, str]] = {
         "stalled.no_data": "Der Download von {label} bekommt seit {since} keine Daten",
         "stalled.no_progress": "Der Download von {label} kommt seit {since} nicht voran",
         "not_found": "Für {label} hat {service} seit {since} nichts gefunden",
+        "not_found.season": (
+            "Für Staffel {seasons} von {label} hat {service} seit {since} nichts gefunden"
+        ),
+        "not_found.seasons": (
+            "Für die Staffeln {seasons} von {label} hat {service} seit {since} nichts gefunden"
+        ),
         "approval": "{person} hat {label} angefragt, die Anfrage wartet auf Freigabe",
         "approval.nobody": "Die Anfrage für {label} wartet auf Freigabe",
         "request_failed": "Seerr konnte die Anfrage für {label} nicht weitergeben",
@@ -67,6 +73,12 @@ _TEXTS: dict[str, dict[str, str]] = {
         "stalled.no_data": "The download of {label} has got no data for {since}",
         "stalled.no_progress": "The download of {label} has made no progress for {since}",
         "not_found": "{service} has found nothing for {label} in {since}",
+        "not_found.season": (
+            "{service} has found nothing for season {seasons} of {label} in {since}"
+        ),
+        "not_found.seasons": (
+            "{service} has found nothing for seasons {seasons} of {label} in {since}"
+        ),
         "approval": "{person} requested {label}, the request waits for approval",
         "approval.nobody": "The request for {label} waits for approval",
         "request_failed": "Seerr could not hand on the request for {label}",
@@ -175,7 +187,18 @@ def reason(
             sentence = _say(language, key, label=the_label, since=span)
             add_detail = False
         case ProblemKind.NOT_FOUND:
-            sentence = _say(language, "not_found", label=the_label, service=service, since=span)
+            seasons = [str(number) for number in data.get("seasons") or []]
+            key = "not_found"
+            if data.get("partial") and seasons:  # the series has other seasons already
+                key += ".season" if len(seasons) == 1 else ".seasons"
+            sentence = _say(
+                language,
+                key,
+                label=the_label,
+                service=service,
+                since=span,
+                seasons=listing(language, seasons),
+            )
         case ProblemKind.APPROVAL:
             person = data.get("requested_by")
             sentence = (

@@ -310,32 +310,49 @@ async def _requests(session: AsyncSession, titles: dict[int, Title]) -> list[Can
 async def _not_found(
     session: AsyncSession, titles: dict[int, Title], settings: ProblemSettings
 ) -> list[Candidate]:
-    """Approved titles that Radarr or Sonarr look for and have found nothing for since."""
-    wanted = [title.id for title in titles.values() if title.status is TitleStatus.WANTED]
-    if not wanted:
+    """Approved titles that Radarr or Sonarr look for and have found nothing for since: a film
+    or a series without a file, and requested seasons of a series that have not one."""
+    searched = [
+        title.id
+        for title in titles.values()
+        if title.status is TitleStatus.WANTED
+        or (title.status is TitleStatus.PARTIAL and title.kind is TitleKind.SERIES)
+    ]
+    if not searched:
         return []
     requests = await session.scalars(
-        select(TitleRequest).where(
-            TitleRequest.title_id.in_(wanted), TitleRequest.status.in_(("approved", "completed"))
+        select(TitleRequest)
+        .where(
+            TitleRequest.title_id.in_(searched), TitleRequest.status.in_(("approved", "completed"))
         )
+        .order_by(TitleRequest.changed_at.desc(), TitleRequest.id.desc())
     )
-    approved: dict[int, TitleRequest] = {}
+    approved: dict[int, list[TitleRequest]] = {}
     for request in requests.all():
-        known = approved.get(request.title_id)
-        if known is None or request.changed_at > known.changed_at:
-            approved[request.title_id] = request
+        approved.setdefault(request.title_id, []).append(request)
     instances = await session.scalars(
         select(TitleInstance).where(TitleInstance.title_id.in_(list(approved)))
     )
     found: list[Candidate] = []
     for instance in instances.all():
-        request = approved[instance.title_id]
+        asked = approved[instance.title_id]
         title = titles[instance.title_id]
-        # The waiting starts once Radarr can find something: after it was asked for, added
-        # and, for a film, available to search.
+        request = asked[0]
+        seasons = list(request.seasons or [])
+        aired = None
+        partial = title.status is TitleStatus.PARTIAL
+        if partial:
+            empty = _empty_seasons(instance, {number for r in asked for number in r.seasons or []})
+            if not empty:
+                continue
+            seasons = sorted(empty)
+            request = next(r for r in asked if set(r.seasons or []) & set(seasons))
+            aired = min((moment for moment in empty.values() if moment), default=None)
+        # The waiting starts once there is something to find: after it was asked for and added,
+        # a film once Radarr searches it, a season once it aired.
         since = max(
             moment
-            for moment in (request.changed_at, instance.added_at, instance.available_since)
+            for moment in (request.changed_at, instance.added_at, instance.available_since, aired)
             if moment is not None
         )
         service = "radarr" if title.kind is TitleKind.MOVIE else "sonarr"
@@ -344,7 +361,8 @@ async def _not_found(
             "item_id": instance.service_id,
             "request": request.service_id,
             "requested_by": request.requested_by_name,
-            "seasons": list(request.seasons or []),
+            "seasons": seasons,
+            "partial": partial or None,
             **_title_facts(title),
         }
         found.append(
@@ -360,6 +378,20 @@ async def _not_found(
             )
         )
     return found
+
+
+def _empty_seasons(instance: TitleInstance, asked: set[int]) -> dict[int, datetime | None]:
+    """The requested seasons with aired episodes and not a single file, each with when its
+    last episode aired."""
+    empty: dict[int, datetime | None] = {}
+    for season in instance.seasons:
+        number = int(season.get("season", 0))
+        if number not in asked or not season.get("monitored"):
+            continue
+        if int(season.get("episodes", 0)) and not int(season.get("files", 0)):
+            aired = season.get("previous_airing")
+            empty[number] = datetime.fromisoformat(aired) if aired else None
+    return empty
 
 
 def _not_in_jellyfin(
