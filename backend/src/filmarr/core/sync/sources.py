@@ -8,7 +8,7 @@ the real adapters offer them anyway.
 from collections.abc import Collection
 from contextlib import AbstractAsyncContextManager
 from datetime import datetime
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from filmarr.integrations.base import ConnectionConfig, ServiceKind
 from filmarr.integrations.download_clients.base import Download
@@ -89,6 +89,13 @@ class DownloadSource(Protocol):
     """SABnzbd or qBittorrent."""
 
     async def downloads(self, *, categories: Collection[str] | None = None) -> list[Download]: ...
+
+
+@runtime_checkable
+class FileSource(Protocol):
+    """A download client that can tell what files a download holds (qBittorrent)."""
+
+    async def file_names(self, download_id: str) -> list[str] | None: ...
 
 
 class LibrarySource(Protocol):

@@ -1144,6 +1144,10 @@ class DemoWorld:
         ]
         return downloads
 
+    def torrent_files(self, torrent: Download) -> list[str]:
+        """The files of a torrent: one video file named like it."""
+        return [f"{torrent.name}/{torrent.name}.mkv"]
+
     def qbittorrent(self) -> list[Download]:
         downloads = [
             Download(
