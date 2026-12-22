@@ -91,7 +91,7 @@ Möglichkeiten wieder angeboten. Was schiefging, steht in `action_error`.
 | `search` (Erneut suchen) | Radarr: Suche nach dem Film; Sonarr: je Staffel des Eingriffs, ohne Staffeln die ganze Serie |
 | `pick_release` (Treffer ansehen) | Wie „Anderes Release laden“, aus der interaktiven Suche, abgelehnte Treffer mit Grund |
 | `approve`, `decline`, `retry_request` | Wie auf der Seite „Anfragen“ (`core/requests/decide.py`) |
-| `scan_library` | Jellyfin durchsucht seine Bibliotheken |
+| `scan_library` | Jellyfin durchsucht seine Bibliotheken; läuft der Scan schon, läuft er weiter (siehe „Fortschritt eines Scans“) |
 | `search_subtitles` | Bazarr sucht die fehlenden Untertitel des Films oder der Serie |
 | `pick_subtitles` | Ein Treffer der Untertitel-Anbieter (`GET …/subtitles`) wird geladen |
 | `check_service` | Die Verbindung wird sofort geprüft (schreibt selbst `connection.up`/`down`) |
@@ -244,6 +244,26 @@ Ausgeschaltet zeigt `/mcp` sie nicht und lehnt sie ab.
   (`pause_all`/`resume_all` der Adapter); Downloads anderer Kategorien laufen weiter. Im
   Verlauf `action.downloads_paused` und `action.downloads_resumed`, ohne Titel.
 
+## Fortschritt eines Scans
+
+„Jellyfin scannen lassen“ startet Jellyfins Scan aller Bibliotheken. Läuft er schon, startet
+Filmarr keinen zweiten: Jellyfin würde den laufenden abbrechen und von vorn beginnen.
+
+Jeder Eingriff, für den ein Scan angestoßen wurde, trägt `progress`
+(`core/problems/scan.py`, gelesen aus `GET /ScheduledTasks` von Jellyfin):
+
+| `phase` | Bedeutung |
+| --- | --- |
+| `starting` | Angestoßen, Jellyfin hat noch nicht begonnen |
+| `running` | Der Scan läuft, `share` sagt wie weit |
+| `reading` | Der Scan ist durch, Filmarr liest nach |
+| `over` | Alles vorbei und der Eingriff steht noch: `ok` sagt, ob der Scan durchlief |
+
+Die Seite „Eingriffe“ und die Titelseite zeigen dazu einen Balken und fragen alle paar Sekunden
+nach. Die Aufgabe `problems.scan` sieht dem Scan auch ohne offene Seite zu und lässt Filmarr
+Jellyfins Bibliothek lesen, sobald er vorbei ist. Sagt Jellyfin nichts über seinen Scan, gilt
+wie vorher „die Dienste sind dran“.
+
 ## Mehrere auf einmal
 
 `POST /problems/bulk` (`core/problems/bulk.py`) wendet eine Antwort auf bis zu 50 Eingriffe an,
@@ -326,6 +346,7 @@ Alles unter `/api/v1/problems`, nur mit Anmeldung. `lang=de|en` wählt die Sprac
 | Aufruf | Zweck |
 | --- | --- |
 | `GET /problems` | Liste; `state` (mehrfach: `open`, `snoozed`, `resolved`, `dismissed`; ohne: offen und zurückgestellt), `kind`, `title_id`, `unmatched` (nur Downloads ohne Titel), `limit`, `offset`. Offene: die am längsten wartenden zuerst |
+| `GET /problems/scan` | Der Scan von Jellyfin: `known`, `running`, `share` (0 bis 1), `finished_at`; `known: false`, wenn Jellyfin nichts sagt |
 | `GET /problems/summary` | `open`, `snoozed`, `by_kind`, `unmatched` (offene Eingriffe um einen Download ohne Titel): die Zahlen für Seitenleiste, Übersicht und Filter |
 | `GET /problems/{id}` | Ein Eingriff mit `reason`, `detail`, `data`, `title`, `options`, `primary`, `advisable`, `working`, `action_error` |
 | `POST /problems/{id}/advice` | Rat der KI, 202 mit der Aufgabe ([ki.md](ki.md#rat-bei-eingriffen)) |

@@ -19,6 +19,7 @@ from filmarr.core.ai.advice import advisable
 from filmarr.core.problems import bulk, store, texts
 from filmarr.core.problems.actions import ActionError, Choice
 from filmarr.core.problems.options import PRIMARY, Option
+from filmarr.core.problems.scan import Phase, ScanWatch
 from filmarr.core.problems.store import ProblemError, ProblemQuery
 from filmarr.core.requests.decide import REASON_LENGTH
 from filmarr.db.base import utcnow
@@ -38,6 +39,19 @@ type Language = Literal["de", "en"]
 
 _HIDDEN_DATA = {"marker", "queue_ids"}
 """What stays inside: the marker of a standstill and the queue entries of the service."""
+
+
+class ProgressOut(BaseModel):
+    """What the service says about the option that was carried out (``scan_library``)."""
+
+    phase: Phase
+    """``starting`` (asked for, not begun), ``running``, ``reading`` (over, Filmarr reads what it
+    brought) or ``over``: everything is done and the intervention is still there."""
+    share: float | None
+    """0 to 1 while it runs, if the service says so."""
+    finished_at: datetime | None
+    ok: bool | None
+    """Once it is finished: ``False`` if it was stopped or failed."""
 
 
 class ProblemOut(BaseModel):
@@ -72,6 +86,8 @@ class ProblemOut(BaseModel):
     working: bool
     """An option was carried out a moment ago and the services are on it: show it as being
     done instead of offering the options again."""
+    progress: ProgressOut | None
+    """How far that option is, for one the service reports about. ``None``: it says nothing."""
     options: list[Option]
     """In the order a page shows them: the first ``primary`` as buttons, the rest behind
     "more". Putting off and leaving go for every intervention and are not listed."""
@@ -151,8 +167,11 @@ def _error(exc: ActionError | ProblemError) -> HTTPException:
     return HTTPException(_STATUS.get(exc.code, status.HTTP_409_CONFLICT), body.model_dump())
 
 
-def _out(row: Problem, title: TitleOut | None, language: Language, now: datetime) -> ProblemOut:
+def _out(
+    row: Problem, title: TitleOut | None, language: Language, now: datetime, scans: ScanWatch
+) -> ProblemOut:
     options = store.options(row)
+    progress = scans.progress_of(row, now)
     return ProblemOut(
         id=row.id,
         kind=row.kind,
@@ -179,25 +198,40 @@ def _out(row: Problem, title: TitleOut | None, language: Language, now: datetime
         action=Option(row.action) if row.action in set(Option) else None,
         action_at=row.action_at,
         action_error=row.action_error,
-        working=store.working(row, now),
+        working=store.working(row, now, progress),
+        progress=ProgressOut(
+            phase=progress.phase,
+            share=progress.share,
+            finished_at=progress.finished_at,
+            ok=progress.ok,
+        )
+        if progress is not None
+        else None,
         options=list(options),
         primary=PRIMARY,
         advisable=advisable(row, options),
     )
 
 
-async def _many(session: SessionDep, rows: list[Problem], language: Language) -> list[ProblemOut]:
+async def _many(
+    session: SessionDep, context: ContextDep, rows: list[Problem], language: Language
+) -> list[ProblemOut]:
     titles = await titles_out_by_id(session, {row.title_id for row in rows if row.title_id})
     now = utcnow()
-    return [_out(row, titles.get(row.title_id or 0), language, now) for row in rows]
+    scans = get_actions(context).scans
+    if any(scans.asks(row) for row in rows):
+        await scans.look()
+    return [_out(row, titles.get(row.title_id or 0), language, now, scans) for row in rows]
 
 
-async def _one(session: SessionDep, problem_id: int, language: Language) -> ProblemOut:
+async def _one(
+    session: SessionDep, context: ContextDep, problem_id: int, language: Language
+) -> ProblemOut:
     try:
         row = await store.load(session, problem_id)
     except ProblemError as exc:
         raise _error(exc) from exc
-    return (await _many(session, [row], language))[0]
+    return (await _many(session, context, [row], language))[0]
 
 
 LanguageQuery = Annotated[Language, Query(alias="lang", description="Language of ``reason``.")]
@@ -209,6 +243,7 @@ LanguageQuery = Annotated[Language, Query(alias="lang", description="Language of
 @router.get("")
 async def list_problems(
     session: SessionDep,
+    context: ContextDep,
     state: Annotated[
         list[Literal["open", "snoozed", "resolved", "dismissed"]] | None,
         Query(description="One or more; left out: ``open`` and ``snoozed``."),
@@ -237,7 +272,10 @@ async def list_problems(
         ),
     )
     return ProblemPage(
-        items=await _many(session, rows, language), total=total, limit=limit, offset=offset
+        items=await _many(session, context, rows, language),
+        total=total,
+        limit=limit,
+        offset=offset,
     )
 
 
@@ -250,6 +288,30 @@ async def summary(session: SessionDep) -> SummaryOut:
         snoozed=counts.snoozed,
         by_kind=counts.by_kind,
         unmatched=counts.unmatched,
+    )
+
+
+class ScanOut(BaseModel):
+    """The scan of all libraries of Jellyfin, whoever started it."""
+
+    known: bool
+    """``False``: Jellyfin is not connected, does not answer or does not say."""
+    running: bool = False
+    share: float | None = None
+    """0 to 1 while it runs: the share of the folders, not of the time."""
+    finished_at: datetime | None = None
+    """When the last one ended."""
+
+
+@router.get("/scan")
+async def library_scan(context: ContextDep) -> ScanOut:
+    """How far the scan of Jellyfin is right now. Asks Jellyfin, at most every two seconds
+    however many pages ask."""
+    scan = await get_actions(context).scans.look()
+    if scan is None:
+        return ScanOut(known=False)
+    return ScanOut(
+        known=True, running=scan.running, share=scan.progress, finished_at=scan.finished_at
     )
 
 
@@ -345,9 +407,9 @@ async def decide_many(
 
 @router.get("/{problem_id}", responses={404: _ERRORS[404]})
 async def get_problem(
-    problem_id: int, session: SessionDep, language: LanguageQuery = "de"
+    problem_id: int, session: SessionDep, context: ContextDep, language: LanguageQuery = "de"
 ) -> ProblemOut:
-    return await _one(session, problem_id, language)
+    return await _one(session, context, problem_id, language)
 
 
 # ----------------------------------------------------------------------- putting off
@@ -364,6 +426,7 @@ class SnoozeIn(BaseModel):
 async def snooze(
     problem_id: int,
     session: SessionDep,
+    context: ContextDep,
     user: CurrentUserDep,
     body: SnoozeIn | None = None,
     language: LanguageQuery = "de",
@@ -378,12 +441,16 @@ async def snooze(
     except ProblemError as exc:
         raise _error(exc) from exc
     await session.commit()
-    return await _one(session, problem_id, language)
+    return await _one(session, context, problem_id, language)
 
 
 @router.post("/{problem_id}/dismiss", responses=_ERRORS)
 async def dismiss(
-    problem_id: int, session: SessionDep, user: CurrentUserDep, language: LanguageQuery = "de"
+    problem_id: int,
+    session: SessionDep,
+    context: ContextDep,
+    user: CurrentUserDep,
+    language: LanguageQuery = "de",
 ) -> ProblemOut:
     """Leave it: it is not shown again while this cause lasts."""
     try:
@@ -391,12 +458,16 @@ async def dismiss(
     except ProblemError as exc:
         raise _error(exc) from exc
     await session.commit()
-    return await _one(session, problem_id, language)
+    return await _one(session, context, problem_id, language)
 
 
 @router.post("/{problem_id}/reopen", responses=_ERRORS)
 async def reopen(
-    problem_id: int, session: SessionDep, user: CurrentUserDep, language: LanguageQuery = "de"
+    problem_id: int,
+    session: SessionDep,
+    context: ContextDep,
+    user: CurrentUserDep,
+    language: LanguageQuery = "de",
 ) -> ProblemOut:
     """Take back putting it off or leaving it, while the cause lasts."""
     try:
@@ -404,7 +475,7 @@ async def reopen(
     except ProblemError as exc:
         raise _error(exc) from exc
     await session.commit()
-    return await _one(session, problem_id, language)
+    return await _one(session, context, problem_id, language)
 
 
 # ------------------------------------------------------------------- what is offered
@@ -602,5 +673,7 @@ async def act(
     await follow_up(context, outcome)
     session.expire_all()
     return ActionOut(
-        ok=outcome.ok, message=outcome.message, problem=await _one(session, problem_id, language)
+        ok=outcome.ok,
+        message=outcome.message,
+        problem=await _one(session, context, problem_id, language),
     )

@@ -42,6 +42,16 @@ export const interventionOptions = [
 ] as const;
 export type InterventionOption = (typeof interventionOptions)[number];
 
+export interface ScanProgress {
+	/** Asked for, running in Jellyfin, Filmarr reads what it brought, or all of it is over. */
+	phase: 'starting' | 'running' | 'reading' | 'over';
+	/** 0 to 1 while it runs, if Jellyfin says so. */
+	share: number | null;
+	finished_at: string | null;
+	/** Once it is finished: it went through to the end. */
+	ok: boolean | null;
+}
+
 export interface Intervention {
 	id: number;
 	kind: InterventionKind;
@@ -68,6 +78,8 @@ export interface Intervention {
 	action_error: string | null;
 	/** An option was carried out a moment ago and the services are on it. */
 	working: boolean;
+	/** The scan of Jellyfin this intervention asked for, as far as Jellyfin says. */
+	progress: ScanProgress | null;
 	/** In the order to show them: the first `primary` as buttons, the rest behind "more". */
 	options: InterventionOption[];
 	primary: number;
