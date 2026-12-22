@@ -16,12 +16,38 @@ describe('jobNameKey', () => {
 		expect(jobNameKey('sync.radarr')).toBeNull();
 	});
 
-	it('finds a name for every job the scaffold brings', () => {
-		// The kinds of backend/src/filmarr/jobs/handlers/ (backup.py, maintenance.py).
-		for (const kind of ['system.backup', 'jobs.purge']) {
+	it('finds a name for every job of the backend', () => {
+		// Every kind registered in backend/src/filmarr/jobs/handlers/.
+		const kinds = [
+			'ai.advise',
+			'ai.purge_calls',
+			'ai.suggest',
+			'connections.check',
+			'jobs.purge',
+			'notify.collect',
+			'notify.send',
+			'notify.summary',
+			'playback.hook',
+			'playback.purge',
+			'playback.watch',
+			'problems.detect',
+			'problems.reports',
+			'problems.scan',
+			'problems.services',
+			'quality.sync',
+			'subtitles.recheck',
+			'sync.fast',
+			'sync.medium',
+			'sync.now',
+			'sync.slow',
+			'system.backup'
+		];
+		for (const kind of kinds) {
 			const key = jobNameKey(kind);
 			expect(key, kind).not.toBeNull();
-			if (key) expect(dictionaries.en[key], kind).toBeTruthy();
+			if (!key) continue;
+			expect(dictionaries.de[key], kind).toBeTruthy();
+			expect(dictionaries.en[key], kind).toBeTruthy();
 		}
 	});
 });

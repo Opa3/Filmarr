@@ -146,7 +146,12 @@ const messages: Record<keyof typeof de, string> = {
 	'system.restore.done': '{backup} was restored at the last start.',
 	'system.restore.safety': 'The state before is kept as {backup} among the backups.',
 	'system.restore.failed':
-		'{backup} could not be restored at the last start, Filmarr kept its state: {error}'
+		'{backup} could not be restored at the last start, Filmarr kept its state: {error}',
+
+	'job.sync.fast': 'Sync: queues and downloads',
+	'job.sync.medium': 'Sync: new requests, history and what is new in Jellyfin',
+	'job.sync.slow': 'Sync: all titles, requests and subtitles',
+	'job.sync.now': 'Sync: at once, after a message of a service'
 };
 
 export default messages;

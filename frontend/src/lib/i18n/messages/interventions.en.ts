@@ -222,6 +222,8 @@ const messages = {
 	'interventions.event.action.subtitles_searched': 'Subtitles searched again',
 	'interventions.event.action.subtitle_downloaded': 'Subtitle loaded by hand',
 	'interventions.event.action.indexer_tested': 'Indexer tested',
+	'interventions.event.action.issue_commented': 'Answered a reported problem',
+	'interventions.event.action.issue_resolved': 'Reported problem marked as resolved',
 	'interventions.event.action.request_retried': 'Request handed over again',
 	'interventions.event.action.request_approved': 'Request approved',
 	'interventions.event.action.request_declined': 'Request declined',
@@ -261,7 +263,12 @@ const messages = {
 		'When a download stands for too long, Filmarr removes it with its data, blocks the release and lets Radarr or Sonarr search for another one. You get a message. Off until you switch it on.',
 	'interventions.settings.healAfter': 'Replace after (hours)',
 	'interventions.settings.healAfter.hint':
-		'How long a download has to stand without progress, counted from the intervention "Download stalled". After a download client was out of reach, the time starts again.'
+		'How long a download has to stand without progress, counted from the intervention "Download stalled". After a download client was out of reach, the time starts again.',
+
+	'job.problems.detect': 'Find interventions',
+	'job.problems.services': 'Interventions: ask the services',
+	'job.problems.scan': 'Follow the scan of Jellyfin',
+	'job.problems.reports': 'Read the reported problems from Seerr'
 };
 
 export default messages;
