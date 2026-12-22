@@ -129,7 +129,9 @@ kommt aus der Queue, die den Download nennt, oder aus dem Verlauf von Radarr/Son
 
 **`library_items`** (Jellyfin): `item_id`, `kind`, `name`, `year`, `tmdb_id`, `tvdb_id`,
 `imdb_id`, `url` (Link für Menschen), `episode_count`, `seasons` (`{"1": 10, "2": 8}`, Folgen
-je Staffel, Doppelfolgen zählen doppelt), `added_at` (bei Serien: neueste Folge).
+je Staffel, Doppelfolgen zählen doppelt), `added_at` (bei Serien: neueste Folge), `size_bytes`
+und `season_sizes` (Größe laut Jellyfin, vom vollen Abgleich: alle Filme und die Serien, von
+denen Sonarr keine Dateien hat; sonst leer).
 
 **`subtitle_states`** (Bazarr): `kind`, `service_id` (Radarr- oder Sonarr-Kennung, Bazarr
 kennt keine TMDB), `name`, `missing` (Sprachen wie `de`, `en:forced`, `en:hi`),

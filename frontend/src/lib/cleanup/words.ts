@@ -2,7 +2,8 @@
  * How a cleanup suggestion is put in words: why it is suggested, and by which rules (FP-21.1,
  * docs/aufraeumen.md).
  */
-import type { CleanupRules, Suggestion } from '#lib/api/cleanup.ts';
+import type { CleanupChecked, CleanupRules, Suggestion } from '#lib/api/cleanup.ts';
+import type { CleanupFilters } from './filters.ts';
 import { formatBytes, formatRelative } from '#lib/format.ts';
 import type { MessageKey } from '#lib/i18n/translate.ts';
 
@@ -39,6 +40,39 @@ export function reason(item: Suggestion, locale: string, now: Date = new Date())
 	return name
 		? { key: 'cleanup.reason.longAgoBy', params: { when, name } }
 		: { key: 'cleanup.reason.longAgo', params: { when } };
+}
+
+export interface Nothing {
+	title: MessageKey;
+	sentences: Sentence[];
+}
+
+/** Why there is no suggestion: what was checked, and why none of it meets a rule. */
+export function nothing(
+	checked: CleanupChecked,
+	rules: CleanupRules,
+	kind: CleanupFilters['kind']
+): Nothing {
+	const title = kind === 'all' ? 'cleanup.empty.title' : (`cleanup.empty.${kind}` as const);
+	if (checked.titles === 0) {
+		return { title, sentences: [{ key: 'cleanup.empty.noFiles', params: {} }] };
+	}
+	return {
+		title,
+		sentences: [
+			{
+				key: 'cleanup.empty.checked',
+				params: {
+					titles: checked.titles,
+					watched: rules.watched_months,
+					lately: checked.watched_lately,
+					never: rules.never_months,
+					fresh: checked.too_new
+				}
+			},
+			{ key: 'cleanup.empty.hint', params: {} }
+		]
+	};
 }
 
 /** The rules the suggestions were made with, in one sentence. */

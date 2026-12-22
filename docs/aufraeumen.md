@@ -16,9 +16,15 @@ Die Vorschläge bauen auf „Nicht mehr angeschaut“ auf ([wiedergaben.md](wied
 (angefangen zählt, Wiedergaben aus Filmarr und der letzte Stand aus Jellyfin). Filmarr rechnet
 die Vorschläge bei jedem Aufruf neu aus und speichert nur, was übergangen wurde.
 
+Geprüft wird alles mit Dateien, auch was **nur in Jellyfin** liegt (von Hand kopiert, aus der
+Zeit vor Radarr). Größe und Alter nennt dann Jellyfin, die Größe seit dem nächsten vollen
+Abgleich der Mediathek. Solche Vorschläge lassen sich übergehen, aber nicht von hier löschen:
+Filmarr löscht nur über Radarr und Sonarr. Die Zeile sagt das und führt nach Jellyfin. Einträge
+ohne TMDB-, TVDB- oder IMDb-Kennung (Heimvideos) werden nie vorgeschlagen.
+
 | Regel | Grund | Bedingung |
 | --- | --- | --- |
-| `never` | Nie angeschaut | Niemand hat ihn je angefangen, und er ist seit `never_months` da (frühestes Datum aus Radarr oder Sonarr) |
+| `never` | Nie angeschaut | Niemand hat ihn je angefangen, und er ist seit `never_months` da (bei Filmen seit die Datei da ist, laut Radarr oder früher laut Jellyfin; bei Serien seit sie in Sonarr ist) |
 | `long_ago` | Lange nicht angeschaut | Jemand hat ihn angeschaut, aber seit `watched_months` niemand mehr. Gesehen ohne bekannten Zeitpunkt gilt als lange her |
 | `large` | Groß und länger nicht angeschaut | Belegt mindestens `large_gb` und wurde seit `large_months` nicht angeschaut; nie angeschaut nur, wenn er so lange da ist |
 
@@ -31,6 +37,9 @@ die Vorschläge bei jedem Aufruf neu aus und speichert nur, was übergangen wurd
   kommen deshalb nur mit der ganzen Serie. Mit `seasons` aus gibt es nur ganze Serien.
 - **Neu Hinzugefügtes** wird nicht vorgeschlagen, solange es niemand geschaut hat und es kürzer
   als die Zeit der Regel da ist.
+- **Leere Liste:** Ohne Filter auf einen Grund sagt die Seite, wie viele Filme oder Serien mit
+  Datei geprüft wurden, wie viele davon in der letzten Zeit angeschaut wurden und wie viele
+  noch zu neu sind (`checked` in der API). Eine junge Mediathek hat oft gar keinen Vorschlag.
 - Je Vorschlag: Grund in einem Satz, Platz, der frei würde (Größe aus Radarr oder Sonarr, bei
   Staffeln aus Sonarr seit FP-25), wer ihn zuletzt angeschaut hat, wer ihn in Seerr gewünscht
   hat, bei Serien die Zahl der Folgen mit Datei.
@@ -128,7 +137,8 @@ Alle Aufrufe unter `/api/v1/cleanup`, nur für Admins:
 
 Ein Vorschlag (`items[]`) hat `title` (wie in den Listen der Titel), `season_number`, `rule`,
 `size_bytes`, `episodes`, `added_at`, `watched`, `last_watched_at`, `last_watched_by`,
-`requested_by` und `dismissed_at`.
+`requested_by`, `only_in_jellyfin` und `dismissed_at`. `checked` nennt `titles` (mit Datei, der
+gefragten Art), `watched_lately` und `too_new`.
 
 ## Von Claude gewählt
 

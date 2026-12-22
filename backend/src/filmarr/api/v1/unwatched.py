@@ -26,7 +26,7 @@ class UnwatchedOut(BaseModel):
     season_number: int | None
     """Only per season; ``None``: the whole film or series."""
     size_bytes: int | None
-    """``None``: not known yet (a season before the next sync)."""
+    """``None``: not known yet (before the next sync)."""
     episodes: int | None
     """Episodes with a file, of the series or the season."""
     added_at: datetime | None
@@ -37,6 +37,8 @@ class UnwatchedOut(BaseModel):
     last_watched_by: str | None
     requested_by: list[str]
     """Who asked for it in Seerr."""
+    only_in_jellyfin: bool
+    """Neither Radarr nor Sonarr have a file of it."""
 
 
 class UnwatchedPageOut(BaseModel):
@@ -104,6 +106,7 @@ async def list_unwatched(
                 last_watched_at=row.last_watched_at,
                 last_watched_by=row.last_watched_by,
                 requested_by=list(row.requested_by),
+                only_in_jellyfin=row.only_in_jellyfin,
             )
             for row in page.items
         ],

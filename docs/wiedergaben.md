@@ -116,7 +116,8 @@ Abschnitt `playback`:
 ## Nicht mehr angeschaut
 
 Zweite Ansicht der Seite „Wiedergaben“ (`/playback/unwatched`, Umschalter oben): Filme und
-Serien mit Dateien, die lange niemand geschaut hat, mit dem Platz, den sie belegen. Hier wird
+Serien mit Dateien, die lange niemand geschaut hat, mit dem Platz, den sie belegen. Dazu
+gehört auch, was nur Jellyfin hat („Nur in Jellyfin“, `only_in_jellyfin`). Hier wird
 nichts gelöscht; die Liste ist die Grundlage für die Bereinigung (FP-21).
 
 Je Zeile: Größe, wann zuletzt angeschaut und von wem (oder „Nie angeschaut“), wann
@@ -131,7 +132,7 @@ Alle Filter lassen sich kombinieren und stehen in der Adresse:
 | Nie angeschaut | `never=1` | Nur, was nie jemand angefangen hat |
 | Person | `by=<Kennung>` | Nur die Wiedergaben dieses Kontos zählen („hat Anna seit zwei Monaten nicht geschaut“); ohne: jede Wiedergabe |
 | Art | `kind=movie`, `kind=series` | Nur Filme oder nur Serien |
-| Hinzugefügt vor mehr als | `added=6m` | Länger als so lange da (frühestes Datum aus Radarr oder Sonarr) |
+| Hinzugefügt vor mehr als | `added=6m` | Länger als so lange da (bei Filmen seit die Datei da ist, laut Radarr oder früher laut Jellyfin; bei Serien seit sie in Sonarr ist) |
 | Mindestens (GB) | `size=10` | Belegt mindestens so viel |
 | Gewünscht von | `requested=Anna` | In Seerr von dieser Person gewünscht |
 | Staffeln einzeln | `seasons=1` | Serien als eine Zeile je Staffel mit Dateien, sonst eine Zeile für die ganze Serie |

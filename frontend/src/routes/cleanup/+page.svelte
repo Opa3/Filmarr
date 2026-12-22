@@ -3,6 +3,7 @@
 	import {
 		cleanupRules,
 		listSuggestions,
+		type CleanupChecked,
 		type CleanupRules,
 		type Suggestion
 	} from '#lib/api/cleanup.ts';
@@ -14,7 +15,7 @@
 		toSuggestionQuery,
 		type CleanupFilters
 	} from '#lib/cleanup/filters.ts';
-	import { rulesSentence } from '#lib/cleanup/words.ts';
+	import { nothing, rulesSentence } from '#lib/cleanup/words.ts';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import RowList from '#lib/components/RowList.svelte';
@@ -44,6 +45,7 @@
 	let totalSize = $state(0);
 	let passed = $state(0);
 	let rules = $state<CleanupRules | null>(null);
+	let checked = $state<CleanupChecked | null>(null);
 	let error = $state<ApiError | null>(null);
 	let loadingMore = $state(false);
 	/** Only the newest answer counts when filters change quickly. */
@@ -68,6 +70,7 @@
 			totalSize = found.total_size_bytes;
 			passed = found.dismissed;
 			rules = found.rules;
+			checked = found.checked;
 			error = null;
 		} catch (cause) {
 			if (ticket !== asked) return;
@@ -111,7 +114,7 @@
 		return `${item.title.id}:${item.season_number ?? ''}`;
 	}
 
-	const filtered = $derived(filters.kind !== 'all' || filters.rule !== 'all');
+	const empty = $derived(checked && rules ? nothing(checked, rules, filters.kind) : null);
 	const ruleText = $derived(rules ? rulesSentence(rules, i18n.locale) : null);
 	const unwatched = `${resolve('/playback/unwatched')}${unwatchedFilterSearch({ ...noUnwatchedFilters, idle: twoMonths })}`;
 </script>
@@ -194,7 +197,7 @@
 			title={t('cleanup.noPassed.title')}
 			text={t('cleanup.noPassed.text')}
 		/>
-	{:else if items.length === 0 && filtered}
+	{:else if items.length === 0 && filters.rule !== 'all'}
 		<EmptyState icon={SearchX} title={t('cleanup.none.title')} text={t('cleanup.none.text')}>
 			<button
 				type="button"
@@ -203,11 +206,11 @@
 				>{t('cleanup.reset')}</button
 			>
 		</EmptyState>
-	{:else if items.length === 0}
+	{:else if items.length === 0 && empty}
 		<EmptyState
 			icon={BrushCleaning}
-			title={t('cleanup.empty.title')}
-			text={t('cleanup.empty.text')}
+			title={t(empty.title)}
+			text={empty.sentences.map((sentence) => t(sentence.key, sentence.params)).join(' ')}
 		/>
 	{:else}
 		<RowList framed label={t('cleanup.title')}>

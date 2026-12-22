@@ -521,6 +521,7 @@ class DemoJellyfin(DemoAdapter):
         start: int = 0,
         limit: int = 200,
         library_id: str | None = None,
+        sizes: bool = False,
     ) -> MediaPage[MediaItem]:
         items = [item for item in self._items() if item.kind is kind]
         items.sort(key=lambda item: item.added_at or self.world.start)
@@ -528,7 +529,7 @@ class DemoJellyfin(DemoAdapter):
             items=tuple(items[start : start + limit]), start=start, total=len(items)
         )
 
-    async def list_episodes(self, series_id: str) -> list[MediaItem]:
+    async def list_episodes(self, series_id: str, *, sizes: bool = False) -> list[MediaItem]:
         return [
             item
             for item in self._items()

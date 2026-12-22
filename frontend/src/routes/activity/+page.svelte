@@ -134,7 +134,9 @@
 
 <PageHeader title={t('activity.title')} />
 
-<div class="grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6">
+<div
+	class="grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 uw:max-w-none uw:grid-cols-2 uw:items-start"
+>
 	<Card
 		title={t('activity.queue.title')}
 		text={queue && queue.length > 0

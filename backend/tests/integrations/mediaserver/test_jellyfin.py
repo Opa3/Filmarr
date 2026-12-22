@@ -285,6 +285,27 @@ async def test_a_film_comes_with_its_ids_times_and_link(server: Jellyfin) -> Non
     )
 
 
+async def test_sizes_come_only_when_asked_for_and_count_every_version(
+    server: Jellyfin, fake: FakeJellyfin
+) -> None:
+    fake.item(MOVIE_DUNE_2)["MediaSources"] = [
+        {"Id": "a", "Size": 40_000_000_000},
+        {"Id": "b", "Size": 8_000_000_000},
+        {"Id": "b", "Size": 8_000_000_000},
+    ]
+    fake.item(MOVIE_DAS_BOOT)["MediaSources"] = [{"Id": "c"}]
+
+    plain = await server.list_items(MediaKind.MOVIE)
+    sized = await server.list_items(MediaKind.MOVIE, sizes=True)
+
+    assert {item.size_bytes for item in plain.items} == {None}
+    sizes = {item.id: item.size_bytes for item in sized.items}
+    assert sizes[MOVIE_DUNE_2] == 48_000_000_000
+    assert sizes[MOVIE_DAS_BOOT] is None
+    assert "MediaSources" not in fake.queries("/Items")[0]["fields"]
+    assert "MediaSources" in fake.queries("/Items")[1]["fields"]
+
+
 async def test_ids_are_read_whatever_letters_jellyfin_kept_for_the_provider(
     server: Jellyfin,
 ) -> None:
@@ -1459,6 +1480,7 @@ def test_a_message_from_a_template_is_read_too() -> None:
             "added_at": None,
             "runtime": timedelta(minutes=57),
             "path": None,
+            "size_bytes": None,
             "url": f"{WEB}?id={EPISODE_SEVERANCE_S01E02}&serverId={SERVER_ID}",
             "series_id": None,
             "series_name": "Severance",

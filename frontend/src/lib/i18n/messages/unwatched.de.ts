@@ -39,6 +39,7 @@ const messages = {
 	'unwatched.season': 'Staffel {number}',
 	'unwatched.episodes': 'Folgen: {count}',
 	'unwatched.sizeUnknown': 'Größe unbekannt',
+	'unwatched.onlyJellyfin': 'Nur in Jellyfin',
 	'unwatched.lastWatched': 'Zuletzt angeschaut {when}',
 	'unwatched.lastWatchedBy': 'Zuletzt angeschaut {when} von {name}',
 	'unwatched.watchedUnknown': 'Angeschaut, Zeitpunkt unbekannt',
