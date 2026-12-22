@@ -1,0 +1,50 @@
+{
+  "rid": 1,
+  "full_update": true,
+  "torrents": {},
+  "categories": {
+    "radarr": {
+      "name": "radarr",
+      "savePath": "/downloads/torrents/radarr"
+    },
+    "sonarr": {
+      "name": "sonarr",
+      "savePath": "/downloads/torrents/sonarr"
+    },
+    "audiobooks": {
+      "name": "audiobooks",
+      "savePath": "/downloads/torrents/audiobooks"
+    }
+  },
+  "tags": [],
+  "trackers": {},
+  "server_state": {
+    "alltime_dl": 3914123456789,
+    "alltime_ul": 5362349135801,
+    "average_time_queue": 12,
+    "connection_status": "connected",
+    "dht_nodes": 412,
+    "dl_info_data": 939524096,
+    "dl_info_speed": 2400000,
+    "dl_rate_limit": 0,
+    "free_space_on_disk": 502000001024,
+    "global_ratio": "1.37",
+    "last_external_address_v4": "203.0.113.7",
+    "last_external_address_v6": "",
+    "queued_io_jobs": 0,
+    "queueing": true,
+    "read_cache_hits": "0",
+    "read_cache_overload": "0",
+    "refresh_interval": 1500,
+    "total_buffers_size": 0,
+    "total_peer_connections": 14,
+    "total_queued_size": 0,
+    "total_wasted_session": 51234,
+    "up_info_data": 46976204,
+    "up_info_speed": 490000,
+    "up_rate_limit": 0,
+    "use_alt_speed_limits": false,
+    "use_subcategories": false,
+    "write_cache_overload": "0"
+  }
+}

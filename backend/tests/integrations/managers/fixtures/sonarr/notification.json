@@ -1,0 +1,68 @@
+[
+  {
+    "onGrab": true,
+    "onDownload": true,
+    "onUpgrade": true,
+    "onImportComplete": true,
+    "onRename": false,
+    "onSeriesAdd": true,
+    "onSeriesDelete": true,
+    "onEpisodeFileDelete": true,
+    "onEpisodeFileDeleteForUpgrade": true,
+    "onHealthIssue": true,
+    "includeHealthWarnings": true,
+    "onHealthRestored": true,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": true,
+    "name": "Filmarr",
+    "fields": [
+      {
+        "order": 0,
+        "name": "url",
+        "label": "url",
+        "type": "url",
+        "advanced": false,
+        "value": "http://filmarr:8586/api/v1/webhooks/sonarr/2"
+      },
+      {
+        "order": 1,
+        "name": "method",
+        "label": "method",
+        "type": "select",
+        "advanced": false,
+        "value": 1
+      },
+      {
+        "order": 2,
+        "name": "username",
+        "label": "username",
+        "type": "textbox",
+        "advanced": false,
+        "value": "filmarr"
+      },
+      {
+        "order": 3,
+        "name": "password",
+        "label": "password",
+        "type": "password",
+        "advanced": false,
+        "value": "********",
+        "privacy": "password"
+      },
+      {
+        "order": 4,
+        "name": "headers",
+        "label": "headers",
+        "type": "keyValueList",
+        "advanced": true,
+        "value": []
+      }
+    ],
+    "implementationName": "Webhook",
+    "implementation": "Webhook",
+    "configContract": "WebhookSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#webhook",
+    "tags": [],
+    "id": 3
+  }
+]

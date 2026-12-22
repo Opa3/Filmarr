@@ -1,0 +1,214 @@
+[
+  {
+    "path": "/data/usenet/tv/Polarnacht.S02E02.German.1080p.WEB.h264-OTHER/polarnacht.s02e02.mkv",
+    "relativePath": "polarnacht.s02e02.mkv",
+    "folderName": "Polarnacht.S02E02.German.1080p.WEB.h264-OTHER",
+    "name": "polarnacht.s02e02",
+    "size": 2147483648,
+    "series": {
+      "title": "Polarnacht",
+      "alternateTitles": [],
+      "sortTitle": "polarnacht",
+      "status": "continuing",
+      "ended": false,
+      "overview": "Invented for the tests.",
+      "nextAiring": "2026-12-12T19:15:00Z",
+      "previousAiring": "2026-12-05T19:15:00Z",
+      "network": "Beispiel TV",
+      "airTime": "20:15",
+      "images": [
+        {
+          "coverType": "banner",
+          "url": "/MediaCover/5/banner.jpg",
+          "remoteUrl": "https://artworks.thetvdb.com/banners/graphical/420001-g.jpg"
+        },
+        {
+          "coverType": "poster",
+          "url": "/MediaCover/5/poster.jpg?lastWrite=638700000000000000",
+          "remoteUrl": "https://artworks.thetvdb.com/banners/posters/420001-1.jpg"
+        }
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      },
+      "seasons": [
+        {
+          "seasonNumber": 0,
+          "monitored": false,
+          "statistics": {
+            "episodeFileCount": 0,
+            "episodeCount": 0,
+            "totalEpisodeCount": 2,
+            "sizeOnDisk": 0,
+            "releaseGroups": [],
+            "percentOfEpisodes": 0.0
+          }
+        },
+        {
+          "seasonNumber": 1,
+          "monitored": true,
+          "statistics": {
+            "previousAiring": "2025-11-28T19:15:00Z",
+            "episodeFileCount": 8,
+            "episodeCount": 8,
+            "totalEpisodeCount": 8,
+            "sizeOnDisk": 17179869184,
+            "releaseGroups": [
+              "GROUP"
+            ],
+            "percentOfEpisodes": 100.0
+          }
+        },
+        {
+          "seasonNumber": 2,
+          "monitored": true,
+          "statistics": {
+            "nextAiring": "2026-12-12T19:15:00Z",
+            "previousAiring": "2026-12-05T19:15:00Z",
+            "episodeFileCount": 3,
+            "episodeCount": 5,
+            "totalEpisodeCount": 8,
+            "sizeOnDisk": 6442450944,
+            "releaseGroups": [
+              "GROUP"
+            ],
+            "percentOfEpisodes": 60.0
+          }
+        }
+      ],
+      "year": 2025,
+      "path": "/data/media/tv/Polarnacht",
+      "qualityProfileId": 4,
+      "seasonFolder": true,
+      "monitored": true,
+      "monitorNewItems": "all",
+      "useSceneNumbering": false,
+      "runtime": 45,
+      "tvdbId": 420001,
+      "tvRageId": 0,
+      "tvMazeId": 0,
+      "tmdbId": 230001,
+      "firstAired": "2025-10-10T00:00:00Z",
+      "lastAired": "2026-12-05T00:00:00Z",
+      "seriesType": "standard",
+      "cleanTitle": "polarnacht",
+      "imdbId": "tt9000001",
+      "titleSlug": "polarnacht",
+      "rootFolderPath": "/data/media/tv/",
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "tags": [
+        1
+      ],
+      "added": "2026-10-01T08:00:00Z",
+      "ratings": {
+        "votes": 120,
+        "value": 7.9
+      },
+      "statistics": {
+        "seasonCount": 2,
+        "episodeFileCount": 11,
+        "episodeCount": 13,
+        "totalEpisodeCount": 18,
+        "sizeOnDisk": 23622320128,
+        "releaseGroups": [
+          "GROUP"
+        ],
+        "percentOfEpisodes": 84.6
+      },
+      "languageProfileId": 1,
+      "id": 5
+    },
+    "seasonNumber": 2,
+    "episodes": [
+      {
+        "seriesId": 5,
+        "tvdbId": 9100202,
+        "episodeFileId": 0,
+        "seasonNumber": 2,
+        "episodeNumber": 2,
+        "title": "Schnee",
+        "runtime": 45,
+        "overview": "Invented.",
+        "hasFile": false,
+        "monitored": true,
+        "absoluteEpisodeNumber": 10,
+        "unverifiedSceneNumbering": false,
+        "id": 2002,
+        "airDate": "2026-11-21",
+        "airDateUtc": "2026-11-21T19:15:00Z"
+      }
+    ],
+    "releaseGroup": "OTHER",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "qualityWeight": 1500,
+    "downloadId": "SABnzbd_nzo_p3r8t1wz",
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "releaseType": "singleEpisode",
+    "rejections": [
+      {
+        "reason": "Episode file already imported at 12/01/2026 20:00:00",
+        "type": "permanent"
+      }
+    ],
+    "id": 91
+  },
+  {
+    "path": "/data/usenet/tv/Polarnacht.S02E02.German.1080p.WEB.h264-OTHER/unknown.mkv",
+    "relativePath": "unknown.mkv",
+    "folderName": "Polarnacht.S02E02.German.1080p.WEB.h264-OTHER",
+    "name": "unknown",
+    "size": 104857600,
+    "episodes": [],
+    "quality": {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "television",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "languages": [],
+    "qualityWeight": 400,
+    "downloadId": "SABnzbd_nzo_p3r8t1wz",
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "releaseType": "unknown",
+    "rejections": [
+      {
+        "reason": "Unable to identify series",
+        "type": "permanent"
+      }
+    ],
+    "id": 92
+  }
+]

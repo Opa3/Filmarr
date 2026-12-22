@@ -1,0 +1,117 @@
+/** The page "Untertitel" (FP-16): what Bazarr misses, its providers, searching and choosing. */
+const messages = {
+	'subtitles.nav': 'Untertitel',
+	'subtitles.title': 'Untertitel',
+	'subtitles.count': 'Filme: {movies} · Serien: {series} · Folgen: {episodes}',
+	'subtitles.openBazarr': 'In Bazarr öffnen',
+	'subtitles.error': 'Die fehlenden Untertitel ließen sich nicht laden.',
+	'subtitles.none.title': 'Es fehlen keine Untertitel',
+	'subtitles.none.text': 'Bazarr vermisst für keinen Film und keine Serie etwas.',
+	'subtitles.filtered.title': 'Nichts gefunden',
+	'subtitles.filtered.text': 'Mit diesen Filtern fehlt nirgends etwas.',
+	'subtitles.reset': 'Filter zurücksetzen',
+	'subtitles.noBazarr.title': 'Bazarr ist nicht verbunden',
+	'subtitles.noBazarr.text':
+		'Ohne Bazarr weiß Filmarr nicht, welche Untertitel fehlen, und kann keine suchen lassen.',
+	'subtitles.noBazarr.link': 'Verbindungen öffnen',
+
+	'subtitles.search': 'Suchen',
+	'subtitles.search.placeholder': 'Film oder Serie',
+	'subtitles.kind': 'Art',
+	'subtitles.kind.all': 'Alles',
+	'subtitles.kind.movie': 'Filme',
+	'subtitles.kind.series': 'Serien',
+	'subtitles.language': 'Fehlende Sprache',
+	'subtitles.language.all': 'Alle Sprachen',
+	'subtitles.language.count': '{language} ({count})',
+	'subtitles.sort': 'Sortieren',
+	'subtitles.sort.since': 'Am längsten fehlend',
+	'subtitles.sort.name': 'Name',
+	'subtitles.more': 'Mehr laden',
+	'subtitles.variant.forced': 'erzwungen',
+	'subtitles.variant.hi': 'für Hörgeschädigte',
+
+	'subtitles.missing': 'Es fehlt',
+	'subtitles.kindLabel.movie': 'Film',
+	'subtitles.kindLabel.series': 'Serie',
+	'subtitles.noticed': 'bemerkt {time}',
+	'subtitles.episodesMissing': 'Folgen mit Lücken: {count}',
+	'subtitles.season': 'Staffel {season}: {count}',
+	'subtitles.unknownTitle': 'Filmarr kennt den Titel nicht, nur Bazarr.',
+	'subtitles.intervention': 'Eingriff offen',
+	'subtitles.action.search': 'Fehlende suchen',
+	'subtitles.action.search.hint': 'Bazarr sucht alle fehlenden Untertitel und lädt die besten.',
+	'subtitles.action.pick': 'Selbst wählen',
+	'subtitles.action.pick.hint': 'Zeigt, was die Anbieter haben; du lädst einen davon.',
+	'subtitles.action.episodes': 'Folgen zeigen',
+	'subtitles.action.episodesHide': 'Folgen verbergen',
+	'subtitles.action.only': 'Nur {language} suchen',
+	'subtitles.action.only.hint': 'Bazarr sucht nur diese Sprache.',
+	'subtitles.action.more': 'Mehr zu {name}',
+	'subtitles.action.close': 'Schließen',
+	'subtitles.searched': 'Bazarr sucht. Filmarr schaut in zwei Minuten wieder nach.',
+	'subtitles.searched.episodes':
+		'Bazarr sucht für {count} Folgen. Filmarr schaut in zwei Minuten wieder nach.',
+	'subtitles.searched.leftOut': 'Weitere {count} Folgen kommen bei der nächsten Suche dran.',
+
+	'subtitles.episodes.loading': 'Bazarr wird nach den Folgen gefragt …',
+	'subtitles.episodes.none': 'Keiner Folge fehlt mehr etwas.',
+	'subtitles.episodes.season': 'Staffel {season}',
+	'subtitles.episodes.searchSeason': 'Staffel {season} suchen',
+	'subtitles.episodes.search': 'Suchen',
+	'subtitles.episodes.present': 'Vorhanden: {list}',
+
+	'subtitles.hits.title': 'Untertitel der Anbieter',
+	'subtitles.hits.searching': 'Die Anbieter werden gefragt, das dauert etwas …',
+	'subtitles.hits.none': 'Die Anbieter haben nichts.',
+	'subtitles.hits.take': 'Diesen laden',
+	'subtitles.hits.score': 'passt zu {score} %',
+	'subtitles.hits.uploader': 'von {name}',
+	'subtitles.hits.misses': 'Passt nicht: {list}',
+	'subtitles.hits.loaded':
+		'{language} von {provider} geladen. Bazarr legt die Datei gleich neben das Video.',
+
+	'subtitles.card.title': 'Untertitel',
+	'subtitles.card.text': 'Was Bazarr fehlt',
+	'subtitles.card.all': 'Alle fehlenden Untertitel',
+
+	'subtitles.providers.title': 'Anbieter',
+	'subtitles.providers.text': 'Wer Bazarr liefert und wer gerade gesperrt ist',
+	'subtitles.providers.ok': 'liefert',
+	'subtitles.providers.blocked': 'gesperrt',
+	'subtitles.providers.until': 'bis etwa {time}',
+	'subtitles.providers.none': 'In Bazarr ist kein Anbieter eingeschaltet.',
+	'subtitles.providers.reset': 'Sperren aufheben',
+	'subtitles.providers.reset.hint':
+		'Bazarr fragt alle Anbieter sofort wieder. Sperrt ein Anbieter wegen zu vieler Anfragen, kommt die Sperre bald zurück.',
+	'subtitles.providers.reset.done': 'Sperren aufgehoben: {list}',
+	'subtitles.providers.reset.nothing': 'Kein Anbieter war gesperrt.',
+	'subtitles.jobs.title': 'Bazarr arbeitet an',
+	'subtitles.jobs.text': 'Suchen und Downloads in der Warteschlange von Bazarr',
+	'subtitles.jobs.none': 'Die Warteschlange ist leer.',
+	'subtitles.jobs.state.pending': 'wartet',
+	'subtitles.jobs.state.running': 'läuft',
+	'subtitles.jobs.state.failed': 'fehlgeschlagen',
+	'subtitles.jobs.state.completed': 'fertig',
+	'subtitles.jobs.state.unknown': 'unbekannt',
+	'subtitles.bazarr.reload': 'Bazarr neu fragen',
+
+	'subtitles.failure.no_connection': 'Bazarr ist nicht verbunden.',
+	'subtitles.failure.invalid': 'Das lässt sich so nicht suchen.',
+	'subtitles.failure.expired': 'Der Treffer ist abgelaufen. Bitte neu suchen.',
+	'subtitles.failure.gone': 'Bazarr kennt das nicht (mehr).',
+	'subtitles.failure.nothing_missing': 'Dort fehlt nichts mehr.',
+	'subtitles.failure.refused': 'Bazarr sagt: {reason}',
+	'subtitles.failure.csrf': 'Bazarr lässt Filmarr nichts ändern.',
+	'subtitles.failure.auth': 'Bazarr lässt Filmarr nicht herein. Stimmt der API-Key?',
+	'subtitles.failure.unreachable': 'Bazarr ist gerade nicht erreichbar.',
+	'subtitles.failure.other': 'Das ging nicht.',
+
+	'job.subtitles.recheck': 'Untertitel nach einer Suche neu lesen'
+};
+
+export default messages;
+
+declare module '../catalog.ts' {
+	interface MessageCatalog extends Record<keyof typeof messages, string> {}
+}

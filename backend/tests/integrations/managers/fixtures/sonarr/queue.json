@@ -1,0 +1,201 @@
+{
+  "page": 1,
+  "pageSize": 200,
+  "sortKey": "timeleft",
+  "sortDirection": "ascending",
+  "totalRecords": 3,
+  "records": [
+    {
+      "seriesId": 5,
+      "episodeId": 2003,
+      "seasonNumber": 2,
+      "episode": {
+        "seriesId": 5,
+        "tvdbId": 9100203,
+        "episodeFileId": 0,
+        "seasonNumber": 2,
+        "episodeNumber": 3,
+        "title": "Nebel",
+        "runtime": 45,
+        "overview": "Invented.",
+        "hasFile": false,
+        "monitored": true,
+        "absoluteEpisodeNumber": 11,
+        "unverifiedSceneNumbering": false,
+        "id": 2003,
+        "airDate": "2026-11-28",
+        "airDateUtc": "2026-11-28T19:15:00Z"
+      },
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "web",
+          "resolution": 1080
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "errorMessage": "",
+      "episodeHasFile": false,
+      "id": 2101,
+      "size": 4294967296.0,
+      "title": "Polarnacht.S02E03-E04.German.1080p.WEB.h264-GROUP",
+      "estimatedCompletionTime": "2026-12-10T22:48:04Z",
+      "added": "2026-12-09T20:45:00Z",
+      "status": "downloading",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "B2C3D4E5F60718293A4B5C6D7E8F901234567890",
+      "protocol": "torrent",
+      "downloadClient": "qBittorrent",
+      "downloadClientHasPostImportCategory": true,
+      "indexer": "Movie Tracker (Prowlarr)",
+      "outputPath": "/data/torrents/sonarr/Polarnacht.S02E03-E04.German.1080p.WEB.h264-GROUP",
+      "sizeleft": 1073741824.0,
+      "timeleft": "1.02:03:04"
+    },
+    {
+      "seriesId": 5,
+      "episodeId": 2004,
+      "seasonNumber": 2,
+      "episode": {
+        "seriesId": 5,
+        "tvdbId": 9100204,
+        "episodeFileId": 0,
+        "seasonNumber": 2,
+        "episodeNumber": 4,
+        "title": "Frost",
+        "runtime": 45,
+        "overview": "Invented.",
+        "hasFile": false,
+        "monitored": true,
+        "absoluteEpisodeNumber": 12,
+        "unverifiedSceneNumbering": false,
+        "id": 2004,
+        "airDate": "2026-12-05",
+        "airDateUtc": "2026-12-05T19:15:00Z"
+      },
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "web",
+          "resolution": 1080
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "errorMessage": "",
+      "episodeHasFile": false,
+      "id": 2102,
+      "size": 4294967296.0,
+      "title": "Polarnacht.S02E03-E04.German.1080p.WEB.h264-GROUP",
+      "estimatedCompletionTime": "2026-12-10T22:48:04Z",
+      "added": "2026-12-09T20:45:00Z",
+      "status": "downloading",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "B2C3D4E5F60718293A4B5C6D7E8F901234567890",
+      "protocol": "torrent",
+      "downloadClient": "qBittorrent",
+      "downloadClientHasPostImportCategory": true,
+      "indexer": "Movie Tracker (Prowlarr)",
+      "outputPath": "/data/torrents/sonarr/Polarnacht.S02E03-E04.German.1080p.WEB.h264-GROUP",
+      "sizeleft": 1073741824.0,
+      "timeleft": "1.02:03:04"
+    },
+    {
+      "seriesId": 5,
+      "episodeId": 2002,
+      "seasonNumber": 2,
+      "episode": {
+        "seriesId": 5,
+        "tvdbId": 9100202,
+        "episodeFileId": 0,
+        "seasonNumber": 2,
+        "episodeNumber": 2,
+        "title": "Schnee",
+        "runtime": 45,
+        "overview": "Invented.",
+        "hasFile": false,
+        "monitored": true,
+        "absoluteEpisodeNumber": 10,
+        "unverifiedSceneNumbering": false,
+        "id": 2002,
+        "airDate": "2026-11-21",
+        "airDateUtc": "2026-11-21T19:15:00Z"
+      },
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "web",
+          "resolution": 1080
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "customFormatScore": 0,
+      "errorMessage": "",
+      "episodeHasFile": false,
+      "id": 2103,
+      "size": 2147483648.0,
+      "title": "Polarnacht.S02E02.German.1080p.WEB.h264-OTHER",
+      "added": "2026-12-09T19:00:00Z",
+      "status": "completed",
+      "trackedDownloadStatus": "warning",
+      "trackedDownloadState": "importPending",
+      "statusMessages": [
+        {
+          "title": "Polarnacht.S02E02.German.1080p.WEB.h264-OTHER",
+          "messages": [
+            "No files found are eligible for import in /data/usenet/tv/Polarnacht.S02E02.German.1080p.WEB.h264-OTHER"
+          ]
+        }
+      ],
+      "downloadId": "SABnzbd_nzo_p3r8t1wz",
+      "protocol": "usenet",
+      "downloadClient": "SABnzbd",
+      "downloadClientHasPostImportCategory": false,
+      "indexer": "Usenet Indexer (Prowlarr)",
+      "outputPath": "/data/usenet/tv/Polarnacht.S02E02.German.1080p.WEB.h264-OTHER",
+      "sizeleft": 0.0,
+      "timeleft": "00:00:00"
+    }
+  ]
+}

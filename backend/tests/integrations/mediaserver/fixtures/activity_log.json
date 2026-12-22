@@ -1,0 +1,96 @@
+{
+  "Items": [
+    {
+      "Id": 1208,
+      "Name": "mara hat die Wiedergabe von Dune: Part Two auf Wohnzimmer TV gestartet",
+      "Type": "VideoPlayback",
+      "ItemId": "f1000000000000000000000000000001",
+      "Date": "2026-12-09T19:59:10.4400000Z",
+      "UserId": "a5e00000-0000-0000-0000-000000000001",
+      "UserPrimaryImageTag": null,
+      "Severity": "Information"
+    },
+    {
+      "Id": 1207,
+      "Name": "mara hat sich angemeldet",
+      "Type": "SessionStarted",
+      "ItemId": null,
+      "Date": "2026-12-09T19:58:40.1112223Z",
+      "UserId": "a5e00000-0000-0000-0000-000000000001",
+      "UserPrimaryImageTag": null,
+      "Severity": "Information"
+    },
+    {
+      "Id": 1206,
+      "Name": "mara hat die Wiedergabe von Oppenheimer auf Wohnzimmer TV beendet",
+      "Type": "VideoPlaybackStopped",
+      "ItemId": "f1000000000000000000000000000002",
+      "Date": "2026-12-08T23:20:00.0000000Z",
+      "UserId": "a5e00000-0000-0000-0000-000000000001",
+      "UserPrimaryImageTag": null,
+      "Severity": "Information"
+    },
+    {
+      "Id": 1205,
+      "Name": "mara hat die Wiedergabe von Oppenheimer auf Wohnzimmer TV gestartet",
+      "Type": "VideoPlayback",
+      "ItemId": "f1000000000000000000000000000002",
+      "Date": "2026-12-08T22:10:00.0000000Z",
+      "UserId": "a5e00000-0000-0000-0000-000000000001",
+      "UserPrimaryImageTag": null,
+      "Severity": "Information"
+    },
+    {
+      "Id": 1204,
+      "Name": "jonas hat die Wiedergabe von Severance - s01e02 - Half Loop auf Pixel 8 beendet",
+      "Type": "VideoPlaybackStopped",
+      "ItemId": "e9000000000000000000000000000102",
+      "Date": "2026-12-08T21:02:30.0000000Z",
+      "UserId": "a5e00000-0000-0000-0000-000000000002",
+      "UserPrimaryImageTag": null,
+      "Severity": "Information"
+    },
+    {
+      "Id": 1203,
+      "Name": "jonas hat die Wiedergabe von Severance - s01e02 - Half Loop auf Pixel 8 gestartet",
+      "Type": "VideoPlayback",
+      "ItemId": "e9000000000000000000000000000102",
+      "Date": "2026-12-08T20:08:00.0000000Z",
+      "UserId": "a5e00000-0000-0000-0000-000000000002",
+      "UserPrimaryImageTag": null,
+      "Severity": "Information"
+    },
+    {
+      "Id": 1202,
+      "Name": "mara hat die Wiedergabe von Musik auf Küche gestartet",
+      "Type": "AudioPlayback",
+      "ItemId": "a0d10000000000000000000000000001",
+      "Date": "2026-12-07T08:00:00.0000000Z",
+      "UserId": "a5e00000-0000-0000-0000-000000000001",
+      "UserPrimaryImageTag": null,
+      "Severity": "Information"
+    },
+    {
+      "Id": 1201,
+      "Name": "jonas hat die Wiedergabe von Das Boot auf Pixel 8 beendet",
+      "Type": "VideoPlaybackStopped",
+      "ItemId": "f1000000000000000000000000000003",
+      "Date": "2026-10-03T21:30:00.0000000Z",
+      "UserId": "a5e00000-0000-0000-0000-000000000002",
+      "UserPrimaryImageTag": null,
+      "Severity": "Information"
+    },
+    {
+      "Id": 1200,
+      "Name": "Die geplante Aufgabe Bibliothek scannen ist fertig",
+      "Type": "TaskCompleted",
+      "ItemId": null,
+      "Date": "2026-10-01T03:00:00.0000000Z",
+      "UserId": "00000000-0000-0000-0000-000000000000",
+      "UserPrimaryImageTag": null,
+      "Severity": "Information"
+    }
+  ],
+  "TotalRecordCount": 9,
+  "StartIndex": 0
+}

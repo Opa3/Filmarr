@@ -1,0 +1,104 @@
+[
+  {
+    "Name": "mara",
+    "ServerId": "5e7fe7000000000000000000000000aa",
+    "Id": "a5e00000000000000000000000000001",
+    "HasPassword": true,
+    "HasConfiguredPassword": true,
+    "EnableAutoLogin": false,
+    "LastLoginDate": "2026-12-09T19:58:40.1112223Z",
+    "LastActivityDate": "2026-12-09T20:15:03.1234567Z",
+    "Configuration": {
+      "PlayDefaultAudioTrack": true,
+      "SubtitleLanguagePreference": "ger",
+      "DisplayMissingEpisodes": false,
+      "SubtitleMode": "Default",
+      "HidePlayedInLatest": true
+    },
+    "Policy": {
+      "IsAdministrator": true,
+      "IsHidden": true,
+      "IsDisabled": false,
+      "EnableAllFolders": true,
+      "EnableMediaPlayback": true,
+      "AuthenticationProviderId": "Jellyfin.Server.Implementations.Users.DefaultAuthenticationProvider",
+      "PasswordResetProviderId": "Jellyfin.Server.Implementations.Users.DefaultPasswordResetProvider"
+    }
+  },
+  {
+    "Name": "jonas",
+    "ServerId": "5e7fe7000000000000000000000000aa",
+    "Id": "a5e00000000000000000000000000002",
+    "HasPassword": true,
+    "HasConfiguredPassword": true,
+    "EnableAutoLogin": false,
+    "LastLoginDate": "2026-12-08T18:02:11.0000000Z",
+    "LastActivityDate": "2026-12-09T20:14:10.0000000Z",
+    "Configuration": {
+      "PlayDefaultAudioTrack": true,
+      "SubtitleLanguagePreference": "ger",
+      "DisplayMissingEpisodes": false,
+      "SubtitleMode": "Default",
+      "HidePlayedInLatest": true
+    },
+    "Policy": {
+      "IsAdministrator": false,
+      "IsHidden": true,
+      "IsDisabled": false,
+      "EnableAllFolders": true,
+      "EnableMediaPlayback": true,
+      "AuthenticationProviderId": "Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin",
+      "PasswordResetProviderId": "Jellyfin.Server.Implementations.Users.DefaultPasswordResetProvider"
+    }
+  },
+  {
+    "Name": "ehemalig",
+    "ServerId": "5e7fe7000000000000000000000000aa",
+    "Id": "a5e00000000000000000000000000003",
+    "HasPassword": true,
+    "HasConfiguredPassword": true,
+    "EnableAutoLogin": false,
+    "LastLoginDate": "2025-03-01T10:00:00.0000000Z",
+    "LastActivityDate": "2025-03-01T10:20:00.0000000Z",
+    "Configuration": {
+      "PlayDefaultAudioTrack": true,
+      "SubtitleLanguagePreference": "ger",
+      "DisplayMissingEpisodes": false,
+      "SubtitleMode": "Default",
+      "HidePlayedInLatest": true
+    },
+    "Policy": {
+      "IsAdministrator": false,
+      "IsHidden": true,
+      "IsDisabled": true,
+      "EnableAllFolders": true,
+      "EnableMediaPlayback": true,
+      "AuthenticationProviderId": "Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin",
+      "PasswordResetProviderId": "Jellyfin.Server.Implementations.Users.DefaultPasswordResetProvider"
+    }
+  },
+  {
+    "Name": "neu",
+    "ServerId": "5e7fe7000000000000000000000000aa",
+    "Id": "a5e00000000000000000000000000004",
+    "HasPassword": true,
+    "HasConfiguredPassword": true,
+    "EnableAutoLogin": false,
+    "Configuration": {
+      "PlayDefaultAudioTrack": true,
+      "SubtitleLanguagePreference": "ger",
+      "DisplayMissingEpisodes": false,
+      "SubtitleMode": "Default",
+      "HidePlayedInLatest": true
+    },
+    "Policy": {
+      "IsAdministrator": false,
+      "IsHidden": true,
+      "IsDisabled": false,
+      "EnableAllFolders": true,
+      "EnableMediaPlayback": true,
+      "AuthenticationProviderId": "Jellyfin.Plugin.LDAP_Auth.LdapAuthenticationProviderPlugin",
+      "PasswordResetProviderId": "Jellyfin.Server.Implementations.Users.DefaultPasswordResetProvider"
+    }
+  }
+]

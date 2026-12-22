@@ -1,0 +1,47 @@
+[
+  {
+    "id": -1,
+    "name": "Any",
+    "nameLower": "any"
+  },
+  {
+    "id": -2,
+    "name": "Original",
+    "nameLower": "original"
+  },
+  {
+    "id": 0,
+    "name": "Unknown",
+    "nameLower": "unknown"
+  },
+  {
+    "id": 7,
+    "name": "Dutch",
+    "nameLower": "dutch"
+  },
+  {
+    "id": 1,
+    "name": "English",
+    "nameLower": "english"
+  },
+  {
+    "id": 2,
+    "name": "French",
+    "nameLower": "french"
+  },
+  {
+    "id": 4,
+    "name": "German",
+    "nameLower": "german"
+  },
+  {
+    "id": 5,
+    "name": "Italian",
+    "nameLower": "italian"
+  },
+  {
+    "id": 3,
+    "name": "Spanish",
+    "nameLower": "spanish"
+  }
+]

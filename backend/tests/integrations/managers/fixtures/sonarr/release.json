@@ -1,0 +1,183 @@
+[
+  {
+    "guid": "https://tracker.example.test/torrent/8812",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "qualityWeight": 1500,
+    "age": 1,
+    "ageHours": 30.2,
+    "ageMinutes": 1812.0,
+    "size": 17179869184,
+    "indexerId": 3,
+    "indexer": "Movie Tracker (Prowlarr)",
+    "releaseGroup": "GROUP",
+    "title": "Polarnacht.S02.German.1080p.WEB.h264-GROUP",
+    "fullSeason": true,
+    "sceneSource": false,
+    "seasonNumber": 2,
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "languageWeight": 0,
+    "seriesTitle": "Polarnacht",
+    "episodeNumbers": [],
+    "absoluteEpisodeNumbers": [],
+    "mappedSeasonNumber": 2,
+    "mappedEpisodeNumbers": [],
+    "mappedAbsoluteEpisodeNumbers": [],
+    "mappedSeriesId": 5,
+    "mappedEpisodeInfo": [],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tvdbId": 420001,
+    "tvRageId": 0,
+    "rejections": [
+      "Full season pack: not all episodes have aired"
+    ],
+    "publishDate": "2026-12-08T14:48:00Z",
+    "downloadUrl": "https://prowlarr.example.test/3/download?apikey=prowlarr-key-not-for-filmarr&link=s02",
+    "infoUrl": "https://tracker.example.test/torrent/8812",
+    "episodeRequested": true,
+    "downloadAllowed": true,
+    "releaseWeight": 1,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "magnetUrl": "magnet:?xt=urn:btih:a1b2c3d4e5f60718293a4b5c6d7e8f9012345678&tr=https://tracker.example.test/announce/passkey-not-for-filmarr",
+    "seeders": 17,
+    "leechers": 1,
+    "protocol": "torrent",
+    "indexerFlags": 0,
+    "isDaily": false,
+    "isAbsoluteNumbering": false,
+    "isPossibleSpecialEpisode": false,
+    "special": false
+  },
+  {
+    "guid": "usenet-9a8b7c6d",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 2,
+        "real": 0,
+        "isRepack": true
+      }
+    },
+    "qualityWeight": 1500,
+    "age": 0,
+    "ageHours": 2.0,
+    "ageMinutes": 120.0,
+    "size": 2254857830,
+    "indexerId": 5,
+    "indexer": "Usenet Indexer (Prowlarr)",
+    "releaseGroup": "GROUP",
+    "title": "Polarnacht.S02E05.German.REPACK.1080p.WEB.h264-GROUP",
+    "fullSeason": false,
+    "sceneSource": false,
+    "seasonNumber": 2,
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "seriesTitle": "Polarnacht",
+    "episodeNumbers": [
+      5
+    ],
+    "mappedSeasonNumber": 2,
+    "mappedEpisodeNumbers": [
+      5
+    ],
+    "mappedSeriesId": 5,
+    "approved": true,
+    "temporarilyRejected": false,
+    "rejected": false,
+    "tvdbId": 420001,
+    "rejections": [],
+    "publishDate": "2026-12-12T20:30:00Z",
+    "downloadUrl": "https://prowlarr.example.test/3/download?apikey=prowlarr-key-not-for-filmarr&link=e5",
+    "episodeRequested": true,
+    "downloadAllowed": true,
+    "customFormats": [
+      {
+        "id": 9,
+        "name": "Repack"
+      }
+    ],
+    "customFormatScore": 5,
+    "protocol": "usenet",
+    "indexerFlags": 0
+  },
+  {
+    "guid": "usenet-unmapped-1",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "age": 0,
+    "ageHours": 2.5,
+    "ageMinutes": 150.0,
+    "size": 2147483648,
+    "indexerId": 5,
+    "indexer": "Usenet Indexer (Prowlarr)",
+    "title": "Polar.Night.S02E05.1080p.WEB-XY",
+    "fullSeason": false,
+    "seasonNumber": 2,
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "episodeNumbers": [
+      5
+    ],
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "rejections": [
+      {
+        "reason": "unknownSeries",
+        "type": "permanent",
+        "message": "Unknown Series"
+      }
+    ],
+    "publishDate": "2026-12-12T20:00:00Z",
+    "downloadUrl": "https://prowlarr.example.test/3/download?apikey=prowlarr-key-not-for-filmarr&link=xy",
+    "episodeRequested": false,
+    "downloadAllowed": false,
+    "customFormats": [],
+    "customFormatScore": 0,
+    "protocol": "usenet",
+    "indexerFlags": 0
+  }
+]

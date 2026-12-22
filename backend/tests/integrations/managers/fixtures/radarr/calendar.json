@@ -1,0 +1,65 @@
+[
+  {
+    "title": "Sturmflut",
+    "originalTitle": "Sturmflut",
+    "originalLanguage": {
+      "id": 4,
+      "name": "German"
+    },
+    "alternateTitles": [],
+    "secondaryYearSourceId": 0,
+    "sortTitle": "sturmflut",
+    "sizeOnDisk": 0,
+    "status": "announced",
+    "overview": "Invented for the tests.",
+    "images": [
+      {
+        "coverType": "fanart",
+        "url": "/MediaCover/16/fanart.jpg",
+        "remoteUrl": "https://image.tmdb.org/t/p/original/fanart-900003.jpg"
+      },
+      {
+        "coverType": "poster",
+        "url": "/MediaCover/16/poster.jpg?lastWrite=638700000000000000",
+        "remoteUrl": "https://image.tmdb.org/t/p/original/poster-900003.jpg"
+      }
+    ],
+    "website": "",
+    "year": 2027,
+    "studio": "Beispielfilm",
+    "path": "/data/media/movies/Sturmflut (2027)",
+    "qualityProfileId": 4,
+    "hasFile": false,
+    "movieFileId": 0,
+    "monitored": true,
+    "minimumAvailability": "released",
+    "isAvailable": false,
+    "folderName": "/data/media/movies/Sturmflut (2027)",
+    "runtime": 118,
+    "cleanTitle": "sturmflut",
+    "tmdbId": 900003,
+    "titleSlug": "900003",
+    "rootFolderPath": "/data/media/movies",
+    "genres": [
+      "Drama"
+    ],
+    "keywords": [],
+    "tags": [],
+    "added": "2026-11-02T18:21:07Z",
+    "ratings": {
+      "tmdb": {
+        "votes": 321,
+        "value": 7.4,
+        "type": "user"
+      }
+    },
+    "popularity": 12.5,
+    "statistics": {
+      "movieFileCount": 0,
+      "sizeOnDisk": 0,
+      "releaseGroups": []
+    },
+    "id": 16,
+    "inCinemas": "2027-03-11T00:00:00Z"
+  }
+]

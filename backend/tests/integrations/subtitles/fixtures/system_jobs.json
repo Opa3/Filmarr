@@ -1,0 +1,81 @@
+{
+  "data": [
+    {
+      "job_id": 12,
+      "job_name": "Downloading missing subtitles for Severance",
+      "status": "running",
+      "last_run_time": "2026-12-10T00:50:03.118204+00:00",
+      "is_progress": true,
+      "is_signalr": false,
+      "progress_value": 1,
+      "progress_max": 3,
+      "progress_message": "Severance - S01E02 - Half Loop"
+    },
+    {
+      "job_id": 13,
+      "job_name": "Downloading missing subtitles for Dune: Part Two (2024)",
+      "status": "pending",
+      "last_run_time": "2026-12-10T00:43:01.237784+00:00",
+      "is_progress": true,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 0,
+      "progress_message": ""
+    },
+    {
+      "job_id": 14,
+      "job_name": "Searching subtitles",
+      "status": "pending",
+      "last_run_time": "2026-12-10T00:43:01.246982+00:00",
+      "is_progress": false,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 1,
+      "progress_message": ""
+    },
+    {
+      "job_id": 11,
+      "job_name": "Downloading missing subtitles for None (None)",
+      "status": "failed",
+      "last_run_time": "2026-12-10T00:48:46.394414+00:00",
+      "is_progress": true,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 0,
+      "progress_message": ""
+    },
+    {
+      "job_id": 2,
+      "job_name": "Downloaded missing subtitles for Dune: Part Two (2024)",
+      "status": "completed",
+      "last_run_time": "2026-12-10T00:43:02.024926+00:00",
+      "is_progress": true,
+      "is_signalr": false,
+      "progress_value": 2,
+      "progress_max": 2,
+      "progress_message": "No subtitles found"
+    },
+    {
+      "job_id": 9,
+      "job_name": "Downloaded missing subtitles for Arrival (2016)",
+      "status": "completed",
+      "last_run_time": "2026-12-10T00:45:31.912156+00:00",
+      "is_progress": true,
+      "is_signalr": false,
+      "progress_value": 1,
+      "progress_max": 1,
+      "progress_message": "1 subtitle(s) downloaded"
+    },
+    {
+      "job_id": 1,
+      "job_name": "Manually downloaded Subtitles for Arrival (2016)",
+      "status": "completed",
+      "last_run_time": "2026-12-10T00:42:19.845002+00:00",
+      "is_progress": false,
+      "is_signalr": false,
+      "progress_value": 0,
+      "progress_max": 0,
+      "progress_message": ""
+    }
+  ]
+}

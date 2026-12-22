@@ -1,0 +1,165 @@
+[
+  {
+    "guid": "https://tracker.example.test/torrent/4711",
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "webdl",
+        "resolution": 1080,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [
+      {
+        "id": 3,
+        "name": "German DL"
+      }
+    ],
+    "customFormatScore": 100,
+    "qualityWeight": 1500,
+    "age": 0,
+    "ageHours": 3.5,
+    "ageMinutes": 210.5,
+    "size": 8589934592,
+    "indexerId": 3,
+    "indexer": "Movie Tracker (Prowlarr)",
+    "releaseGroup": "GROUP",
+    "title": "Nordlicht.2024.German.DL.1080p.WEB.H264-GROUP",
+    "sceneSource": false,
+    "movieTitles": [
+      "Nordlicht"
+    ],
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      },
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "mappedMovieId": 14,
+    "approved": true,
+    "temporarilyRejected": false,
+    "rejected": false,
+    "tmdbId": 900001,
+    "imdbId": 9000014,
+    "rejections": [],
+    "publishDate": "2026-12-09T15:10:00Z",
+    "commentUrl": "https://tracker.example.test/torrent/4711#comments",
+    "downloadUrl": "https://prowlarr.example.test/3/download?apikey=prowlarr-key-not-for-filmarr&link=abc",
+    "infoUrl": "https://tracker.example.test/torrent/4711",
+    "movieRequested": true,
+    "downloadAllowed": true,
+    "releaseWeight": 0,
+    "magnetUrl": "magnet:?xt=urn:btih:a1b2c3d4e5f60718293a4b5c6d7e8f9012345678&tr=https://tracker.example.test/announce/passkey-not-for-filmarr",
+    "infoHash": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+    "seeders": 42,
+    "leechers": 3,
+    "protocol": "torrent",
+    "indexerFlags": [
+      "G_Freeleech"
+    ]
+  },
+  {
+    "guid": "usenet-6f1e2d3c",
+    "quality": {
+      "quality": {
+        "id": 31,
+        "name": "Remux-2160p",
+        "source": "bluray",
+        "resolution": 2160,
+        "modifier": "remux"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityWeight": 3100,
+    "age": 365,
+    "ageHours": 8760.0,
+    "ageMinutes": 525600.0,
+    "size": 64424509440,
+    "indexerId": 5,
+    "indexer": "Usenet Indexer (Prowlarr)",
+    "releaseGroup": "BIG",
+    "title": "Nordlicht.2024.2160p.UHD.BluRay.REMUX-BIG",
+    "sceneSource": false,
+    "movieTitles": [
+      "Nordlicht"
+    ],
+    "languages": [
+      {
+        "id": 1,
+        "name": "English"
+      }
+    ],
+    "mappedMovieId": 14,
+    "approved": false,
+    "temporarilyRejected": false,
+    "rejected": true,
+    "tmdbId": 900001,
+    "imdbId": 9000014,
+    "rejections": [
+      "Remux-2160p is not wanted in profile",
+      "Wanted language German not found"
+    ],
+    "publishDate": "2025-12-09T12:00:00Z",
+    "downloadUrl": "https://prowlarr.example.test/3/download?apikey=prowlarr-key-not-for-filmarr&link=def",
+    "infoUrl": "https://nzb.example.test/details/6f1e2d3c",
+    "movieRequested": true,
+    "downloadAllowed": true,
+    "releaseWeight": 1,
+    "protocol": "usenet",
+    "indexerFlags": []
+  },
+  {
+    "guid": "usenet-unmapped",
+    "quality": {
+      "quality": {
+        "id": 0,
+        "name": "Unknown",
+        "source": "unknown",
+        "resolution": 0,
+        "modifier": "none"
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "age": 2,
+    "ageHours": 50.0,
+    "ageMinutes": 3000.0,
+    "size": 1073741824,
+    "indexerId": 5,
+    "indexer": "Usenet Indexer (Prowlarr)",
+    "title": "Northern.Light.2024.CAM-XY",
+    "languages": [],
+    "approved": false,
+    "temporarilyRejected": true,
+    "rejected": true,
+    "rejections": [
+      "Unknown Movie"
+    ],
+    "publishDate": "2026-12-07T12:00:00Z",
+    "downloadUrl": "https://prowlarr.example.test/3/download?apikey=prowlarr-key-not-for-filmarr&link=ghi",
+    "movieRequested": false,
+    "downloadAllowed": false,
+    "protocol": "usenet"
+  }
+]

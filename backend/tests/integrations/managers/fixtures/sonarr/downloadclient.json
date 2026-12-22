@@ -1,0 +1,221 @@
+[
+  {
+    "enable": true,
+    "protocol": "torrent",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": true,
+    "name": "qBittorrent",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "host",
+        "value": "qbittorrent",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "port",
+        "value": 8080,
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "useSsl",
+        "value": false,
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "urlBase",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 4,
+        "name": "username",
+        "label": "username",
+        "value": "admin",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 5,
+        "name": "password",
+        "label": "password",
+        "value": "qbit-password-not-for-filmarr",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 6,
+        "name": "tvCategory",
+        "label": "tvCategory",
+        "value": "sonarr",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 7,
+        "name": "tvImportedCategory",
+        "label": "tvImportedCategory",
+        "value": "sonarr-done",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 8,
+        "name": "initialState",
+        "label": "initialState",
+        "value": 0,
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 9,
+        "name": "sequentialOrder",
+        "label": "sequentialOrder",
+        "value": false,
+        "type": "textbox",
+        "advanced": false
+      }
+    ],
+    "implementationName": "qBittorrent",
+    "implementation": "QBittorrent",
+    "configContract": "QBittorrentSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#qbittorrent",
+    "tags": [],
+    "id": 1
+  },
+  {
+    "enable": true,
+    "protocol": "usenet",
+    "priority": 1,
+    "removeCompletedDownloads": true,
+    "removeFailedDownloads": false,
+    "name": "SABnzbd",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "host",
+        "value": "sabnzbd",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "port",
+        "value": 8085,
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "useSsl",
+        "value": true,
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 3,
+        "name": "urlBase",
+        "label": "urlBase",
+        "value": "/sab/",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 4,
+        "name": "apiKey",
+        "label": "apiKey",
+        "value": "sab-api-key-not-for-filmarr",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 5,
+        "name": "username",
+        "label": "username",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 6,
+        "name": "password",
+        "label": "password",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 7,
+        "name": "tvCategory",
+        "label": "tvCategory",
+        "value": "tv",
+        "type": "textbox",
+        "advanced": false
+      }
+    ],
+    "implementationName": "SABnzbd",
+    "implementation": "Sabnzbd",
+    "configContract": "SabnzbdSettings",
+    "tags": [],
+    "id": 2
+  },
+  {
+    "enable": false,
+    "protocol": "torrent",
+    "priority": 2,
+    "removeCompletedDownloads": false,
+    "removeFailedDownloads": false,
+    "name": "Transmission (alt)",
+    "fields": [
+      {
+        "order": 0,
+        "name": "host",
+        "label": "host",
+        "value": "transmission",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 1,
+        "name": "port",
+        "label": "port",
+        "value": 9091,
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 2,
+        "name": "useSsl",
+        "label": "useSsl",
+        "value": false,
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 3,
+        "name": "tvCategory",
+        "label": "tvCategory",
+        "value": "sonarr",
+        "type": "textbox",
+        "advanced": false
+      }
+    ],
+    "implementationName": "Transmission",
+    "implementation": "Transmission",
+    "configContract": "TransmissionSettings",
+    "tags": [],
+    "id": 3
+  }
+]

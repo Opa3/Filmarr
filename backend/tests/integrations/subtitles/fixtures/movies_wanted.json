@@ -1,0 +1,42 @@
+{
+  "data": [
+    {
+      "title": "Dune: Part Two",
+      "missing_subtitles": [
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu",
+          "forced": true,
+          "hi": false
+        },
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng",
+          "forced": false,
+          "hi": true
+        }
+      ],
+      "radarrId": 41,
+      "sceneName": "Dune.Part.Two.2024.2160p.WEB-DL.DDP5.1.Atmos.H.265-FLUX",
+      "tags": []
+    },
+    {
+      "title": "Arrival",
+      "missing_subtitles": [
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu",
+          "forced": false,
+          "hi": false
+        }
+      ],
+      "radarrId": 12,
+      "sceneName": "Arrival.2016.1080p.BluRay.x264-SPARKS",
+      "tags": []
+    }
+  ],
+  "total": 2
+}

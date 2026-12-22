@@ -1,0 +1,39 @@
+{
+  "page": 1,
+  "pageSize": 50,
+  "sortKey": "date",
+  "sortDirection": "descending",
+  "totalRecords": 1,
+  "records": [
+    {
+      "movieId": 15,
+      "sourceTitle": "Die.letzte.Faehre.2025.German.1080p.WEB.h264-BAD",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "quality": {
+        "quality": {
+          "id": 3,
+          "name": "WEBDL-1080p",
+          "source": "webdl",
+          "resolution": 1080,
+          "modifier": "none"
+        },
+        "revision": {
+          "version": 1,
+          "real": 0,
+          "isRepack": false
+        }
+      },
+      "customFormats": [],
+      "date": "2026-12-09T20:10:01Z",
+      "protocol": "usenet",
+      "indexer": "Usenet Indexer (Prowlarr)",
+      "message": "Unpacking failed, write error or disk is full?",
+      "id": 12
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "syncLevel": "fullSync",
+    "name": "Radarr",
+    "fields": [
+      {
+        "order": 0,
+        "name": "prowlarrUrl",
+        "label": "Prowlarr Server",
+        "value": "http://prowlarr:9696",
+        "type": "textbox",
+        "privacy": "normal"
+      },
+      {
+        "order": 1,
+        "name": "baseUrl",
+        "label": "Radarr Server",
+        "value": "http://radarr:7878",
+        "type": "textbox",
+        "privacy": "normal"
+      },
+      {
+        "order": 2,
+        "name": "apiKey",
+        "label": "ApiKey",
+        "value": "********",
+        "type": "textbox",
+        "privacy": "apiKey"
+      },
+      {
+        "order": 3,
+        "name": "syncCategories",
+        "label": "Sync Categories",
+        "value": [
+          2000,
+          2010,
+          2020
+        ],
+        "type": "select",
+        "privacy": "normal"
+      }
+    ],
+    "implementationName": "Radarr",
+    "implementation": "Radarr",
+    "configContract": "RadarrSettings",
+    "infoLink": "https://wiki.servarr.com/prowlarr/supported#radarr",
+    "tags": [],
+    "id": 1
+  },
+  {
+    "syncLevel": "addOnly",
+    "name": "Sonarr",
+    "fields": [
+      {
+        "order": 0,
+        "name": "prowlarrUrl",
+        "label": "Prowlarr Server",
+        "value": "http://prowlarr:9696",
+        "type": "textbox",
+        "privacy": "normal"
+      },
+      {
+        "order": 1,
+        "name": "baseUrl",
+        "label": "Sonarr Server",
+        "value": "http://sonarr:8989/",
+        "type": "textbox",
+        "privacy": "normal"
+      },
+      {
+        "order": 2,
+        "name": "apiKey",
+        "label": "ApiKey",
+        "value": "********",
+        "type": "textbox",
+        "privacy": "apiKey"
+      },
+      {
+        "order": 3,
+        "name": "syncCategories",
+        "label": "Sync Categories",
+        "value": [
+          2000,
+          2010,
+          2020
+        ],
+        "type": "select",
+        "privacy": "normal"
+      }
+    ],
+    "implementationName": "Sonarr",
+    "implementation": "Sonarr",
+    "configContract": "SonarrSettings",
+    "infoLink": "https://wiki.servarr.com/prowlarr/supported#sonarr",
+    "tags": [],
+    "id": 2
+  },
+  {
+    "syncLevel": "disabled",
+    "name": "Lidarr",
+    "fields": [
+      {
+        "order": 0,
+        "name": "prowlarrUrl",
+        "label": "Prowlarr Server",
+        "value": "http://prowlarr:9696",
+        "type": "textbox",
+        "privacy": "normal"
+      },
+      {
+        "order": 1,
+        "name": "baseUrl",
+        "label": "Lidarr Server",
+        "value": "http://someone:a-password@lidarr:8686/lidarr",
+        "type": "textbox",
+        "privacy": "normal"
+      },
+      {
+        "order": 2,
+        "name": "apiKey",
+        "label": "ApiKey",
+        "value": "********",
+        "type": "textbox",
+        "privacy": "apiKey"
+      },
+      {
+        "order": 3,
+        "name": "syncCategories",
+        "label": "Sync Categories",
+        "value": [
+          2000,
+          2010,
+          2020
+        ],
+        "type": "select",
+        "privacy": "normal"
+      }
+    ],
+    "implementationName": "Lidarr",
+    "implementation": "Lidarr",
+    "configContract": "LidarrSettings",
+    "infoLink": "https://wiki.servarr.com/prowlarr/supported#lidarr",
+    "tags": [],
+    "id": 3
+  }
+]

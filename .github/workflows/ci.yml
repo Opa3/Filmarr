@@ -1,0 +1,156 @@
+name: CI
+
+# Runs on GitHub's own runners only: the repository is public, and a self-hosted runner must not
+# run code from pull requests of strangers (docs/ci.md). The rules of the run:
+#   - everything runs inside Docker builds or containers, nothing is installed on the runner
+#   - every Docker object gets a name that is unique for this run, and only those are removed
+#   - no prune commands, no published host ports
+#   - pull requests, also from forks, get a read-only token and no secrets
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CI_NAME: filmarr-ci-${{ github.run_id }}-${{ github.run_attempt }}
+  IMAGE: ghcr.io/opa3/filmarr
+
+# One job per run: GitHub's runners share no Docker cache between jobs. Pull requests and manual
+# runs take `check`, pushes to main and version tags take `publish`, which repeats the same
+# steps (YAML anchors) and then uploads the image it has just tested. Only `publish` may write
+# packages.
+jobs:
+  check:
+    name: Prüfen, bauen und starten
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - &prerequisites
+        name: Runner-Voraussetzungen prüfen
+        run: |
+          echo "Runner: ${RUNNER_NAME} (${RUNNER_OS}, ${RUNNER_ARCH})"
+          docker version --format 'Docker Client {{.Client.Version}}, Server {{.Server.Version}}' || {
+            echo "::error::Docker ist auf dem Runner ${RUNNER_NAME} nicht nutzbar (siehe docs/ci.md)"
+            exit 1
+          }
+          docker buildx version || {
+            echo "::error::Das Docker-Plugin buildx fehlt auf dem Runner ${RUNNER_NAME} (siehe docs/ci.md)"
+            exit 1
+          }
+
+      - &tags
+        name: Version und Tags bestimmen
+        id: tags
+        run: |
+          version="$(awk -F'"' '/^version = "/ {print $2; exit}' backend/pyproject.toml)"
+          tags=("${IMAGE}:sha-${GITHUB_SHA::12}")
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            release="${GITHUB_REF#refs/tags/v}"
+            if [[ "${release}" != "${version}" ]]; then
+              echo "::error::Tag v${release} passt nicht zu version = \"${version}\" in backend/pyproject.toml"
+              exit 1
+            fi
+            tags+=("${IMAGE}:${release}")
+            # 1.2.3 also moves 1.2; pre-releases (1.2.3-rc.1) get only their own tag.
+            if [[ "${release}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              tags+=("${IMAGE}:${release%.*}")
+            fi
+          elif [[ "${GITHUB_REF}" == refs/heads/main ]]; then
+            tags+=("${IMAGE}:main")
+          fi
+          printf '%s\n' "${tags[@]}" > "${RUNNER_TEMP}/${CI_NAME}-tags"
+          echo "Version ${version}, Tags beim Veröffentlichen:"
+          cat "${RUNNER_TEMP}/${CI_NAME}-tags"
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+      - &lint-and-test
+        name: Formatierung, Linting, Typprüfung und Tests
+        run: docker build --progress=plain --target check --tag "${CI_NAME}-check" .
+
+      - &image
+        name: Image bauen
+        env:
+          VERSION: ${{ steps.tags.outputs.version }}
+        run: |
+          docker build --progress=plain \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.version=${VERSION}" \
+            --label "org.opencontainers.image.title=Filmarr" \
+            --tag "${CI_NAME}" .
+
+      - &smoke-test
+        name: Start- und Health-Test
+        run: scripts/smoke-test.sh "${CI_NAME}" "${CI_NAME}"
+
+      - &cleanup
+        name: Aufräumen (nur eigene Objekte)
+        if: always()
+        run: |
+          docker rm --force --volumes "${CI_NAME}" 2>/dev/null || true
+          docker image rm --force "${CI_NAME}" "${CI_NAME}-check" 2>/dev/null || true
+          rm -rf "${RUNNER_TEMP}/${CI_NAME}-docker"
+          if [ -f "${RUNNER_TEMP}/${CI_NAME}-tags" ]; then
+            while read -r tag; do docker image rm "${tag}" 2>/dev/null || true; done \
+              < "${RUNNER_TEMP}/${CI_NAME}-tags"
+            rm -f "${RUNNER_TEMP}/${CI_NAME}-tags"
+          fi
+
+  publish:
+    name: Prüfen, bauen, starten und veröffentlichen
+    # Only what landed on main and release tags of this repository, not of a fork. Never pull
+    # requests, never by hand.
+    if: >-
+      github.repository == 'Opa3/Filmarr' &&
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The only job that may write packages.
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - *checkout
+      - *prerequisites
+      - *tags
+      - *lint-and-test
+      - *image
+      - *smoke-test
+
+      - name: Nach GHCR hochladen
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Own Docker config for this run: the login never lands in a runner's shared one.
+          export DOCKER_CONFIG="${RUNNER_TEMP}/${CI_NAME}-docker"
+          mkdir -p "${DOCKER_CONFIG}"
+          printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+          # The image that passed the start test, under its public names.
+          while read -r tag; do
+            docker tag "${CI_NAME}" "${tag}"
+            docker push "${tag}"
+          done < "${RUNNER_TEMP}/${CI_NAME}-tags"
+          docker logout ghcr.io
+
+      - *cleanup

@@ -1,0 +1,505 @@
+{
+  "test": {
+    "movie": {
+      "id": 1,
+      "title": "Test Title",
+      "year": 1970,
+      "releaseDate": "1970-01-01",
+      "folderPath": "C:\\testpath",
+      "tmdbId": 0,
+      "tags": [
+        "test-tag"
+      ]
+    },
+    "remoteMovie": {
+      "title": "Test title",
+      "year": 1970
+    },
+    "release": {
+      "quality": "Test Quality",
+      "qualityVersion": 1,
+      "releaseGroup": "Test Group",
+      "releaseTitle": "Test Title",
+      "indexer": "Test Indexer",
+      "size": 9999999,
+      "customFormatScore": 0,
+      "customFormats": [],
+      "languages": [],
+      "indexerFlags": []
+    },
+    "eventType": "Test",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "grab": {
+    "movie": {
+      "id": 14,
+      "title": "Nordlicht",
+      "year": 2024,
+      "releaseDate": "2024-04-16",
+      "folderPath": "/data/media/movies/Nordlicht (2024)",
+      "tmdbId": 900001,
+      "imdbId": "tt9000014",
+      "overview": "Invented for the tests.",
+      "genres": [
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "remoteMovie": {
+      "tmdbId": 900001,
+      "imdbId": "tt9000014",
+      "title": "Nordlicht",
+      "year": 2024
+    },
+    "release": {
+      "quality": "WEBDL-1080p",
+      "qualityVersion": 1,
+      "releaseGroup": "GROUP",
+      "releaseTitle": "Nordlicht.2024.German.DL.1080p.WEB.H264-GROUP",
+      "indexer": "Movie Tracker (Prowlarr)",
+      "size": 8589934592,
+      "customFormatScore": 100,
+      "customFormats": [
+        "German DL"
+      ],
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "indexerFlags": [
+        "G_Freeleech"
+      ]
+    },
+    "downloadClient": "qBittorrent",
+    "downloadClientType": "qBittorrent",
+    "downloadId": "A1B2C3D4E5F60718293A4B5C6D7E8F9012345678",
+    "customFormatInfo": {
+      "customFormats": [
+        {
+          "id": 3,
+          "name": "German DL"
+        }
+      ],
+      "customFormatScore": 100
+    },
+    "eventType": "Grab",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "download": {
+    "movie": {
+      "id": 14,
+      "title": "Nordlicht",
+      "year": 2024,
+      "releaseDate": "2024-04-16",
+      "folderPath": "/data/media/movies/Nordlicht (2024)",
+      "tmdbId": 900001,
+      "imdbId": "tt9000014",
+      "overview": "Invented for the tests.",
+      "genres": [
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      },
+      "filePath": "Nordlicht (2024) WEBDL-1080p.mkv"
+    },
+    "remoteMovie": {
+      "tmdbId": 900001,
+      "imdbId": "tt9000014",
+      "title": "Nordlicht",
+      "year": 2024
+    },
+    "movieFile": {
+      "id": 31,
+      "relativePath": "Nordlicht (2024) WEBDL-1080p.mkv",
+      "path": "/data/media/movies/Nordlicht (2024)/Nordlicht (2024) WEBDL-1080p.mkv",
+      "quality": "WEBDL-1080p",
+      "qualityVersion": 1,
+      "releaseGroup": "GROUP",
+      "sceneName": "Nordlicht.2024.German.DL.1080p.WEB.H264-GROUP",
+      "indexerFlags": "0",
+      "size": 8589934592,
+      "dateAdded": "2026-12-09T19:02:11Z",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "mediaInfo": {
+        "audioChannels": 5.1,
+        "audioCodec": "EAC3",
+        "audioLanguages": [
+          "ger"
+        ],
+        "height": 804,
+        "width": 1920,
+        "subtitles": [
+          "ger"
+        ],
+        "videoCodec": "h264",
+        "videoDynamicRange": "",
+        "videoDynamicRangeType": ""
+      },
+      "sourcePath": "/data/torrents/radarr/Nordlicht.2024.German.DL.1080p.WEB.H264-GROUP/nordlicht.mkv"
+    },
+    "isUpgrade": true,
+    "downloadClient": "qBittorrent",
+    "downloadClientType": "qBittorrent",
+    "downloadId": "A1B2C3D4E5F60718293A4B5C6D7E8F9012345678",
+    "deletedFiles": [
+      {
+        "id": 30,
+        "relativePath": "Nordlicht (2024) HDTV-720p.mkv",
+        "path": "/data/media/movies/Nordlicht (2024)/Nordlicht (2024) HDTV-720p.mkv",
+        "quality": "HDTV-720p",
+        "qualityVersion": 1,
+        "releaseGroup": "GROUP",
+        "sceneName": "Nordlicht.2024.German.DL.1080p.WEB.H264-GROUP",
+        "indexerFlags": "0",
+        "size": 2147483648,
+        "dateAdded": "2026-12-09T19:02:11Z",
+        "languages": [
+          {
+            "id": 4,
+            "name": "German"
+          }
+        ],
+        "mediaInfo": {
+          "audioChannels": 5.1,
+          "audioCodec": "EAC3",
+          "audioLanguages": [
+            "ger"
+          ],
+          "height": 804,
+          "width": 1920,
+          "subtitles": [
+            "ger"
+          ],
+          "videoCodec": "h264",
+          "videoDynamicRange": "",
+          "videoDynamicRangeType": ""
+        },
+        "recycleBinPath": "/data/recycle/Nordlicht (2024) HDTV-720p.mkv"
+      }
+    ],
+    "customFormatInfo": {
+      "customFormats": [
+        {
+          "id": 3,
+          "name": "German DL"
+        }
+      ],
+      "customFormatScore": 100
+    },
+    "release": {
+      "releaseTitle": "Nordlicht.2024.German.DL.1080p.WEB.H264-GROUP",
+      "indexer": "Movie Tracker (Prowlarr)",
+      "size": 8589934592,
+      "indexerFlags": []
+    },
+    "eventType": "Download",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "manual_interaction": {
+    "movie": {
+      "id": 15,
+      "title": "Die letzte Fähre",
+      "year": 2025,
+      "releaseDate": "2024-04-16",
+      "folderPath": "/data/media/movies/Die letzte Fähre (2025)",
+      "tmdbId": 900002,
+      "imdbId": "tt9000015",
+      "overview": "Invented for the tests.",
+      "genres": [
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "downloadInfo": {
+      "quality": "Bluray-1080p",
+      "qualityVersion": 1,
+      "title": "Die.letzte.Faehre.2025.German.1080p.BluRay.x264-OTHER",
+      "size": 12884901888
+    },
+    "downloadClient": "SABnzbd",
+    "downloadClientType": "SABnzbd",
+    "downloadId": "SABnzbd_nzo_x7k2m9qa",
+    "downloadStatus": "Warning",
+    "downloadStatusMessages": [
+      {
+        "title": "Die.letzte.Faehre.2025.German.1080p.BluRay.x264-OTHER",
+        "messages": [
+          "Movie title mismatch, automatic import is not possible. Manual Import required."
+        ]
+      }
+    ],
+    "customFormatInfo": {
+      "customFormats": [],
+      "customFormatScore": 0
+    },
+    "release": {
+      "releaseTitle": "Die.letzte.Faehre.2025.German.1080p.BluRay.x264-OTHER",
+      "indexer": "Usenet Indexer (Prowlarr)",
+      "size": 12884901888,
+      "indexerFlags": []
+    },
+    "eventType": "ManualInteractionRequired",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "movie_added": {
+    "movie": {
+      "id": 16,
+      "title": "Sturmflut",
+      "year": 2027,
+      "releaseDate": "2024-04-16",
+      "folderPath": "/data/media/movies/Sturmflut (2027)",
+      "tmdbId": 900003,
+      "imdbId": null,
+      "overview": "Invented for the tests.",
+      "genres": [
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "addMethod": "manual",
+    "eventType": "MovieAdded",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "movie_delete": {
+    "movie": {
+      "id": 14,
+      "title": "Nordlicht",
+      "year": 2024,
+      "releaseDate": "2024-04-16",
+      "folderPath": "/data/media/movies/Nordlicht (2024)",
+      "tmdbId": 900001,
+      "imdbId": "tt9000014",
+      "overview": "Invented for the tests.",
+      "genres": [
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "deletedFiles": true,
+    "movieFolderSize": 8589934592,
+    "eventType": "MovieDelete",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "movie_file_delete": {
+    "movie": {
+      "id": 14,
+      "title": "Nordlicht",
+      "year": 2024,
+      "releaseDate": "2024-04-16",
+      "folderPath": "/data/media/movies/Nordlicht (2024)",
+      "tmdbId": 900001,
+      "imdbId": "tt9000014",
+      "overview": "Invented for the tests.",
+      "genres": [
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "movieFile": {
+      "id": 30,
+      "relativePath": "Nordlicht (2024) HDTV-720p.mkv",
+      "path": "/data/media/movies/Nordlicht (2024)/Nordlicht (2024) HDTV-720p.mkv",
+      "quality": "HDTV-720p",
+      "qualityVersion": 1,
+      "releaseGroup": "GROUP",
+      "sceneName": "Nordlicht.2024.German.DL.1080p.WEB.H264-GROUP",
+      "indexerFlags": "0",
+      "size": 2147483648,
+      "dateAdded": "2026-12-09T19:02:11Z",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "mediaInfo": {
+        "audioChannels": 5.1,
+        "audioCodec": "EAC3",
+        "audioLanguages": [
+          "ger"
+        ],
+        "height": 804,
+        "width": 1920,
+        "subtitles": [
+          "ger"
+        ],
+        "videoCodec": "h264",
+        "videoDynamicRange": "",
+        "videoDynamicRangeType": ""
+      }
+    },
+    "deleteReason": "upgrade",
+    "eventType": "MovieFileDelete",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "rename": {
+    "movie": {
+      "id": 14,
+      "title": "Nordlicht",
+      "year": 2024,
+      "releaseDate": "2024-04-16",
+      "folderPath": "/data/media/movies/Nordlicht (2024)",
+      "tmdbId": 900001,
+      "imdbId": "tt9000014",
+      "overview": "Invented for the tests.",
+      "genres": [
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "renamedMovieFiles": [
+      {
+        "id": 31,
+        "relativePath": "Nordlicht (2024) WEBDL-1080p.mkv",
+        "path": "/data/media/movies/Nordlicht (2024)/Nordlicht (2024) WEBDL-1080p.mkv",
+        "quality": "WEBDL-1080p",
+        "qualityVersion": 1,
+        "releaseGroup": "GROUP",
+        "sceneName": "Nordlicht.2024.German.DL.1080p.WEB.H264-GROUP",
+        "indexerFlags": "0",
+        "size": 8589934592,
+        "dateAdded": "2026-12-09T19:02:11Z",
+        "languages": [
+          {
+            "id": 4,
+            "name": "German"
+          }
+        ],
+        "mediaInfo": {
+          "audioChannels": 5.1,
+          "audioCodec": "EAC3",
+          "audioLanguages": [
+            "ger"
+          ],
+          "height": 804,
+          "width": 1920,
+          "subtitles": [
+            "ger"
+          ],
+          "videoCodec": "h264",
+          "videoDynamicRange": "",
+          "videoDynamicRangeType": ""
+        },
+        "previousRelativePath": "nordlicht.mkv",
+        "previousPath": "/data/media/movies/Nordlicht (2024)/nordlicht.mkv"
+      }
+    ],
+    "eventType": "Rename",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "health": {
+    "level": "warning",
+    "message": "Indexers unavailable due to failures: Usenet Indexer (Prowlarr)",
+    "type": "IndexerStatusCheck",
+    "wikiUrl": "https://wiki.servarr.com/radarr/system#indexers-are-unavailable-due-to-failures",
+    "eventType": "Health",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "health_restored": {
+    "level": "warning",
+    "message": "Indexers unavailable due to failures: Usenet Indexer (Prowlarr)",
+    "type": "IndexerStatusCheck",
+    "wikiUrl": "https://wiki.servarr.com/radarr/system#indexers-are-unavailable-due-to-failures",
+    "eventType": "HealthRestored",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "application_update": {
+    "message": "Radarr updated from 5.26.2.10099 to 5.27.0.10101",
+    "previousVersion": "5.26.2.10099",
+    "newVersion": "5.27.0.10101",
+    "eventType": "ApplicationUpdate",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  },
+  "something_new": {
+    "movie": {
+      "id": 14,
+      "title": "Nordlicht",
+      "year": 2024,
+      "releaseDate": "2024-04-16",
+      "folderPath": "/data/media/movies/Nordlicht (2024)",
+      "tmdbId": 900001,
+      "imdbId": "tt9000014",
+      "overview": "Invented for the tests.",
+      "genres": [
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "eventType": "CollectionUpdated",
+    "instanceName": "Radarr 4K",
+    "applicationUrl": ""
+  }
+}

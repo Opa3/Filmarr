@@ -1,0 +1,394 @@
+[
+  {
+    "PlayState": {
+      "CanSeek": true,
+      "IsPaused": false,
+      "IsMuted": false,
+      "RepeatMode": "RepeatNone",
+      "PlaybackOrder": "Default",
+      "PositionTicks": 49740000000,
+      "PlayMethod": "DirectPlay"
+    },
+    "AdditionalUsers": [],
+    "Capabilities": {
+      "PlayableMediaTypes": [
+        "Audio",
+        "Video"
+      ],
+      "SupportedCommands": [],
+      "SupportsMediaControl": true,
+      "SupportsPersistentIdentifier": true
+    },
+    "RemoteEndPoint": "192.0.2.10",
+    "PlayableMediaTypes": [
+      "Audio",
+      "Video"
+    ],
+    "Id": "5e55000000000000000000000000a001",
+    "UserId": "a5e00000000000000000000000000001",
+    "UserName": "mara",
+    "Client": "Jellyfin Android TV",
+    "LastActivityDate": "2026-12-09T20:15:03.1234567Z",
+    "LastPlaybackCheckIn": "2026-12-09T20:15:03.1234567Z",
+    "DeviceName": "Wohnzimmer TV",
+    "NowPlayingItem": {
+      "Name": "Dune: Part Two",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "f1000000000000000000000000000001",
+      "DateCreated": "2025-11-02T18:04:11.8366667Z",
+      "Container": "mkv",
+      "Path": "/media/filme/Dune - Part Two (2024)/Dune - Part Two (2024).mkv",
+      "RunTimeTicks": 99480000000,
+      "ProductionYear": 2024,
+      "ProviderIds": {
+        "Tmdb": "693134",
+        "Imdb": "tt15239678",
+        "TmdbCollection": "726871"
+      },
+      "IsFolder": false,
+      "Type": "Movie",
+      "VideoType": "VideoFile",
+      "LocationType": "FileSystem",
+      "MediaType": "Video"
+    },
+    "DeviceId": "device-wohnzimmer-tv",
+    "ApplicationVersion": "1.0.0",
+    "IsActive": true,
+    "SupportsMediaControl": true,
+    "SupportsRemoteControl": true,
+    "NowPlayingQueue": [],
+    "NowPlayingQueueFullItems": [],
+    "HasCustomDeviceName": false,
+    "ServerId": "5e7fe7000000000000000000000000aa",
+    "SupportedCommands": []
+  },
+  {
+    "PlayState": {
+      "CanSeek": true,
+      "IsPaused": true,
+      "IsMuted": false,
+      "RepeatMode": "RepeatNone",
+      "PlaybackOrder": "Default",
+      "PositionTicks": 8550000000,
+      "PlayMethod": "Transcode"
+    },
+    "AdditionalUsers": [],
+    "Capabilities": {
+      "PlayableMediaTypes": [
+        "Audio",
+        "Video"
+      ],
+      "SupportedCommands": [],
+      "SupportsMediaControl": true,
+      "SupportsPersistentIdentifier": true
+    },
+    "RemoteEndPoint": "198.51.100.23",
+    "PlayableMediaTypes": [
+      "Audio",
+      "Video"
+    ],
+    "Id": "5e55000000000000000000000000a002",
+    "UserId": "a5e00000000000000000000000000002",
+    "UserName": "jonas",
+    "Client": "Jellyfin Android",
+    "LastActivityDate": "2026-12-09T20:14:10.0000000Z",
+    "LastPlaybackCheckIn": "2026-12-09T20:14:10.0000000Z",
+    "DeviceName": "Pixel 9",
+    "NowPlayingItem": {
+      "Name": "Half Loop",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "e9000000000000000000000000000102",
+      "DateCreated": "2025-10-12T09:00:06.0000000Z",
+      "Container": "mkv",
+      "Path": "/media/serien/Severance (2022)/Season 01/Severance - S01E02 - Half Loop.mkv",
+      "RunTimeTicks": 34200000000,
+      "ProductionYear": 2022,
+      "ProviderIds": {
+        "Tvdb": "9000102",
+        "Tmdb": "9100102",
+        "Imdb": "tt9000102"
+      },
+      "IsFolder": false,
+      "Type": "Episode",
+      "ParentIndexNumber": 1,
+      "IndexNumber": 2,
+      "SeriesName": "Severance",
+      "SeriesId": "5e000000000000000000000000000001",
+      "SeasonId": "5ea50000000000000000000000000101",
+      "SeasonName": "Season 1",
+      "VideoType": "VideoFile",
+      "LocationType": "FileSystem",
+      "MediaType": "Video"
+    },
+    "DeviceId": "device-pixel-9",
+    "ApplicationVersion": "1.0.0",
+    "TranscodingInfo": {
+      "AudioCodec": "aac",
+      "VideoCodec": "h264",
+      "Container": "ts",
+      "IsVideoDirect": false,
+      "IsAudioDirect": false,
+      "Bitrate": 4000000,
+      "Width": 1280,
+      "Height": 720,
+      "AudioChannels": 2,
+      "HardwareAccelerationType": "none",
+      "TranscodeReasons": [
+        "ContainerBitrateExceedsLimit"
+      ]
+    },
+    "IsActive": true,
+    "SupportsMediaControl": true,
+    "SupportsRemoteControl": true,
+    "NowPlayingQueue": [],
+    "NowPlayingQueueFullItems": [],
+    "HasCustomDeviceName": false,
+    "ServerId": "5e7fe7000000000000000000000000aa",
+    "SupportedCommands": []
+  },
+  {
+    "PlayState": {
+      "CanSeek": true,
+      "IsPaused": false,
+      "IsMuted": false,
+      "RepeatMode": "RepeatNone",
+      "PlaybackOrder": "Default",
+      "PositionTicks": 0,
+      "PlayMethod": "Transcode"
+    },
+    "AdditionalUsers": [],
+    "Capabilities": {
+      "PlayableMediaTypes": [
+        "Audio",
+        "Video"
+      ],
+      "SupportedCommands": [],
+      "SupportsMediaControl": true,
+      "SupportsPersistentIdentifier": true
+    },
+    "RemoteEndPoint": "192.0.2.11",
+    "PlayableMediaTypes": [
+      "Audio",
+      "Video"
+    ],
+    "Id": "5e55000000000000000000000000a003",
+    "UserId": "a5e00000000000000000000000000001",
+    "UserName": "mara",
+    "Client": "Jellyfin Web",
+    "LastActivityDate": "2026-12-09T20:13:00.0000000Z",
+    "LastPlaybackCheckIn": "2026-12-09T20:13:00.0000000Z",
+    "DeviceName": "Firefox",
+    "NowPlayingItem": {
+      "Name": "Oppenheimer",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "f1000000000000000000000000000002",
+      "DateCreated": "2025-11-20T07:30:00.0000000Z",
+      "Container": "mkv",
+      "Path": "/media/filme/Oppenheimer (2023)/Oppenheimer (2023).mkv",
+      "RunTimeTicks": 108000000000,
+      "ProductionYear": 2023,
+      "ProviderIds": {
+        "tmdb": "872585",
+        "IMDB": "tt15398776"
+      },
+      "IsFolder": false,
+      "Type": "Movie",
+      "VideoType": "VideoFile",
+      "LocationType": "FileSystem",
+      "MediaType": "Video"
+    },
+    "DeviceId": "device-firefox",
+    "ApplicationVersion": "1.0.0",
+    "TranscodingInfo": {
+      "AudioCodec": "eac3",
+      "VideoCodec": "hevc",
+      "Container": "ts",
+      "IsVideoDirect": true,
+      "IsAudioDirect": true,
+      "TranscodeReasons": [
+        "ContainerNotSupported"
+      ]
+    },
+    "IsActive": true,
+    "SupportsMediaControl": true,
+    "SupportsRemoteControl": true,
+    "NowPlayingQueue": [],
+    "NowPlayingQueueFullItems": [],
+    "HasCustomDeviceName": false,
+    "ServerId": "5e7fe7000000000000000000000000aa",
+    "SupportedCommands": []
+  },
+  {
+    "PlayState": {
+      "CanSeek": true,
+      "IsPaused": false,
+      "IsMuted": false,
+      "RepeatMode": "RepeatNone",
+      "PlaybackOrder": "Default",
+      "PositionTicks": 89400000000,
+      "PlayMethod": "Transcode"
+    },
+    "AdditionalUsers": [],
+    "Capabilities": {
+      "PlayableMediaTypes": [
+        "Audio",
+        "Video"
+      ],
+      "SupportedCommands": [],
+      "SupportsMediaControl": true,
+      "SupportsPersistentIdentifier": true
+    },
+    "RemoteEndPoint": "192.0.2.12",
+    "PlayableMediaTypes": [
+      "Audio",
+      "Video"
+    ],
+    "Id": "5e55000000000000000000000000a004",
+    "UserId": "a5e00000000000000000000000000002",
+    "UserName": "jonas",
+    "Client": "Jellyfin Media Player",
+    "LastActivityDate": "2026-12-09T20:12:00.0000000Z",
+    "LastPlaybackCheckIn": "2026-12-09T20:12:00.0000000Z",
+    "DeviceName": "Laptop",
+    "NowPlayingItem": {
+      "Name": "Das Boot",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "f1000000000000000000000000000003",
+      "DateCreated": "2025-09-01T10:00:00.0000000Z",
+      "Container": "mkv",
+      "Path": "/media/filme/Das Boot (1981)/Das Boot (1981).mkv",
+      "RunTimeTicks": 89400000000,
+      "ProductionYear": 1981,
+      "ProviderIds": {
+        "Tmdb": "387",
+        "Imdb": "tt0082096"
+      },
+      "IsFolder": false,
+      "Type": "Movie",
+      "VideoType": "VideoFile",
+      "LocationType": "FileSystem",
+      "MediaType": "Video"
+    },
+    "DeviceId": "device-laptop",
+    "ApplicationVersion": "1.0.0",
+    "TranscodingInfo": {
+      "AudioCodec": "aac",
+      "VideoCodec": "h264",
+      "Container": "ts",
+      "IsVideoDirect": true,
+      "IsAudioDirect": false,
+      "TranscodeReasons": [
+        "AudioCodecNotSupported"
+      ]
+    },
+    "IsActive": true,
+    "SupportsMediaControl": true,
+    "SupportsRemoteControl": true,
+    "NowPlayingQueue": [],
+    "NowPlayingQueueFullItems": [],
+    "HasCustomDeviceName": false,
+    "ServerId": "5e7fe7000000000000000000000000aa",
+    "SupportedCommands": []
+  },
+  {
+    "PlayState": {
+      "CanSeek": false,
+      "IsPaused": false,
+      "IsMuted": false,
+      "RepeatMode": "RepeatNone",
+      "PlaybackOrder": "Default"
+    },
+    "AdditionalUsers": [],
+    "Capabilities": {
+      "PlayableMediaTypes": [
+        "Audio",
+        "Video"
+      ],
+      "SupportedCommands": [],
+      "SupportsMediaControl": true,
+      "SupportsPersistentIdentifier": true
+    },
+    "RemoteEndPoint": "192.0.2.13",
+    "PlayableMediaTypes": [
+      "Audio",
+      "Video"
+    ],
+    "Id": "5e55000000000000000000000000a005",
+    "UserId": "a5e00000000000000000000000000001",
+    "UserName": "mara",
+    "Client": "Jellyfin Web",
+    "LastActivityDate": "2026-12-09T20:00:00.0000000Z",
+    "LastPlaybackCheckIn": "0001-01-01T00:00:00.0000000Z",
+    "DeviceName": "Chrome",
+    "DeviceId": "device-chrome",
+    "ApplicationVersion": "1.0.0",
+    "IsActive": true,
+    "SupportsMediaControl": true,
+    "SupportsRemoteControl": true,
+    "NowPlayingQueue": [],
+    "NowPlayingQueueFullItems": [],
+    "HasCustomDeviceName": false,
+    "ServerId": "5e7fe7000000000000000000000000aa",
+    "SupportedCommands": []
+  },
+  {
+    "PlayState": {
+      "CanSeek": true,
+      "IsPaused": false,
+      "IsMuted": false,
+      "RepeatMode": "RepeatNone",
+      "PlaybackOrder": "Default",
+      "PositionTicks": 600000000,
+      "PlayMethod": "DirectStream"
+    },
+    "AdditionalUsers": [],
+    "Capabilities": {
+      "PlayableMediaTypes": [
+        "Audio",
+        "Video"
+      ],
+      "SupportedCommands": [],
+      "SupportsMediaControl": true,
+      "SupportsPersistentIdentifier": true
+    },
+    "RemoteEndPoint": "198.51.100.23",
+    "PlayableMediaTypes": [
+      "Audio",
+      "Video"
+    ],
+    "Id": "5e55000000000000000000000000a006",
+    "UserId": "a5e00000000000000000000000000002",
+    "UserName": "jonas",
+    "Client": "Finamp",
+    "LastActivityDate": "2026-12-09T20:11:00.0000000Z",
+    "LastPlaybackCheckIn": "2026-12-09T20:11:00.0000000Z",
+    "DeviceName": "Pixel 9",
+    "NowPlayingItem": {
+      "Name": "Nachtfahrt",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "a0d10000000000000000000000000001",
+      "DateCreated": "2025-08-01T12:00:00.0000000Z",
+      "Container": "flac",
+      "Path": "/media/musik/Beispielband/Album/01 - Nachtfahrt.flac",
+      "ProviderIds": {
+        "MusicBrainzTrack": "00000000-0000-4000-8000-000000000001"
+      },
+      "IsFolder": false,
+      "Type": "Audio",
+      "IndexNumber": 1,
+      "Album": "Album",
+      "LocationType": "FileSystem",
+      "MediaType": "Audio"
+    },
+    "DeviceId": "device-pixel-9-finamp",
+    "ApplicationVersion": "1.0.0",
+    "IsActive": true,
+    "SupportsMediaControl": true,
+    "SupportsRemoteControl": true,
+    "NowPlayingQueue": [],
+    "NowPlayingQueueFullItems": [],
+    "HasCustomDeviceName": false,
+    "ServerId": "5e7fe7000000000000000000000000aa",
+    "SupportedCommands": []
+  }
+]

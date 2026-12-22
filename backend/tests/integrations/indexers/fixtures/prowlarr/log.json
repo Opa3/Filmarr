@@ -1,0 +1,48 @@
+{
+  "page": 1,
+  "pageSize": 100,
+  "sortKey": "time",
+  "sortDirection": "descending",
+  "totalRecords": 5,
+  "records": [
+    {
+      "id": 915,
+      "time": "2026-12-10T11:55:01Z",
+      "level": "warn",
+      "logger": "Cardigann",
+      "message": "Request Limit reached for Movie Tracker VIP. Disabled for 01:00:00",
+      "exception": "NzbDrone.Core.Indexers.Exceptions.TooManyRequestsException: Request Limit reached",
+      "exceptionType": "NzbDrone.Core.Indexers.Exceptions.TooManyRequestsException"
+    },
+    {
+      "id": 914,
+      "time": "2026-12-10T11:50:00Z",
+      "level": "warn",
+      "logger": "Cardigann",
+      "message": "Unable to connect to Some Other Tracker at [https://other.example]. Indexer's server is unavailable. Try again later."
+    },
+    {
+      "id": 913,
+      "time": "2026-12-10T11:40:00Z",
+      "level": "warn",
+      "logger": "Cardigann",
+      "message": "Invalid Credentials for Movie Tracker [https://movietracker.example/api/search?passkey=passkey-in-the-log&q=Sintel]",
+      "exception": "[v2.3.0.5236] NzbDrone.Core.Indexers.Exceptions.IndexerAuthException: [401 Unauthorized] - passkey invalid\n   at NzbDrone.Core.Indexers.HttpIndexerBase`1.FetchPage(...)",
+      "exceptionType": "NzbDrone.Core.Indexers.Exceptions.IndexerAuthException"
+    },
+    {
+      "id": 912,
+      "time": "2026-12-10T08:00:00Z",
+      "level": "warn",
+      "logger": "Cardigann",
+      "message": "Movie Tracker server is currently unavailable. https://movietracker.example/api/search?passkey=passkey-in-the-log The operation has timed out."
+    },
+    {
+      "id": 900,
+      "time": "2026-12-09T20:00:00Z",
+      "level": "error",
+      "logger": "Newznab",
+      "message": "An error occurred while processing indexer feed. https://usenet.example/api?t=search&apikey=key-in-the-log"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "data": [
+    {
+      "audio_language": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng"
+        }
+      ],
+      "episode": 1,
+      "missing_subtitles": [
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu",
+          "forced": false,
+          "hi": false
+        },
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng",
+          "forced": false,
+          "hi": false
+        }
+      ],
+      "monitored": true,
+      "path": "/data/media/tv/Severance/Season 02/Severance.S02E01.Hello.Ms.Cobel.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb.mkv",
+      "season": 2,
+      "sonarrEpisodeId": 110,
+      "sonarrSeriesId": 3,
+      "subtitles": [],
+      "title": "Hello, Ms. Cobel",
+      "sceneName": "Severance.S02E01.Hello.Ms.Cobel.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb"
+    },
+    {
+      "audio_language": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng"
+        }
+      ],
+      "episode": 2,
+      "missing_subtitles": [
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu",
+          "forced": false,
+          "hi": false
+        },
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng",
+          "forced": false,
+          "hi": false
+        }
+      ],
+      "monitored": true,
+      "path": "/data/media/tv/Severance/Season 01/Severance.S01E02.Half.Loop.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb.mkv",
+      "season": 1,
+      "sonarrEpisodeId": 102,
+      "sonarrSeriesId": 3,
+      "subtitles": [],
+      "title": "Half Loop",
+      "sceneName": "Severance.S01E02.Half.Loop.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb"
+    },
+    {
+      "audio_language": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng"
+        }
+      ],
+      "episode": 1,
+      "missing_subtitles": [
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu",
+          "forced": false,
+          "hi": false
+        }
+      ],
+      "monitored": true,
+      "path": "/data/media/tv/Severance/Season 01/Severance.S01E01.Good.News.About.Hell.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb.mkv",
+      "season": 1,
+      "sonarrEpisodeId": 101,
+      "sonarrSeriesId": 3,
+      "subtitles": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng",
+          "path": null,
+          "forced": false,
+          "hi": false,
+          "file_size": null,
+          "embedded_track_id": 2,
+          "id": 1
+        }
+      ],
+      "title": "Good News About Hell",
+      "sceneName": "Severance.S01E01.Good.News.About.Hell.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb"
+    },
+    {
+      "audio_language": [
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu"
+        }
+      ],
+      "episode": 1,
+      "missing_subtitles": [],
+      "monitored": true,
+      "path": "/data/media/tv/Dark/Season 01/Dark.S01E01.Geheimnisse.German.1080p.NF.WEB-DL.DD5.1.x264-TVS.mkv",
+      "season": 1,
+      "sonarrEpisodeId": 201,
+      "sonarrSeriesId": 8,
+      "subtitles": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng",
+          "path": "/data/media/tv/Dark/Season 01/Dark.S01E01.Geheimnisse.German.1080p.NF.WEB-DL.DD5.1.x264-TVS.en.srt",
+          "forced": false,
+          "hi": false,
+          "file_size": 103,
+          "embedded_track_id": null,
+          "id": 3
+        },
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu",
+          "path": null,
+          "forced": false,
+          "hi": false,
+          "file_size": null,
+          "embedded_track_id": 2,
+          "id": 2
+        }
+      ],
+      "title": "Geheimnisse",
+      "sceneName": "Dark.S01E01.Geheimnisse.German.1080p.NF.WEB-DL.DD5.1.x264-TVS"
+    }
+  ]
+}

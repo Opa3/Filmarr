@@ -1,0 +1,14 @@
+[
+  {
+    "source": "IndexerStatusCheck",
+    "type": "warning",
+    "message": "Indexers unavailable due to failures: Usenet Indexer (Prowlarr)",
+    "wikiUrl": "https://wiki.servarr.com/radarr/system#indexers-are-unavailable-due-to-failures"
+  },
+  {
+    "source": "RootFolderCheck",
+    "type": "error",
+    "message": "Missing root folder: /data/media/movies-old",
+    "wikiUrl": "https://wiki.servarr.com/radarr/system#missing-root-folder"
+  }
+]

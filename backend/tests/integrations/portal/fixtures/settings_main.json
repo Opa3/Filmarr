@@ -1,0 +1,23 @@
+{
+  "apiKey": "seerr-api-key-0123456789",
+  "applicationTitle": "Familienkino",
+  "applicationUrl": "https://wunsch.example.test",
+  "cacheImages": false,
+  "defaultPermissions": 32,
+  "defaultQuotas": {
+    "movie": {},
+    "tv": {}
+  },
+  "hideAvailable": false,
+  "localLogin": true,
+  "mediaServerLogin": true,
+  "newPlexLogin": true,
+  "discoverRegion": "",
+  "streamingRegion": "",
+  "originalLanguage": "",
+  "mediaServerType": 2,
+  "partialRequestsEnabled": true,
+  "enableSpecialEpisodes": false,
+  "locale": "de",
+  "youtubeUrl": ""
+}

@@ -1,0 +1,15 @@
+[
+  {
+    "path": "/data/media/movies",
+    "accessible": true,
+    "freeSpace": 1099511627776,
+    "unmappedFolders": [],
+    "id": 1
+  },
+  {
+    "path": "/data/media/movies-old",
+    "accessible": false,
+    "unmappedFolders": [],
+    "id": 2
+  }
+]

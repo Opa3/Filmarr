@@ -1,0 +1,65 @@
+{
+  "data": [
+    {
+      "alternativeTitles": [],
+      "audio_language": [
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu"
+        }
+      ],
+      "created_at_timestamp": "2026-12-01 20:15:00",
+      "episodeFileCount": 1,
+      "ended": true,
+      "episodeMissingCount": 0,
+      "fanart": "/images/series/MediaCover/8/fanart.jpg",
+      "imdbId": "tt5753856",
+      "lastAired": "2020-06-27",
+      "monitored": true,
+      "overview": "A missing child sets four families on a frantic hunt for answers.",
+      "path": "/data/media/tv/Dark",
+      "poster": "/images/series/MediaCover/8/poster.jpg",
+      "profileId": 1,
+      "seriesType": "standard",
+      "sonarrSeriesId": 8,
+      "tags": [
+        "deutsch"
+      ],
+      "title": "Dark",
+      "tvdbId": 334824,
+      "year": "2017"
+    },
+    {
+      "alternativeTitles": [
+        "Severance (2022)"
+      ],
+      "audio_language": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng"
+        }
+      ],
+      "created_at_timestamp": "2026-12-01 20:15:00",
+      "episodeFileCount": 3,
+      "ended": false,
+      "episodeMissingCount": 3,
+      "fanart": "/images/series/MediaCover/3/fanart.jpg",
+      "imdbId": "tt11280740",
+      "lastAired": "2025-03-21",
+      "monitored": true,
+      "overview": "Mark leads a team of office workers whose memories have been surgically divided.",
+      "path": "/data/media/tv/Severance",
+      "poster": "/images/series/MediaCover/3/poster.jpg",
+      "profileId": 1,
+      "seriesType": "standard",
+      "sonarrSeriesId": 3,
+      "tags": [],
+      "title": "Severance",
+      "tvdbId": 371980,
+      "year": "2022"
+    }
+  ],
+  "total": 2
+}

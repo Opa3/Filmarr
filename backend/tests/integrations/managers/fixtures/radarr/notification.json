@@ -1,0 +1,166 @@
+[
+  {
+    "onGrab": true,
+    "onDownload": true,
+    "onUpgrade": true,
+    "onRename": true,
+    "onMovieAdded": true,
+    "onMovieDelete": true,
+    "onMovieFileDelete": true,
+    "onMovieFileDeleteForUpgrade": true,
+    "onHealthIssue": true,
+    "includeHealthWarnings": true,
+    "onHealthRestored": true,
+    "onApplicationUpdate": true,
+    "onManualInteractionRequired": true,
+    "name": "Discord",
+    "fields": [
+      {
+        "order": 0,
+        "name": "webHookUrl",
+        "label": "webHookUrl",
+        "type": "textbox",
+        "advanced": false,
+        "value": "https://discord.example.test/api/webhooks/1/discord-token-not-for-filmarr"
+      }
+    ],
+    "implementationName": "Discord",
+    "implementation": "Discord",
+    "configContract": "DiscordSettings",
+    "tags": [],
+    "id": 2
+  },
+  {
+    "onGrab": true,
+    "onDownload": true,
+    "onUpgrade": true,
+    "onRename": false,
+    "onMovieAdded": true,
+    "onMovieDelete": true,
+    "onMovieFileDelete": true,
+    "onMovieFileDeleteForUpgrade": true,
+    "onHealthIssue": true,
+    "includeHealthWarnings": true,
+    "onHealthRestored": true,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": true,
+    "name": "Filmarr",
+    "fields": [
+      {
+        "order": 0,
+        "name": "url",
+        "label": "url",
+        "type": "url",
+        "advanced": false,
+        "value": "http://filmarr:8586/api/v1/webhooks/radarr/1"
+      },
+      {
+        "order": 1,
+        "name": "method",
+        "label": "method",
+        "type": "select",
+        "advanced": false,
+        "value": 1
+      },
+      {
+        "order": 2,
+        "name": "username",
+        "label": "username",
+        "type": "textbox",
+        "advanced": false,
+        "value": "filmarr"
+      },
+      {
+        "order": 3,
+        "name": "password",
+        "label": "password",
+        "type": "password",
+        "advanced": false,
+        "value": "********",
+        "privacy": "password"
+      },
+      {
+        "order": 4,
+        "name": "headers",
+        "label": "headers",
+        "type": "keyValueList",
+        "advanced": true,
+        "value": [
+          {
+            "key": "X-Filmarr-Token",
+            "value": "webhook-token-not-for-the-types"
+          }
+        ]
+      }
+    ],
+    "implementationName": "Webhook",
+    "implementation": "Webhook",
+    "configContract": "WebhookSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#webhook",
+    "tags": [],
+    "id": 3
+  },
+  {
+    "onGrab": false,
+    "onDownload": true,
+    "onUpgrade": true,
+    "onRename": true,
+    "onMovieAdded": false,
+    "onMovieDelete": false,
+    "onMovieFileDelete": false,
+    "onMovieFileDeleteForUpgrade": false,
+    "onHealthIssue": false,
+    "includeHealthWarnings": false,
+    "onHealthRestored": false,
+    "onApplicationUpdate": false,
+    "onManualInteractionRequired": false,
+    "name": "Jellyfin aktualisieren",
+    "fields": [
+      {
+        "order": 0,
+        "name": "url",
+        "label": "url",
+        "type": "url",
+        "advanced": false,
+        "value": "http://jellyfin-hook:9000/refresh"
+      },
+      {
+        "order": 1,
+        "name": "method",
+        "label": "method",
+        "type": "select",
+        "advanced": false,
+        "value": 2
+      },
+      {
+        "order": 2,
+        "name": "username",
+        "label": "username",
+        "type": "textbox",
+        "advanced": false
+      },
+      {
+        "order": 3,
+        "name": "password",
+        "label": "password",
+        "type": "password",
+        "advanced": false,
+        "privacy": "password"
+      },
+      {
+        "order": 4,
+        "name": "headers",
+        "label": "headers",
+        "type": "keyValueList",
+        "advanced": true,
+        "value": []
+      }
+    ],
+    "implementationName": "Webhook",
+    "implementation": "Webhook",
+    "configContract": "WebhookSettings",
+    "infoLink": "https://wiki.servarr.com/radarr/supported#webhook",
+    "tags": [],
+    "id": 4
+  }
+]

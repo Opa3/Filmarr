@@ -1,0 +1,19 @@
+[
+  {
+    "source": "IndexerStatusCheck",
+    "type": "warning",
+    "message": "Indexers unavailable due to failures: Movie Tracker, Movie Tracker VIP",
+    "wikiUrl": "https://wiki.servarr.com/prowlarr/system#indexers-are-unavailable-due-to-failures"
+  },
+  {
+    "source": "ApplicationStatusCheck",
+    "type": "warning",
+    "message": "Applications unavailable due to failures: Sonarr",
+    "wikiUrl": "https://wiki.servarr.com/prowlarr/system#applications-are-unavailable-due-to-failures"
+  },
+  {
+    "source": "UpdateCheck",
+    "type": "notice",
+    "message": "A new update is available"
+  }
+]

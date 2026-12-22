@@ -1,0 +1,120 @@
+[
+  {
+    "Name": "Filme",
+    "Locations": [
+      "/media/filme"
+    ],
+    "CollectionType": "movies",
+    "LibraryOptions": {
+      "Enabled": true,
+      "EnableRealtimeMonitor": true,
+      "PathInfos": [
+        {
+          "Path": "/media/filme"
+        }
+      ],
+      "PreferredMetadataLanguage": "de",
+      "MetadataCountryCode": "DE"
+    },
+    "ItemId": "11b00000000000000000000000000001",
+    "RefreshStatus": "Idle"
+  },
+  {
+    "Name": "Serien",
+    "Locations": [
+      "/media/serien"
+    ],
+    "CollectionType": "tvshows",
+    "LibraryOptions": {
+      "Enabled": true,
+      "EnableRealtimeMonitor": true,
+      "PathInfos": [
+        {
+          "Path": "/media/serien"
+        }
+      ],
+      "PreferredMetadataLanguage": "de",
+      "MetadataCountryCode": "DE"
+    },
+    "ItemId": "11b00000000000000000000000000002",
+    "RefreshStatus": "Idle"
+  },
+  {
+    "Name": "Gemischt",
+    "Locations": [
+      "/media/gemischt"
+    ],
+    "LibraryOptions": {
+      "Enabled": true,
+      "EnableRealtimeMonitor": true,
+      "PathInfos": [
+        {
+          "Path": "/media/gemischt"
+        }
+      ],
+      "PreferredMetadataLanguage": "de",
+      "MetadataCountryCode": "DE"
+    },
+    "ItemId": "11b00000000000000000000000000003",
+    "RefreshStatus": "Idle"
+  },
+  {
+    "Name": "Musik",
+    "Locations": [
+      "/media/musik"
+    ],
+    "CollectionType": "music",
+    "LibraryOptions": {
+      "Enabled": true,
+      "EnableRealtimeMonitor": true,
+      "PathInfos": [
+        {
+          "Path": "/media/musik"
+        }
+      ],
+      "PreferredMetadataLanguage": "de",
+      "MetadataCountryCode": "DE"
+    },
+    "ItemId": "11b00000000000000000000000000004",
+    "RefreshStatus": "Idle"
+  },
+  {
+    "Name": "Podcasts",
+    "Locations": [
+      "/media/podcasts"
+    ],
+    "CollectionType": "podcasts",
+    "LibraryOptions": {
+      "Enabled": true,
+      "EnableRealtimeMonitor": true,
+      "PathInfos": [
+        {
+          "Path": "/media/podcasts"
+        }
+      ],
+      "PreferredMetadataLanguage": "de",
+      "MetadataCountryCode": "DE"
+    },
+    "ItemId": "11b00000000000000000000000000005",
+    "RefreshStatus": "Idle"
+  },
+  {
+    "Name": "Ohne Kennung",
+    "Locations": [
+      "/media/kaputt"
+    ],
+    "CollectionType": "movies",
+    "LibraryOptions": {
+      "Enabled": true,
+      "EnableRealtimeMonitor": true,
+      "PathInfos": [
+        {
+          "Path": "/media/kaputt"
+        }
+      ],
+      "PreferredMetadataLanguage": "de",
+      "MetadataCountryCode": "DE"
+    },
+    "RefreshStatus": "Idle"
+  }
+]

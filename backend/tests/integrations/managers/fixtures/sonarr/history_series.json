@@ -1,0 +1,337 @@
+[
+  {
+    "episodeId": 2001,
+    "seriesId": 5,
+    "sourceTitle": "Polarnacht.S02E01.German.1080p.WEB.h264-GROUP",
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-11-14T22:01:00Z",
+    "eventType": "downloadFolderImported",
+    "data": {
+      "fileId": "301",
+      "droppedPath": "/data/usenet/tv/Polarnacht.S02E01.German.1080p.WEB.h264-GROUP/polarnacht.s02e01.mkv",
+      "importedPath": "/data/media/tv/Polarnacht/Season 02/Polarnacht - S02E01 - Eis WEBDL-1080p.mkv",
+      "downloadClient": "Sabnzbd",
+      "downloadClientName": "SABnzbd",
+      "releaseGroup": "GROUP",
+      "size": "2147483648"
+    },
+    "episode": {
+      "seriesId": 5,
+      "tvdbId": 9100201,
+      "episodeFileId": 301,
+      "seasonNumber": 2,
+      "episodeNumber": 1,
+      "title": "Eis",
+      "runtime": 45,
+      "overview": "Invented.",
+      "hasFile": true,
+      "monitored": true,
+      "absoluteEpisodeNumber": 9,
+      "unverifiedSceneNumbering": false,
+      "id": 2001,
+      "airDate": "2026-11-14",
+      "airDateUtc": "2026-11-14T19:15:00Z",
+      "episodeFile": {
+        "seriesId": 5,
+        "seasonNumber": 2,
+        "relativePath": "Season 02/Polarnacht - S02E01 - Eis WEBDL-1080p.mkv",
+        "path": "/data/media/tv/Polarnacht/Season 02/Polarnacht - S02E01 - Eis WEBDL-1080p.mkv",
+        "size": 2147483648,
+        "dateAdded": "2026-11-14T22:01:00Z",
+        "sceneName": "Polarnacht.S02E01.German.1080p.WEB.h264-GROUP",
+        "releaseGroup": "GROUP",
+        "languages": [
+          {
+            "id": 4,
+            "name": "German"
+          }
+        ],
+        "quality": {
+          "quality": {
+            "id": 3,
+            "name": "WEBDL-1080p",
+            "source": "web",
+            "resolution": 1080
+          },
+          "revision": {
+            "version": 1,
+            "real": 0,
+            "isRepack": false
+          }
+        },
+        "customFormats": [],
+        "customFormatScore": 0,
+        "indexerFlags": 0,
+        "releaseType": "singleEpisode",
+        "mediaInfo": {
+          "audioBitrate": 384000,
+          "audioChannels": 5.1,
+          "audioCodec": "EAC3",
+          "audioLanguages": "ger",
+          "audioStreamCount": 1,
+          "videoBitDepth": 8,
+          "videoBitrate": 6000000,
+          "videoCodec": "h264",
+          "videoFps": 25.0,
+          "videoDynamicRange": "",
+          "videoDynamicRangeType": "",
+          "resolution": "1920x1080",
+          "runTime": "44:58",
+          "scanType": "Progressive",
+          "subtitles": "ger"
+        },
+        "qualityCutoffNotMet": false,
+        "id": 301
+      }
+    },
+    "id": 704,
+    "downloadId": "SABnzbd_nzo_e1ok"
+  },
+  {
+    "episodeId": 2001,
+    "seriesId": 5,
+    "sourceTitle": "/data/media/tv/Polarnacht/Season 02/Polarnacht - S02E01 - Eis HDTV-720p.mkv",
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 4,
+        "name": "HDTV-720p",
+        "source": "television",
+        "resolution": 720
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-11-14T22:00:59Z",
+    "eventType": "episodeFileDeleted",
+    "data": {
+      "reason": "Upgrade",
+      "releaseGroup": "OLD",
+      "size": "734003200"
+    },
+    "episode": {
+      "seriesId": 5,
+      "tvdbId": 9100201,
+      "episodeFileId": 301,
+      "seasonNumber": 2,
+      "episodeNumber": 1,
+      "title": "Eis",
+      "runtime": 45,
+      "overview": "Invented.",
+      "hasFile": true,
+      "monitored": true,
+      "absoluteEpisodeNumber": 9,
+      "unverifiedSceneNumbering": false,
+      "id": 2001,
+      "airDate": "2026-11-14",
+      "airDateUtc": "2026-11-14T19:15:00Z",
+      "episodeFile": {
+        "seriesId": 5,
+        "seasonNumber": 2,
+        "relativePath": "Season 02/Polarnacht - S02E01 - Eis WEBDL-1080p.mkv",
+        "path": "/data/media/tv/Polarnacht/Season 02/Polarnacht - S02E01 - Eis WEBDL-1080p.mkv",
+        "size": 2147483648,
+        "dateAdded": "2026-11-14T22:01:00Z",
+        "sceneName": "Polarnacht.S02E01.German.1080p.WEB.h264-GROUP",
+        "releaseGroup": "GROUP",
+        "languages": [
+          {
+            "id": 4,
+            "name": "German"
+          }
+        ],
+        "quality": {
+          "quality": {
+            "id": 3,
+            "name": "WEBDL-1080p",
+            "source": "web",
+            "resolution": 1080
+          },
+          "revision": {
+            "version": 1,
+            "real": 0,
+            "isRepack": false
+          }
+        },
+        "customFormats": [],
+        "customFormatScore": 0,
+        "indexerFlags": 0,
+        "releaseType": "singleEpisode",
+        "mediaInfo": {
+          "audioBitrate": 384000,
+          "audioChannels": 5.1,
+          "audioCodec": "EAC3",
+          "audioLanguages": "ger",
+          "audioStreamCount": 1,
+          "videoBitDepth": 8,
+          "videoBitrate": 6000000,
+          "videoCodec": "h264",
+          "videoFps": 25.0,
+          "videoDynamicRange": "",
+          "videoDynamicRangeType": "",
+          "resolution": "1920x1080",
+          "runTime": "44:58",
+          "scanType": "Progressive",
+          "subtitles": "ger"
+        },
+        "qualityCutoffNotMet": false,
+        "id": 301
+      }
+    },
+    "id": 703
+  },
+  {
+    "episodeId": 2001,
+    "seriesId": 5,
+    "sourceTitle": "Polarnacht.S02E01.German.1080p.WEB.h264-GROUP",
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "qualityCutoffNotMet": false,
+    "date": "2026-11-14T21:40:00Z",
+    "eventType": "grabbed",
+    "data": {
+      "indexer": "Usenet Indexer (Prowlarr)",
+      "nzbInfoUrl": "https://nzb.example.test/details/e1",
+      "releaseGroup": "GROUP",
+      "age": "0",
+      "ageHours": "1.2",
+      "ageMinutes": "72.0",
+      "publishedDate": "2026-11-14T20:28:00Z",
+      "downloadClient": "Sabnzbd",
+      "downloadClientName": "SABnzbd",
+      "size": "2147483648",
+      "downloadUrl": "https://prowlarr.example.test/3/download?apikey=prowlarr-key-not-for-filmarr&link=e1",
+      "guid": "usenet-e1",
+      "tvdbId": "420001",
+      "tvRageId": "0",
+      "protocol": "1",
+      "customFormatScore": "0",
+      "seriesMatchType": "Id",
+      "releaseSource": "Rss",
+      "indexerFlags": "0",
+      "releaseType": "SingleEpisode"
+    },
+    "episode": {
+      "seriesId": 5,
+      "tvdbId": 9100201,
+      "episodeFileId": 301,
+      "seasonNumber": 2,
+      "episodeNumber": 1,
+      "title": "Eis",
+      "runtime": 45,
+      "overview": "Invented.",
+      "hasFile": true,
+      "monitored": true,
+      "absoluteEpisodeNumber": 9,
+      "unverifiedSceneNumbering": false,
+      "id": 2001,
+      "airDate": "2026-11-14",
+      "airDateUtc": "2026-11-14T19:15:00Z",
+      "episodeFile": {
+        "seriesId": 5,
+        "seasonNumber": 2,
+        "relativePath": "Season 02/Polarnacht - S02E01 - Eis WEBDL-1080p.mkv",
+        "path": "/data/media/tv/Polarnacht/Season 02/Polarnacht - S02E01 - Eis WEBDL-1080p.mkv",
+        "size": 2147483648,
+        "dateAdded": "2026-11-14T22:01:00Z",
+        "sceneName": "Polarnacht.S02E01.German.1080p.WEB.h264-GROUP",
+        "releaseGroup": "GROUP",
+        "languages": [
+          {
+            "id": 4,
+            "name": "German"
+          }
+        ],
+        "quality": {
+          "quality": {
+            "id": 3,
+            "name": "WEBDL-1080p",
+            "source": "web",
+            "resolution": 1080
+          },
+          "revision": {
+            "version": 1,
+            "real": 0,
+            "isRepack": false
+          }
+        },
+        "customFormats": [],
+        "customFormatScore": 0,
+        "indexerFlags": 0,
+        "releaseType": "singleEpisode",
+        "mediaInfo": {
+          "audioBitrate": 384000,
+          "audioChannels": 5.1,
+          "audioCodec": "EAC3",
+          "audioLanguages": "ger",
+          "audioStreamCount": 1,
+          "videoBitDepth": 8,
+          "videoBitrate": 6000000,
+          "videoCodec": "h264",
+          "videoFps": 25.0,
+          "videoDynamicRange": "",
+          "videoDynamicRangeType": "",
+          "resolution": "1920x1080",
+          "runTime": "44:58",
+          "scanType": "Progressive",
+          "subtitles": "ger"
+        },
+        "qualityCutoffNotMet": false,
+        "id": 301
+      }
+    },
+    "id": 702,
+    "downloadId": "SABnzbd_nzo_e1ok"
+  }
+]

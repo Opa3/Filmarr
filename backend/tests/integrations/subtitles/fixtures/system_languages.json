@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Chinese Traditional",
+    "code2": "zt",
+    "code3": "zht",
+    "enabled": false
+  },
+  {
+    "name": "Dutch",
+    "code2": "nl",
+    "code3": "nld",
+    "enabled": false
+  },
+  {
+    "name": "English",
+    "code2": "en",
+    "code3": "eng",
+    "enabled": true
+  },
+  {
+    "name": "French",
+    "code2": "fr",
+    "code3": "fra",
+    "enabled": false
+  },
+  {
+    "name": "German",
+    "code2": "de",
+    "code3": "deu",
+    "enabled": true
+  },
+  {
+    "name": "Portuguese (Brazil)",
+    "code2": "pb",
+    "code3": "pob",
+    "enabled": false
+  }
+]

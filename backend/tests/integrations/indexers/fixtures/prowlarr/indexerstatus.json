@@ -1,0 +1,23 @@
+[
+  {
+    "id": 7,
+    "indexerId": 2,
+    "disabledTill": "2026-12-10T15:00:00Z",
+    "mostRecentFailure": "2026-12-10T11:40:00Z",
+    "initialFailure": "2026-12-10T08:00:00Z"
+  },
+  {
+    "id": 8,
+    "indexerId": 3,
+    "disabledTill": "2026-12-10T13:00:00Z",
+    "mostRecentFailure": "2026-12-10T11:55:00Z",
+    "initialFailure": "2026-12-10T11:55:00Z"
+  },
+  {
+    "id": 9,
+    "indexerId": 5,
+    "disabledTill": "2026-12-10T09:00:00Z",
+    "mostRecentFailure": "2026-12-10T08:59:00Z",
+    "initialFailure": "2026-12-10T08:30:00Z"
+  }
+]

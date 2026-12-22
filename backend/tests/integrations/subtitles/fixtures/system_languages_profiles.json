@@ -1,0 +1,83 @@
+[
+  {
+    "profileId": 1,
+    "name": "Deutsch und Englisch",
+    "cutoff": null,
+    "items": [
+      {
+        "id": 1,
+        "language": "de",
+        "audio_exclude": "False",
+        "audio_only_include": "False",
+        "hi": "False",
+        "forced": "False"
+      },
+      {
+        "id": 2,
+        "language": "en",
+        "audio_exclude": "False",
+        "audio_only_include": "False",
+        "hi": "False",
+        "forced": "False"
+      }
+    ],
+    "mustContain": [],
+    "mustNotContain": [],
+    "originalFormat": 0,
+    "tag": null
+  },
+  {
+    "profileId": 2,
+    "name": "Deutsch erzwungen, Englisch HI",
+    "cutoff": 2,
+    "items": [
+      {
+        "id": 1,
+        "language": "de",
+        "audio_exclude": "False",
+        "audio_only_include": "False",
+        "hi": "False",
+        "forced": "True"
+      },
+      {
+        "id": 2,
+        "language": "en",
+        "audio_exclude": "False",
+        "audio_only_include": "False",
+        "hi": "True",
+        "forced": "False"
+      }
+    ],
+    "mustContain": [],
+    "mustNotContain": [],
+    "originalFormat": 0,
+    "tag": null
+  },
+  {
+    "profileId": 3,
+    "name": "Englisch reicht",
+    "cutoff": 65535,
+    "items": [
+      {
+        "id": 1,
+        "language": "en",
+        "audio_exclude": "True",
+        "audio_only_include": "False",
+        "hi": "Excluded",
+        "forced": "False"
+      },
+      {
+        "id": 2,
+        "language": "de",
+        "audio_exclude": "False",
+        "audio_only_include": "True",
+        "hi": "False",
+        "forced": "False"
+      }
+    ],
+    "mustContain": [],
+    "mustNotContain": [],
+    "originalFormat": 0,
+    "tag": null
+  }
+]

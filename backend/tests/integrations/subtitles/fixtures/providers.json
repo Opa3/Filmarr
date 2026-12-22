@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "name": "embeddedsubtitles",
+      "status": "Good",
+      "retry": "-"
+    },
+    {
+      "name": "opensubtitlescom",
+      "status": "ConfigurationError",
+      "retry": "in 12 hours"
+    }
+  ]
+}

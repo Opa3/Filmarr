@@ -1,0 +1,57 @@
+{
+  "title": "Mitternachtszug",
+  "originalTitle": "Mitternachtszug",
+  "originalLanguage": {
+    "id": 4,
+    "name": "German"
+  },
+  "alternateTitles": [],
+  "secondaryYearSourceId": 0,
+  "sortTitle": "mitternachtszug",
+  "sizeOnDisk": 0,
+  "status": "announced",
+  "overview": "Invented for the tests.",
+  "inCinemas": "2027-01-21T00:00:00Z",
+  "images": [
+    {
+      "coverType": "poster",
+      "url": "https://image.tmdb.org/t/p/original/poster-900010.jpg",
+      "remoteUrl": "https://image.tmdb.org/t/p/original/poster-900010.jpg"
+    }
+  ],
+  "website": "",
+  "year": 2027,
+  "studio": "Beispielfilm",
+  "qualityProfileId": 4,
+  "hasFile": false,
+  "movieFileId": 0,
+  "monitored": true,
+  "minimumAvailability": "released",
+  "isAvailable": false,
+  "folderName": "/data/media/movies/Mitternachtszug (2027)",
+  "runtime": 104,
+  "cleanTitle": "mitternachtszug",
+  "imdbId": "tt9000100",
+  "tmdbId": 900010,
+  "titleSlug": "900010",
+  "genres": [
+    "Thriller"
+  ],
+  "keywords": [],
+  "tags": [
+    1
+  ],
+  "added": "2026-12-10T06:00:00Z",
+  "ratings": {},
+  "popularity": 3.1,
+  "path": "/data/media/movies/Mitternachtszug (2027)",
+  "rootFolderPath": "/data/media/movies",
+  "addOptions": {
+    "ignoreEpisodesWithFiles": false,
+    "ignoreEpisodesWithoutFiles": false,
+    "monitor": "movieOnly",
+    "searchForMovie": true,
+    "addMethod": "manual"
+  },
+  "id": 17
+}

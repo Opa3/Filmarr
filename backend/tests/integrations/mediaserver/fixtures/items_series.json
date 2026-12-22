@@ -1,0 +1,42 @@
+{
+  "Items": [
+    {
+      "Name": "Severance",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "5e000000000000000000000000000001",
+      "DateCreated": "2025-10-12T09:00:01.0000000Z",
+      "Path": "/media/serien/Severance (2022)",
+      "RunTimeTicks": 33000000000,
+      "ProductionYear": 2022,
+      "ProviderIds": {
+        "Tvdb": "371980",
+        "Tmdb": "95396",
+        "Imdb": "tt11280740"
+      },
+      "IsFolder": true,
+      "Type": "Series",
+      "Status": "Continuing",
+      "LocationType": "FileSystem"
+    },
+    {
+      "Name": "Dark",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "5e000000000000000000000000000002",
+      "DateCreated": "2025-10-14T19:22:10.5000000Z",
+      "Path": "/media/serien/Dark (2017)",
+      "RunTimeTicks": 33000000000,
+      "ProductionYear": 2017,
+      "ProviderIds": {
+        "Tvdb": "334824",
+        "Tmdb": "70523",
+        "Imdb": "tt5753856"
+      },
+      "IsFolder": true,
+      "Type": "Series",
+      "Status": "Continuing",
+      "LocationType": "FileSystem"
+    }
+  ],
+  "TotalRecordCount": 2,
+  "StartIndex": 0
+}

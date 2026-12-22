@@ -1,0 +1,186 @@
+{
+  "data": [
+    {
+      "alternativeTitles": [
+        "Story of Your Life"
+      ],
+      "audio_language": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng"
+        }
+      ],
+      "created_at_timestamp": "2026-12-01 20:15:00",
+      "fanart": "/images/movies/MediaCover/12/fanart.jpg",
+      "imdbId": "tt2543164",
+      "missing_subtitles": [
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu",
+          "forced": false,
+          "hi": false
+        }
+      ],
+      "monitored": true,
+      "overview": "A linguist works with the military to communicate with alien lifeforms.",
+      "path": "/data/media/movies/Arrival (2016)/Arrival.2016.1080p.BluRay.x264-SPARKS.mkv",
+      "poster": "/images/movies/MediaCover/12/poster.jpg",
+      "profileId": 1,
+      "radarrId": 12,
+      "sceneName": "Arrival.2016.1080p.BluRay.x264-SPARKS",
+      "subtitles": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng",
+          "path": null,
+          "forced": false,
+          "hi": false,
+          "file_size": null,
+          "embedded_track_id": 2,
+          "id": 1
+        }
+      ],
+      "tags": [],
+      "title": "Arrival",
+      "year": "2016"
+    },
+    {
+      "alternativeTitles": [
+        "The Boat"
+      ],
+      "audio_language": [
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu"
+        }
+      ],
+      "created_at_timestamp": "2026-12-01 20:15:00",
+      "fanart": "/images/movies/MediaCover/27/fanart.jpg",
+      "imdbId": "tt0082096",
+      "missing_subtitles": [],
+      "monitored": true,
+      "overview": "A German U-boat stalks the frigid waters of the North Atlantic.",
+      "path": "/data/media/movies/Das Boot (1981)/Das.Boot.1981.Directors.Cut.German.1080p.BluRay.x264-DETAiLS.mkv",
+      "poster": "/images/movies/MediaCover/27/poster.jpg",
+      "profileId": 1,
+      "radarrId": 27,
+      "sceneName": "Das.Boot.1981.Directors.Cut.German.1080p.BluRay.x264-DETAiLS",
+      "subtitles": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng",
+          "path": "/data/media/movies/Das Boot (1981)/Das.Boot.1981.Directors.Cut.German.1080p.BluRay.x264-DETAiLS.en.srt",
+          "forced": false,
+          "hi": false,
+          "file_size": 103,
+          "embedded_track_id": null,
+          "id": 2
+        },
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu",
+          "path": "/data/media/movies/Das Boot (1981)/Das.Boot.1981.Directors.Cut.German.1080p.BluRay.x264-DETAiLS.de.srt",
+          "forced": false,
+          "hi": false,
+          "file_size": 101,
+          "embedded_track_id": null,
+          "id": 3
+        }
+      ],
+      "tags": [
+        "klassiker"
+      ],
+      "title": "Das Boot",
+      "year": "1981"
+    },
+    {
+      "alternativeTitles": [],
+      "audio_language": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng"
+        }
+      ],
+      "created_at_timestamp": "2026-12-01 20:15:00",
+      "fanart": "/images/movies/MediaCover/41/fanart.jpg",
+      "imdbId": "tt15239678",
+      "missing_subtitles": [
+        {
+          "name": "German",
+          "code2": "de",
+          "code3": "deu",
+          "forced": true,
+          "hi": false
+        },
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng",
+          "forced": false,
+          "hi": true
+        }
+      ],
+      "monitored": true,
+      "overview": "Paul Atreides unites with the Fremen while on a warpath of revenge.",
+      "path": "/data/media/movies/Dune Part Two (2024)/Dune.Part.Two.2024.2160p.WEB-DL.DDP5.1.Atmos.H.265-FLUX.mkv",
+      "poster": "/images/movies/MediaCover/41/poster.jpg",
+      "profileId": 2,
+      "radarrId": 41,
+      "sceneName": "Dune.Part.Two.2024.2160p.WEB-DL.DDP5.1.Atmos.H.265-FLUX",
+      "subtitles": [
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng",
+          "path": null,
+          "forced": false,
+          "hi": false,
+          "file_size": null,
+          "embedded_track_id": 2,
+          "id": 4
+        }
+      ],
+      "tags": [],
+      "title": "Dune: Part Two",
+      "year": "2024"
+    },
+    {
+      "alternativeTitles": [],
+      "audio_language": [
+        {
+          "name": "Korean",
+          "code2": "ko",
+          "code3": "kor"
+        },
+        {
+          "name": "English",
+          "code2": "en",
+          "code3": "eng"
+        }
+      ],
+      "created_at_timestamp": "2026-12-01 20:15:00",
+      "fanart": "/images/movies/MediaCover/55/fanart.jpg",
+      "imdbId": "tt13238346",
+      "missing_subtitles": [],
+      "monitored": false,
+      "overview": "Two childhood friends are reunited after two decades apart.",
+      "path": "/data/media/movies/Past Lives (2023)/Past.Lives.2023.1080p.BluRay.x264-KNiVES.mkv",
+      "poster": "/images/movies/MediaCover/55/poster.jpg",
+      "profileId": null,
+      "radarrId": 55,
+      "sceneName": "Past.Lives.2023.1080p.BluRay.x264-KNiVES",
+      "subtitles": [],
+      "tags": [],
+      "title": "Past Lives",
+      "year": "2023"
+    }
+  ],
+  "total": 4
+}

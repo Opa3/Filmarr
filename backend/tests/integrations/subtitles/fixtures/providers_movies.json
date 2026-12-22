@@ -1,0 +1,55 @@
+{
+  "data": [
+    {
+      "dont_matches": [],
+      "forced": "False",
+      "hearing_impaired": "False",
+      "language": "en",
+      "matches": [
+        "hash",
+        "hearing_impaired"
+      ],
+      "original_format": "False",
+      "orig_score": 180,
+      "provider": "embeddedsubtitles",
+      "release_info": [
+        "Arrival.2016.1080p.BluRay.x264-SPARKS.en.srt",
+        "Duration: 0:00:04"
+      ],
+      "score": 100,
+      "score_without_hash": 1,
+      "subtitle": "11111111-2222-4333-8444-555555555555",
+      "uploader": null,
+      "url": "/data/media/movies/Arrival (2016)/Arrival.2016.1080p.BluRay.x264-SPARKS.mkv"
+    },
+    {
+      "dont_matches": [
+        "release_group",
+        "streaming_service"
+      ],
+      "forced": "False",
+      "hearing_impaired": "True",
+      "language": "de",
+      "matches": [
+        "title",
+        "year",
+        "source",
+        "resolution",
+        "video_codec",
+        "audio_codec"
+      ],
+      "original_format": "False",
+      "orig_score": 110,
+      "provider": "opensubtitlescom",
+      "release_info": [
+        "Arrival.2016.1080p.BluRay.x264-GECKOS",
+        " Arrival 2016 BDRip"
+      ],
+      "score": 91,
+      "score_without_hash": 110,
+      "subtitle": "66666666-7777-4888-8999-000000000000",
+      "uploader": "untertitel-fan",
+      "url": "https://www.opensubtitles.com/de/subtitles/arrival-2016-de"
+    }
+  ]
+}

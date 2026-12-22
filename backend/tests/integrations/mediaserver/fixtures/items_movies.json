@@ -1,0 +1,117 @@
+{
+  "Items": [
+    {
+      "Name": "Urlaub 2019",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "f1000000000000000000000000000004",
+      "DateCreated": "0001-01-01T00:00:00.0000000Z",
+      "Container": "mp4",
+      "Path": "/media/filme/Urlaub 2019.mp4",
+      "ProviderIds": {},
+      "IsFolder": false,
+      "Type": "Movie",
+      "VideoType": "VideoFile",
+      "LocationType": "FileSystem",
+      "MediaType": "Video"
+    },
+    {
+      "Name": "Das Boot",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "f1000000000000000000000000000003",
+      "DateCreated": "2025-09-01T10:00:00.0000000Z",
+      "Container": "mkv",
+      "Path": "/media/filme/Das Boot (1981)/Das Boot (1981).mkv",
+      "RunTimeTicks": 89400000000,
+      "ProductionYear": 1981,
+      "ProviderIds": {
+        "Tmdb": "387",
+        "Imdb": "tt0082096"
+      },
+      "IsFolder": false,
+      "Type": "Movie",
+      "VideoType": "VideoFile",
+      "LocationType": "FileSystem",
+      "MediaType": "Video"
+    },
+    {
+      "Name": "Dune",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "f1000000000000000000000000000006",
+      "DateCreated": "2025-09-15T12:30:00.0000000Z",
+      "Container": "mkv",
+      "Path": "/media/filme/Dune (2021)/Dune (2021).mkv",
+      "RunTimeTicks": 93300000000,
+      "ProductionYear": 2021,
+      "ProviderIds": {
+        "Tmdb": "438631",
+        "Imdb": "tt1160419",
+        "TmdbCollection": "726871"
+      },
+      "IsFolder": false,
+      "Type": "Movie",
+      "VideoType": "VideoFile",
+      "LocationType": "FileSystem",
+      "MediaType": "Video"
+    },
+    {
+      "Name": "Dune: Part Two",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "f1000000000000000000000000000001",
+      "DateCreated": "2025-11-02T18:04:11.8366667Z",
+      "Container": "mkv",
+      "Path": "/media/filme/Dune - Part Two (2024)/Dune - Part Two (2024).mkv",
+      "RunTimeTicks": 99480000000,
+      "ProductionYear": 2024,
+      "ProviderIds": {
+        "Tmdb": "693134",
+        "Imdb": "tt15239678",
+        "TmdbCollection": "726871"
+      },
+      "IsFolder": false,
+      "Type": "Movie",
+      "VideoType": "VideoFile",
+      "LocationType": "FileSystem",
+      "MediaType": "Video"
+    },
+    {
+      "Name": "Oppenheimer",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "f1000000000000000000000000000002",
+      "DateCreated": "2025-11-20T07:30:00.0000000Z",
+      "Container": "mkv",
+      "Path": "/media/filme/Oppenheimer (2023)/Oppenheimer (2023).mkv",
+      "RunTimeTicks": 108000000000,
+      "ProductionYear": 2023,
+      "ProviderIds": {
+        "tmdb": "872585",
+        "IMDB": "tt15398776"
+      },
+      "IsFolder": false,
+      "Type": "Movie",
+      "VideoType": "VideoFile",
+      "LocationType": "FileSystem",
+      "MediaType": "Video"
+    },
+    {
+      "Name": "Dune: Part Two",
+      "ServerId": "5e7fe7000000000000000000000000aa",
+      "Id": "f1000000000000000000000000000005",
+      "DateCreated": "2026-01-05T16:45:00.0000000Z",
+      "Container": "mkv",
+      "Path": "/media/gemischt/Dune - Part Two (2024) 4K/Dune - Part Two (2024) 4K.mkv",
+      "RunTimeTicks": 99480000000,
+      "ProductionYear": 2024,
+      "ProviderIds": {
+        "Tmdb": "693134",
+        "Imdb": "tt15239678"
+      },
+      "IsFolder": false,
+      "Type": "Movie",
+      "VideoType": "VideoFile",
+      "LocationType": "FileSystem",
+      "MediaType": "Video"
+    }
+  ],
+  "TotalRecordCount": 6,
+  "StartIndex": 0
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "seriesId": 5,
+    "seasonNumber": 1,
+    "relativePath": "Season 01/Polarnacht - S01E01 - Ankunft WEBDL-1080p.mkv",
+    "path": "/data/media/tv/Polarnacht/Season 01/Polarnacht - S01E01 - Ankunft WEBDL-1080p.mkv",
+    "size": 2147483648,
+    "dateAdded": "2026-01-10T21:00:00Z",
+    "sceneName": "Polarnacht.German.1080p.WEB.h264-GROUP",
+    "releaseGroup": "GROUP",
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "releaseType": "singleEpisode",
+    "qualityCutoffNotMet": false,
+    "id": 201
+  },
+  {
+    "seriesId": 5,
+    "seasonNumber": 1,
+    "relativePath": "Season 01/Polarnacht - S01E02-E03 - Schnee WEBDL-1080p.mkv",
+    "path": "/data/media/tv/Polarnacht/Season 01/Polarnacht - S01E02-E03 - Schnee WEBDL-1080p.mkv",
+    "size": 4294967296,
+    "dateAdded": "2026-01-17T21:00:00Z",
+    "sceneName": "Polarnacht.German.1080p.WEB.h264-GROUP",
+    "releaseGroup": "GROUP",
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "releaseType": "multiEpisode",
+    "qualityCutoffNotMet": false,
+    "id": 202
+  },
+  {
+    "seriesId": 5,
+    "seasonNumber": 2,
+    "relativePath": "Season 02/Polarnacht - S02E01 - Eis WEBDL-1080p.mkv",
+    "path": "/data/media/tv/Polarnacht/Season 02/Polarnacht - S02E01 - Eis WEBDL-1080p.mkv",
+    "size": 2147483648,
+    "dateAdded": "2026-11-14T22:01:00Z",
+    "sceneName": "Polarnacht.German.1080p.WEB.h264-GROUP",
+    "releaseGroup": "GROUP",
+    "languages": [
+      {
+        "id": 4,
+        "name": "German"
+      }
+    ],
+    "quality": {
+      "quality": {
+        "id": 3,
+        "name": "WEBDL-1080p",
+        "source": "web",
+        "resolution": 1080
+      },
+      "revision": {
+        "version": 1,
+        "real": 0,
+        "isRepack": false
+      }
+    },
+    "customFormats": [],
+    "customFormatScore": 0,
+    "indexerFlags": 0,
+    "releaseType": "singleEpisode",
+    "qualityCutoffNotMet": false,
+    "id": 301
+  }
+]

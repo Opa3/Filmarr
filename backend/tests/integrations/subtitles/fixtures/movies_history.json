@@ -1,0 +1,115 @@
+{
+  "data": [
+    {
+      "action": 1,
+      "title": "Arrival",
+      "timestamp": "4 minutes ago",
+      "description": "English subtitles downloaded from embeddedsubtitles with a score of 100.0%.",
+      "radarrId": 12,
+      "monitored": true,
+      "path": null,
+      "language": {
+        "name": "English",
+        "code2": "en",
+        "code3": "eng",
+        "forced": false,
+        "hi": false
+      },
+      "tags": [],
+      "score": "100.0%",
+      "subs_id": "/data/media/movies/Arrival (2016)/Arrival.2016.1080p.BluRay.x264-SPARKS.mkv_2",
+      "provider": "embeddedsubtitles",
+      "subtitles_path": "/data/media/movies/Arrival (2016)/Arrival.2016.1080p.BluRay.x264-SPARKS.en.srt",
+      "upgradable": false,
+      "parsed_timestamp": "12/10/26 01:45:31",
+      "blacklisted": false,
+      "matches": [
+        "hash",
+        "hearing_impaired"
+      ],
+      "dont_matches": []
+    },
+    {
+      "action": 0,
+      "title": "Arrival",
+      "timestamp": "4 minutes ago",
+      "description": "English subtitles deleted from disk.",
+      "radarrId": 12,
+      "monitored": true,
+      "path": null,
+      "language": {
+        "name": "English",
+        "code2": "en",
+        "code3": "eng",
+        "forced": false,
+        "hi": false
+      },
+      "tags": [],
+      "score": null,
+      "subs_id": null,
+      "provider": null,
+      "subtitles_path": "/data/media/movies/Arrival (2016)/Arrival.2016.1080p.BluRay.x264-SPARKS.en.srt",
+      "upgradable": false,
+      "parsed_timestamp": "12/10/26 01:45:29",
+      "blacklisted": false,
+      "matches": [],
+      "dont_matches": []
+    },
+    {
+      "action": 4,
+      "title": "Arrival",
+      "timestamp": "4 minutes ago",
+      "description": "German Subtitles manually uploaded.",
+      "radarrId": 12,
+      "monitored": true,
+      "path": null,
+      "language": {
+        "name": "German",
+        "code2": "de",
+        "code3": "deu",
+        "forced": false,
+        "hi": false
+      },
+      "tags": [],
+      "score": "100.0%",
+      "subs_id": null,
+      "provider": "manual",
+      "subtitles_path": "/data/media/movies/Arrival (2016)/Arrival.2016.1080p.BluRay.x264-SPARKS.de.srt",
+      "upgradable": false,
+      "parsed_timestamp": "12/10/26 01:45:27",
+      "blacklisted": false,
+      "matches": [],
+      "dont_matches": []
+    },
+    {
+      "action": 2,
+      "title": "Arrival",
+      "timestamp": "7 minutes ago",
+      "description": "English subtitles manually downloaded from embeddedsubtitles with a score of 100.0%.",
+      "radarrId": 12,
+      "monitored": true,
+      "path": null,
+      "language": {
+        "name": "English",
+        "code2": "en",
+        "code3": "eng",
+        "forced": false,
+        "hi": false
+      },
+      "tags": [],
+      "score": "100.0%",
+      "subs_id": "/data/media/movies/Arrival (2016)/Arrival.2016.1080p.BluRay.x264-SPARKS.mkv_2",
+      "provider": "embeddedsubtitles",
+      "subtitles_path": "/data/media/movies/Arrival (2016)/Arrival.2016.1080p.BluRay.x264-SPARKS.en.srt",
+      "upgradable": false,
+      "parsed_timestamp": "12/10/26 01:42:19",
+      "blacklisted": false,
+      "matches": [
+        "hash",
+        "hearing_impaired"
+      ],
+      "dont_matches": []
+    }
+  ],
+  "total": 4
+}

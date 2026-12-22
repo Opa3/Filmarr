@@ -1,0 +1,226 @@
+{
+  "createdBy": [],
+  "episodeRunTime": [
+    0,
+    50
+  ],
+  "firstAirDate": "2022-02-17",
+  "genres": [
+    {
+      "id": 18,
+      "name": "Drama"
+    },
+    {
+      "id": 9648,
+      "name": "Mystery"
+    }
+  ],
+  "relatedVideos": [],
+  "homepage": "",
+  "id": 95396,
+  "inProduction": true,
+  "languages": [
+    "en"
+  ],
+  "lastAirDate": "2025-03-20",
+  "name": "Severance",
+  "networks": [],
+  "numberOfEpisodes": 19,
+  "numberOfSeasons": 2,
+  "originCountry": [
+    "US"
+  ],
+  "originalLanguage": "en",
+  "originalName": "Severance",
+  "tagline": "",
+  "overview": "Angestellte lassen Arbeit und Privatleben im Kopf trennen.",
+  "popularity": 100.0,
+  "productionCompanies": [],
+  "productionCountries": [],
+  "contentRatings": {
+    "results": []
+  },
+  "spokenLanguages": [],
+  "seasons": [
+    {
+      "airDate": "2025-01-16",
+      "episodeCount": 10,
+      "id": 3003,
+      "name": "Staffel 2",
+      "overview": "",
+      "seasonNumber": 2,
+      "posterPath": "/severance00000000000000002.jpg"
+    },
+    {
+      "airDate": null,
+      "episodeCount": 3,
+      "id": 3001,
+      "name": "Extras",
+      "overview": "",
+      "seasonNumber": 0,
+      "posterPath": null
+    },
+    {
+      "airDate": "2022-02-17",
+      "episodeCount": 9,
+      "id": 3002,
+      "name": "Staffel 1",
+      "overview": "",
+      "seasonNumber": 1,
+      "posterPath": "/severance00000000000000001.jpg"
+    }
+  ],
+  "status": "Returning Series",
+  "type": "Scripted",
+  "voteAverage": 8.4,
+  "voteCount": 5000,
+  "backdropPath": null,
+  "nextEpisodeToAir": null,
+  "posterPath": "/severance00000000000000000.jpg",
+  "credits": {
+    "cast": [],
+    "crew": []
+  },
+  "externalIds": {
+    "facebookId": null,
+    "freebaseId": null,
+    "freebaseMid": null,
+    "imdbId": "tt11280740",
+    "instagramId": null,
+    "tvdbId": 371980,
+    "tvrageId": null,
+    "twitterId": null
+  },
+  "keywords": [],
+  "watchProviders": [],
+  "mediaInfo": {
+    "downloadStatus": [],
+    "downloadStatus4k": [],
+    "id": 29,
+    "mediaType": "tv",
+    "tmdbId": 95396,
+    "tvdbId": 371980,
+    "imdbId": null,
+    "status": 4,
+    "status4k": 1,
+    "createdAt": "2026-12-01T18:00:00.000Z",
+    "updatedAt": "2026-12-08T19:12:44.000Z",
+    "lastSeasonChange": "2026-12-01T18:00:00.000Z",
+    "mediaAddedAt": "2026-12-06T07:30:00.000Z",
+    "serviceId": 0,
+    "serviceId4k": null,
+    "externalServiceId": 12,
+    "externalServiceId4k": null,
+    "externalServiceSlug": null,
+    "externalServiceSlug4k": null,
+    "ratingKey": null,
+    "ratingKey4k": null,
+    "jellyfinMediaId": "d4e5f60718293a4b5c6d7e8f9a0b1c2d",
+    "jellyfinMediaId4k": null,
+    "serviceUrl": "https://sonarr.example.test/series/95396",
+    "mediaUrl": "https://jellyfin.example.test/web/index.html#!/details?id=d4e5f60718293a4b5c6d7e8f9a0b1c2d",
+    "seasons": [
+      {
+        "id": 61,
+        "seasonNumber": 1,
+        "status": 5,
+        "status4k": 1,
+        "createdAt": "2026-12-01T18:00:00.000Z",
+        "updatedAt": "2026-12-06T07:30:00.000Z"
+      },
+      {
+        "id": 62,
+        "seasonNumber": 2,
+        "status": 3,
+        "status4k": 1,
+        "createdAt": "2026-12-01T18:00:00.000Z",
+        "updatedAt": "2026-12-06T07:30:00.000Z"
+      }
+    ],
+    "requests": [
+      {
+        "id": 43,
+        "status": 2,
+        "createdAt": "2026-12-05T20:01:10.000Z",
+        "updatedAt": "2026-12-05T20:01:11.000Z",
+        "type": "tv",
+        "is4k": false,
+        "serverId": 0,
+        "profileId": 6,
+        "rootFolder": "/data/media/tv",
+        "languageProfileId": null,
+        "tags": [
+          3
+        ],
+        "isAutoRequest": false,
+        "ignoreQuota": false,
+        "seasons": [
+          {
+            "id": 81,
+            "seasonNumber": 1,
+            "status": 2,
+            "createdAt": "2026-12-05T20:01:10.000Z",
+            "updatedAt": "2026-12-05T20:01:10.000Z"
+          },
+          {
+            "id": 82,
+            "seasonNumber": 2,
+            "status": 2,
+            "createdAt": "2026-12-05T20:01:10.000Z",
+            "updatedAt": "2026-12-05T20:01:10.000Z"
+          }
+        ],
+        "modifiedBy": {
+          "permissions": 8352,
+          "warnings": [],
+          "id": 8,
+          "email": "jonas@example.test",
+          "plexUsername": null,
+          "jellyfinUsername": "jonas",
+          "username": null,
+          "recoveryLinkExpirationDate": null,
+          "userType": 3,
+          "plexId": null,
+          "jellyfinUserId": "B2C3D4E5-F607-1829-3A4B-5C6D7E8F9001",
+          "avatar": "/avatarproxy/B2C3D4E5-F607-1829-3A4B-5C6D7E8F9001?v=1",
+          "avatarETag": null,
+          "avatarVersion": "1",
+          "movieQuotaLimit": null,
+          "movieQuotaDays": null,
+          "tvQuotaLimit": null,
+          "tvQuotaDays": null,
+          "createdAt": "2026-03-08T10:15:00.000Z",
+          "updatedAt": "2026-11-20T08:00:00.000Z",
+          "requestCount": 4,
+          "displayName": "jonas"
+        },
+        "requestedBy": {
+          "permissions": 8352,
+          "warnings": [],
+          "id": 8,
+          "email": "jonas@example.test",
+          "plexUsername": null,
+          "jellyfinUsername": "jonas",
+          "username": null,
+          "recoveryLinkExpirationDate": null,
+          "userType": 3,
+          "plexId": null,
+          "jellyfinUserId": "B2C3D4E5-F607-1829-3A4B-5C6D7E8F9001",
+          "avatar": "/avatarproxy/B2C3D4E5-F607-1829-3A4B-5C6D7E8F9001?v=1",
+          "avatarETag": null,
+          "avatarVersion": "1",
+          "movieQuotaLimit": null,
+          "movieQuotaDays": null,
+          "tvQuotaLimit": null,
+          "tvQuotaDays": null,
+          "createdAt": "2026-03-08T10:15:00.000Z",
+          "updatedAt": "2026-11-20T08:00:00.000Z",
+          "requestCount": 4,
+          "displayName": "jonas"
+        },
+        "seasonCount": 2
+      }
+    ],
+    "issues": []
+  }
+}

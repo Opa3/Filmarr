@@ -1,0 +1,69 @@
+{
+  "data": [
+    {
+      "seriesTitle": "Severance",
+      "monitored": true,
+      "episode_number": "1x1",
+      "episodeTitle": "Good News About Hell",
+      "timestamp": "5 minutes ago",
+      "subs_id": "/data/media/tv/Severance/Season 01/Severance.S01E01.Good.News.About.Hell.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb.mkv_2",
+      "description": "English subtitles downloaded from embeddedsubtitles with a score of 100.0%.",
+      "sonarrSeriesId": 3,
+      "language": {
+        "name": "English",
+        "code2": "en",
+        "code3": "eng",
+        "forced": false,
+        "hi": false
+      },
+      "score": "100.0%",
+      "tags": [],
+      "action": 1,
+      "subtitles_path": "/data/media/tv/Severance/Season 01/Severance.S01E01.Good.News.About.Hell.1080p.ATVP.WEB-DL.DDP5.1.H.264-NTb.en.srt",
+      "sonarrEpisodeId": 101,
+      "provider": "embeddedsubtitles",
+      "upgradable": false,
+      "parsed_timestamp": "12/10/26 01:43:49",
+      "blacklisted": false,
+      "matches": [
+        "hash",
+        "hearing_impaired"
+      ],
+      "dont_matches": []
+    },
+    {
+      "seriesTitle": "Dark",
+      "monitored": true,
+      "episode_number": "1x1",
+      "episodeTitle": "Geheimnisse",
+      "timestamp": "5 minutes ago",
+      "subs_id": "/data/media/tv/Dark/Season 01/Dark.S01E01.Geheimnisse.German.1080p.NF.WEB-DL.DD5.1.x264-TVS.mkv_2",
+      "description": "German subtitles downloaded from embeddedsubtitles with a score of 100.0%.",
+      "sonarrSeriesId": 8,
+      "language": {
+        "name": "German",
+        "code2": "de",
+        "code3": "deu",
+        "forced": false,
+        "hi": false
+      },
+      "score": "100.0%",
+      "tags": [
+        "deutsch"
+      ],
+      "action": 1,
+      "subtitles_path": "/data/media/tv/Dark/Season 01/Dark.S01E01.Geheimnisse.German.1080p.NF.WEB-DL.DD5.1.x264-TVS.de.srt",
+      "sonarrEpisodeId": 201,
+      "provider": "embeddedsubtitles",
+      "upgradable": false,
+      "parsed_timestamp": "12/10/26 01:43:49",
+      "blacklisted": false,
+      "matches": [
+        "hash",
+        "hearing_impaired"
+      ],
+      "dont_matches": []
+    }
+  ],
+  "total": 2
+}

@@ -1,0 +1,46 @@
+{
+  "indexers": [
+    {
+      "indexerId": 1,
+      "indexerName": "Usenet Indexer",
+      "averageResponseTime": 412,
+      "averageGrabResponseTime": 950,
+      "numberOfQueries": 120,
+      "numberOfGrabs": 14,
+      "numberOfRssQueries": 288,
+      "numberOfAuthQueries": 0,
+      "numberOfFailedQueries": 2,
+      "numberOfFailedGrabs": 0,
+      "numberOfFailedRssQueries": 1,
+      "numberOfFailedAuthQueries": 0
+    },
+    {
+      "indexerId": 2,
+      "indexerName": "Movie Tracker",
+      "averageResponseTime": 1830,
+      "averageGrabResponseTime": 0,
+      "numberOfQueries": 64,
+      "numberOfGrabs": 3,
+      "numberOfRssQueries": 0,
+      "numberOfAuthQueries": 12,
+      "numberOfFailedQueries": 9,
+      "numberOfFailedGrabs": 1,
+      "numberOfFailedRssQueries": 0,
+      "numberOfFailedAuthQueries": 4
+    }
+  ],
+  "userAgents": [
+    {
+      "userAgent": "Radarr",
+      "numberOfQueries": 150,
+      "numberOfGrabs": 12
+    }
+  ],
+  "hosts": [
+    {
+      "host": "radarr",
+      "numberOfQueries": 150,
+      "numberOfGrabs": 12
+    }
+  ]
+}

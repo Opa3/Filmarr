@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "dont_matches": [],
+      "forced": "False",
+      "hearing_impaired": "False",
+      "language": "de",
+      "matches": [
+        "hash",
+        "hearing_impaired"
+      ],
+      "original_format": "False",
+      "orig_score": 360,
+      "provider": "embeddedsubtitles",
+      "release_info": [
+        "Dark.S01E01.Geheimnisse.German.1080p.NF.WEB-DL.DD5.1.x264-TVS.de.srt",
+        "Duration: 0:00:04"
+      ],
+      "score": 100,
+      "score_without_hash": 1,
+      "subtitle": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      "uploader": null,
+      "url": "/data/media/tv/Dark/Season 01/Dark.S01E01.Geheimnisse.German.1080p.NF.WEB-DL.DD5.1.x264-TVS.mkv"
+    }
+  ]
+}

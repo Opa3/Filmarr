@@ -1,0 +1,30 @@
+# Example: Filmarr next to the services it looks after (docs/installation.md).
+#
+#   mkdir -p /opt/filmarr && cd /opt/filmarr
+#   # this file as compose.yaml, docker/env.example as .env, then adjust .env
+#   docker compose up -d
+#
+# Filmarr only needs its own config folder. It never touches media files: Radarr, Sonarr,
+# Jellyfin and the others keep doing that, Filmarr talks to them over their APIs.
+#
+# Logins and API keys are entered in Filmarr's web UI (stored encrypted in /config), never
+# here.
+
+name: filmarr
+
+services:
+  filmarr:
+    image: ghcr.io/opa3/filmarr:${FILMARR_VERSION:-0.5.0} # a fixed version, never main
+    container_name: filmarr
+    restart: unless-stopped
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-Europe/Berlin}"
+      # Behind a reverse proxy: address or network of the proxy, so Filmarr sees https and the
+      # real address of the browser (docs/anmeldung.md).
+      # FORWARDED_ALLOW_IPS: "172.18.0.0/16"
+    ports:
+      - "8586:8586"
+    volumes:
+      - ${CONFIG_ROOT:-./config}/filmarr:/config

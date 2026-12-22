@@ -1,0 +1,533 @@
+{
+  "test": {
+    "series": {
+      "id": 1,
+      "title": "Test Title",
+      "path": "C:\\testpath",
+      "tvdbId": 1234,
+      "tags": [
+        "test-tag"
+      ]
+    },
+    "episodes": [
+      {
+        "id": 123,
+        "episodeNumber": 1,
+        "seasonNumber": 1,
+        "title": "Test title"
+      }
+    ],
+    "eventType": "Test",
+    "instanceName": "Sonarr",
+    "applicationUrl": ""
+  },
+  "grab": {
+    "series": {
+      "id": 5,
+      "title": "Polarnacht",
+      "titleSlug": "polarnacht",
+      "path": "/data/media/tv/Polarnacht",
+      "tvdbId": 420001,
+      "tvMazeId": 0,
+      "tmdbId": 230001,
+      "imdbId": "tt9000001",
+      "type": "standard",
+      "year": 2025,
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "episodes": [
+      {
+        "id": 2003,
+        "episodeNumber": 3,
+        "seasonNumber": 2,
+        "title": "Nebel",
+        "overview": "Invented.",
+        "airDate": "2026-11-28",
+        "airDateUtc": "2026-11-28T19:15:00Z",
+        "seriesId": 5,
+        "tvdbId": 9100203
+      },
+      {
+        "id": 2004,
+        "episodeNumber": 4,
+        "seasonNumber": 2,
+        "title": "Frost",
+        "overview": "Invented.",
+        "airDate": "2026-12-05",
+        "airDateUtc": "2026-12-05T19:15:00Z",
+        "seriesId": 5,
+        "tvdbId": 9100204
+      }
+    ],
+    "release": {
+      "quality": "WEBDL-1080p",
+      "qualityVersion": 1,
+      "releaseGroup": "GROUP",
+      "releaseTitle": "Polarnacht.S02E03-E04.German.1080p.WEB.h264-GROUP",
+      "indexer": "Movie Tracker (Prowlarr)",
+      "size": 4294967296,
+      "customFormatScore": 0,
+      "customFormats": [],
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "indexerFlags": []
+    },
+    "downloadClient": "qBittorrent",
+    "downloadClientType": "qBittorrent",
+    "downloadId": "B2C3D4E5F60718293A4B5C6D7E8F901234567890",
+    "customFormatInfo": {
+      "customFormats": [],
+      "customFormatScore": 0
+    },
+    "eventType": "Grab",
+    "instanceName": "Sonarr",
+    "applicationUrl": ""
+  },
+  "download": {
+    "series": {
+      "id": 5,
+      "title": "Polarnacht",
+      "titleSlug": "polarnacht",
+      "path": "/data/media/tv/Polarnacht",
+      "tvdbId": 420001,
+      "tvMazeId": 0,
+      "tmdbId": 230001,
+      "imdbId": "tt9000001",
+      "type": "standard",
+      "year": 2025,
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "episodes": [
+      {
+        "id": 2003,
+        "episodeNumber": 3,
+        "seasonNumber": 2,
+        "title": "Nebel",
+        "overview": "Invented.",
+        "airDate": "2026-11-28",
+        "airDateUtc": "2026-11-28T19:15:00Z",
+        "seriesId": 5,
+        "tvdbId": 9100203
+      }
+    ],
+    "episodeFile": {
+      "id": 303,
+      "relativePath": "Season 02/Polarnacht - S02E03 - Nebel WEBDL-1080p.mkv",
+      "path": "/data/media/tv/Polarnacht/Season 02/Polarnacht - S02E03 - Nebel WEBDL-1080p.mkv",
+      "quality": "WEBDL-1080p",
+      "qualityVersion": 1,
+      "releaseGroup": "GROUP",
+      "sceneName": "Polarnacht.S02E03.German.1080p.WEB.h264-GROUP",
+      "size": 2147483648,
+      "dateAdded": "2026-12-09T22:01:00Z",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "mediaInfo": {
+        "audioChannels": 5.1,
+        "audioCodec": "EAC3",
+        "audioLanguages": [
+          "ger"
+        ],
+        "height": 1080,
+        "width": 1920,
+        "subtitles": [
+          "ger"
+        ],
+        "videoCodec": "h264",
+        "videoDynamicRange": "",
+        "videoDynamicRangeType": ""
+      },
+      "sourcePath": "/data/torrents/sonarr/Polarnacht.S02E03-E04.German.1080p.WEB.h264-GROUP/polarnacht.s02e03.mkv"
+    },
+    "isUpgrade": false,
+    "downloadClient": "qBittorrent",
+    "downloadClientType": "qBittorrent",
+    "downloadId": "B2C3D4E5F60718293A4B5C6D7E8F901234567890",
+    "customFormatInfo": {
+      "customFormats": [],
+      "customFormatScore": 0
+    },
+    "release": {
+      "releaseTitle": "Polarnacht.S02E03-E04.German.1080p.WEB.h264-GROUP",
+      "indexer": "Movie Tracker (Prowlarr)",
+      "size": 4294967296,
+      "releaseType": "multiEpisode"
+    },
+    "eventType": "Download",
+    "instanceName": "Sonarr",
+    "applicationUrl": ""
+  },
+  "import_complete": {
+    "series": {
+      "id": 5,
+      "title": "Polarnacht",
+      "titleSlug": "polarnacht",
+      "path": "/data/media/tv/Polarnacht",
+      "tvdbId": 420001,
+      "tvMazeId": 0,
+      "tmdbId": 230001,
+      "imdbId": "tt9000001",
+      "type": "standard",
+      "year": 2025,
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "episodes": [
+      {
+        "id": 2003,
+        "episodeNumber": 3,
+        "seasonNumber": 2,
+        "title": "Nebel",
+        "overview": "Invented.",
+        "airDate": "2026-11-28",
+        "airDateUtc": "2026-11-28T19:15:00Z",
+        "seriesId": 5,
+        "tvdbId": 9100203
+      },
+      {
+        "id": 2004,
+        "episodeNumber": 4,
+        "seasonNumber": 2,
+        "title": "Frost",
+        "overview": "Invented.",
+        "airDate": "2026-12-05",
+        "airDateUtc": "2026-12-05T19:15:00Z",
+        "seriesId": 5,
+        "tvdbId": 9100204
+      }
+    ],
+    "episodeFiles": [
+      {
+        "id": 303,
+        "relativePath": "Season 02/Polarnacht - S02E03 - Nebel WEBDL-1080p.mkv",
+        "path": "/data/media/tv/Polarnacht/Season 02/Polarnacht - S02E03 - Nebel WEBDL-1080p.mkv",
+        "quality": "WEBDL-1080p",
+        "qualityVersion": 1,
+        "releaseGroup": "GROUP",
+        "sceneName": "Polarnacht.S02E03.German.1080p.WEB.h264-GROUP",
+        "size": 2147483648,
+        "dateAdded": "2026-12-09T22:01:00Z",
+        "languages": [
+          {
+            "id": 4,
+            "name": "German"
+          }
+        ],
+        "mediaInfo": {
+          "audioChannels": 5.1,
+          "audioCodec": "EAC3",
+          "audioLanguages": [
+            "ger"
+          ],
+          "height": 1080,
+          "width": 1920,
+          "subtitles": [
+            "ger"
+          ],
+          "videoCodec": "h264",
+          "videoDynamicRange": "",
+          "videoDynamicRangeType": ""
+        }
+      },
+      {
+        "id": 304,
+        "relativePath": "Season 02/Polarnacht - S02E04 - Frost WEBDL-1080p.mkv",
+        "path": "/data/media/tv/Polarnacht/Season 02/Polarnacht - S02E04 - Frost WEBDL-1080p.mkv",
+        "quality": "WEBDL-1080p",
+        "qualityVersion": 1,
+        "releaseGroup": "GROUP",
+        "sceneName": "Polarnacht.S02E04.German.1080p.WEB.h264-GROUP",
+        "size": 2147483648,
+        "dateAdded": "2026-12-09T22:01:00Z",
+        "languages": [
+          {
+            "id": 4,
+            "name": "German"
+          }
+        ],
+        "mediaInfo": {
+          "audioChannels": 5.1,
+          "audioCodec": "EAC3",
+          "audioLanguages": [
+            "ger"
+          ],
+          "height": 1080,
+          "width": 1920,
+          "subtitles": [
+            "ger"
+          ],
+          "videoCodec": "h264",
+          "videoDynamicRange": "",
+          "videoDynamicRangeType": ""
+        }
+      }
+    ],
+    "downloadClient": "qBittorrent",
+    "downloadClientType": "qBittorrent",
+    "downloadId": "B2C3D4E5F60718293A4B5C6D7E8F901234567890",
+    "release": {
+      "releaseTitle": "Polarnacht.S02E03-E04.German.1080p.WEB.h264-GROUP",
+      "indexer": "Movie Tracker (Prowlarr)",
+      "size": 4294967296,
+      "releaseType": "multiEpisode"
+    },
+    "fileCount": 2,
+    "sourcePath": "/data/torrents/sonarr/Polarnacht.S02E03-E04.German.1080p.WEB.h264-GROUP",
+    "destinationPath": "/data/media/tv/Polarnacht/Season 02",
+    "eventType": "Download",
+    "instanceName": "Sonarr",
+    "applicationUrl": ""
+  },
+  "manual_interaction": {
+    "series": {
+      "id": 5,
+      "title": "Polarnacht",
+      "titleSlug": "polarnacht",
+      "path": "/data/media/tv/Polarnacht",
+      "tvdbId": 420001,
+      "tvMazeId": 0,
+      "tmdbId": 230001,
+      "imdbId": "tt9000001",
+      "type": "standard",
+      "year": 2025,
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "episodes": [
+      {
+        "id": 2002,
+        "episodeNumber": 2,
+        "seasonNumber": 2,
+        "title": "Schnee",
+        "overview": "Invented.",
+        "airDate": "2026-11-21",
+        "airDateUtc": "2026-11-21T19:15:00Z",
+        "seriesId": 5,
+        "tvdbId": 9100202
+      }
+    ],
+    "downloadInfo": {
+      "quality": "WEBDL-1080p",
+      "qualityVersion": 1,
+      "title": "Polarnacht.S02E02.German.1080p.WEB.h264-OTHER",
+      "size": 2147483648
+    },
+    "downloadClient": "SABnzbd",
+    "downloadClientType": "SABnzbd",
+    "downloadId": "SABnzbd_nzo_p3r8t1wz",
+    "downloadStatus": "Warning",
+    "downloadStatusMessages": [
+      {
+        "title": "Polarnacht.S02E02.German.1080p.WEB.h264-OTHER",
+        "messages": [
+          "No files found are eligible for import in /data/usenet/tv/Polarnacht.S02E02.German.1080p.WEB.h264-OTHER"
+        ]
+      }
+    ],
+    "customFormatInfo": {
+      "customFormats": [],
+      "customFormatScore": 0
+    },
+    "release": {
+      "releaseTitle": "Polarnacht.S02E02.German.1080p.WEB.h264-OTHER",
+      "indexer": "Usenet Indexer (Prowlarr)",
+      "size": 2147483648
+    },
+    "eventType": "ManualInteractionRequired",
+    "instanceName": "Sonarr",
+    "applicationUrl": ""
+  },
+  "series_add": {
+    "series": {
+      "id": 5,
+      "title": "Polarnacht",
+      "titleSlug": "polarnacht",
+      "path": "/data/media/tv/Polarnacht",
+      "tvdbId": 420001,
+      "tvMazeId": 0,
+      "tmdbId": 230001,
+      "imdbId": "tt9000001",
+      "type": "standard",
+      "year": 2025,
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "eventType": "SeriesAdd",
+    "instanceName": "Sonarr",
+    "applicationUrl": ""
+  },
+  "series_delete": {
+    "series": {
+      "id": 5,
+      "title": "Polarnacht",
+      "titleSlug": "polarnacht",
+      "path": "/data/media/tv/Polarnacht",
+      "tvdbId": 420001,
+      "tvMazeId": 0,
+      "tmdbId": 230001,
+      "imdbId": "tt9000001",
+      "type": "standard",
+      "year": 2025,
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "deletedFiles": false,
+    "eventType": "SeriesDelete",
+    "instanceName": "Sonarr",
+    "applicationUrl": ""
+  },
+  "episode_file_delete": {
+    "series": {
+      "id": 5,
+      "title": "Polarnacht",
+      "titleSlug": "polarnacht",
+      "path": "/data/media/tv/Polarnacht",
+      "tvdbId": 420001,
+      "tvMazeId": 0,
+      "tmdbId": 230001,
+      "imdbId": "tt9000001",
+      "type": "standard",
+      "year": 2025,
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "images": [],
+      "tags": [
+        "seerr"
+      ],
+      "originalLanguage": {
+        "id": 4,
+        "name": "German"
+      }
+    },
+    "episodes": [
+      {
+        "id": 2003,
+        "episodeNumber": 3,
+        "seasonNumber": 2,
+        "title": "Nebel",
+        "overview": "Invented.",
+        "airDate": "2026-11-28",
+        "airDateUtc": "2026-11-28T19:15:00Z",
+        "seriesId": 5,
+        "tvdbId": 9100203
+      }
+    ],
+    "episodeFile": {
+      "id": 303,
+      "relativePath": "Season 02/Polarnacht - S02E03 - Nebel WEBDL-1080p.mkv",
+      "path": "/data/media/tv/Polarnacht/Season 02/Polarnacht - S02E03 - Nebel WEBDL-1080p.mkv",
+      "quality": "WEBDL-1080p",
+      "qualityVersion": 1,
+      "releaseGroup": "GROUP",
+      "sceneName": "Polarnacht.S02E03.German.1080p.WEB.h264-GROUP",
+      "size": 2147483648,
+      "dateAdded": "2026-12-09T22:01:00Z",
+      "languages": [
+        {
+          "id": 4,
+          "name": "German"
+        }
+      ],
+      "mediaInfo": {
+        "audioChannels": 5.1,
+        "audioCodec": "EAC3",
+        "audioLanguages": [
+          "ger"
+        ],
+        "height": 1080,
+        "width": 1920,
+        "subtitles": [
+          "ger"
+        ],
+        "videoCodec": "h264",
+        "videoDynamicRange": "",
+        "videoDynamicRangeType": ""
+      }
+    },
+    "deleteReason": "manual",
+    "eventType": "EpisodeFileDelete",
+    "instanceName": "Sonarr",
+    "applicationUrl": ""
+  },
+  "health_restored": {
+    "level": "error",
+    "message": "Missing root folder: /data/media/tv-old",
+    "type": "RootFolderCheck",
+    "wikiUrl": "https://wiki.servarr.com/sonarr/system#missing-root-folder",
+    "eventType": "HealthRestored",
+    "instanceName": "Sonarr",
+    "applicationUrl": ""
+  }
+}

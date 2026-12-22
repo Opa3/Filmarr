@@ -1,0 +1,22 @@
+{
+  "id": 841,
+  "adult": false,
+  "genres": [
+    {
+      "id": 878,
+      "name": "Science Fiction"
+    }
+  ],
+  "originalLanguage": "en",
+  "originalTitle": "Dune",
+  "releaseDate": "1984-12-14",
+  "status": "Released",
+  "title": "Der Wüstenplanet",
+  "imdbId": "tt0087182",
+  "overview": "",
+  "posterPath": null,
+  "runtime": 0,
+  "externalIds": {
+    "imdbId": "tt0087182"
+  }
+}
