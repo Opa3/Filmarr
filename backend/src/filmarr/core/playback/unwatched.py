@@ -11,6 +11,9 @@ when it came, and the row carries ``only_in_jellyfin``: Radarr and Sonarr cannot
 
 Watched means started, from the playbacks and from what Jellyfin keeps per account
 (``queries.py``). A title watched at a time Jellyfin did not say counts as watched long ago.
+A title Filmarr does not find in Jellyfin, and no playback names, is neither: nobody knows
+whether it was watched, so it carries ``in_jellyfin = False``, does not count as "never
+watched", and the cleanup does not suggest it (``UnwatchedQuery.known_only``).
 See ``docs/wiedergaben.md``.
 """
 
@@ -61,6 +64,8 @@ class UnwatchedQuery:
     """Name of the person who asked for it in Seerr (case does not matter)."""
     per_season: bool = False
     """A series as one row per season instead of one row in all."""
+    known_only: bool = False
+    """Leave out what nobody can say was watched or not (``Unwatched.unknown``)."""
     sort: UnwatchedSort = UnwatchedSort.SIZE
     descending: bool = True
     limit: int = 50
@@ -86,6 +91,13 @@ class Unwatched:
     requested_by: tuple[str, ...]
     only_in_jellyfin: bool = False
     """Jellyfin has it, but neither Radarr nor Sonarr have a file of it."""
+    in_jellyfin: bool = True
+    """Jellyfin has an entry Filmarr recognises as this title."""
+
+    @property
+    def unknown(self) -> bool:
+        """Whether it was watched cannot be told: Filmarr does not find it in Jellyfin."""
+        return not self.in_jellyfin and not self.watched
 
 
 @dataclass(frozen=True)
@@ -120,6 +132,7 @@ class _Candidate:
     added_at: datetime | None = None
     seasons: dict[int, dict[str, Any]] = field(default_factory=dict)
     only_in_jellyfin: bool = False
+    in_jellyfin: bool = False
 
     def came(self, at: datetime | None) -> None:
         """The earliest known moment counts."""
@@ -199,11 +212,14 @@ def _row(
         last_watched_by=names.get(seen.user_id, seen.user_id) if seen.user_id else None,
         requested_by=tuple(asked),
         only_in_jellyfin=candidate.only_in_jellyfin,
+        in_jellyfin=candidate.in_jellyfin,
     )
 
 
 def _matches(row: Unwatched, query: UnwatchedQuery) -> bool:
-    if query.never and row.watched:
+    if query.never and (row.watched or row.unknown):
+        return False
+    if query.known_only and row.unknown:
         return False
     if (
         query.not_since is not None
@@ -269,13 +285,17 @@ async def _add_only_in_jellyfin(
         query = query.where(Title.kind == kind)
     managed = set(found)
     for title, item in await session.execute(query.order_by(LibraryItem.id)):
+        if title.id in found:
+            found[title.id].in_jellyfin = True
         if title.id in managed:
             if title.kind is TitleKind.MOVIE:  # a series only has the date of its newest episode
                 found[title.id].came(item.added_at)
             continue
         if title.kind is TitleKind.SERIES and not item.episode_count:
             continue
-        candidate = found.setdefault(title.id, _Candidate(title, only_in_jellyfin=True))
+        candidate = found.setdefault(
+            title.id, _Candidate(title, only_in_jellyfin=True, in_jellyfin=True)
+        )
         if item.size_bytes is not None:
             candidate.size = (candidate.size or 0) + item.size_bytes
         candidate.episodes += item.episode_count

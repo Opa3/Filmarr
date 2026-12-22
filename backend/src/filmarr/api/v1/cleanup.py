@@ -73,6 +73,8 @@ class CheckedOut(BaseModel):
     """Watched within ``watched_months``."""
     too_new: int
     """Never watched, but not there for ``never_months`` yet."""
+    unknown: int
+    """Not found in Jellyfin, so whether anybody watched them is unknown."""
 
 
 class SuggestionPageOut(BaseModel):
@@ -171,6 +173,7 @@ async def list_suggestions(
             titles=page.checked.titles,
             watched_lately=page.checked.watched_lately,
             too_new=page.checked.too_new,
+            unknown=page.checked.unknown,
         ),
         limit=limit,
         offset=offset,

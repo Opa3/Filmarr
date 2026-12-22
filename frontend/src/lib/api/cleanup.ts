@@ -47,6 +47,8 @@ export interface CleanupChecked {
 	watched_lately: number;
 	/** Never watched, but not there for `never_months` yet. */
 	too_new: number;
+	/** Not found in Jellyfin, so whether anybody watched them is unknown. */
+	unknown: number;
 }
 
 export interface SuggestionPage {

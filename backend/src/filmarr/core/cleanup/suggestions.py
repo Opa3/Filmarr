@@ -17,6 +17,9 @@ Passed over ("übergehen") is kept in ``cleanup_dismissals`` with what the sugge
 like: size, episodes, when it was watched last. While that stays the same, the suggestion stays
 away; once something changes, it is back. Nothing here deletes anything.
 
+What Filmarr does not find in Jellyfin, and no playback names, is not suggested: nobody knows
+whether it was watched (``Checked.unknown`` counts them, so the page can say so).
+
 Titles only Jellyfin has are suggested too (``Unwatched.only_in_jellyfin``). They cannot be
 deleted from here: Filmarr deletes through Radarr and Sonarr, never in Jellyfin.
 """
@@ -95,6 +98,9 @@ class Checked:
     """Not suggested: somebody watched them within ``watched_months``."""
     too_new: int = 0
     """Not suggested: nobody watched them, but they are not there for ``never_months`` yet."""
+    unknown: int = 0
+    """Not suggested: Filmarr does not find them in Jellyfin, so it does not know whether
+    anybody watched them."""
 
 
 @dataclass(frozen=True)
@@ -140,12 +146,14 @@ def _whole_rules(rules: Rules, now: datetime) -> list[tuple[Rule, UnwatchedQuery
         ),
         (
             Rule.LONG_AGO,
-            UnwatchedQuery(not_since=watched_since, limit=_ALL),
+            UnwatchedQuery(not_since=watched_since, known_only=True, limit=_ALL),
             lambda row: row.watched,
         ),
         (
             Rule.LARGE,
-            UnwatchedQuery(not_since=large_since, min_size=rules.large_bytes, limit=_ALL),
+            UnwatchedQuery(
+                not_since=large_since, min_size=rules.large_bytes, known_only=True, limit=_ALL
+            ),
             large,
         ),
     ]
@@ -158,6 +166,7 @@ def _season_rules(rules: Rules, now: datetime) -> list[tuple[Rule, UnwatchedQuer
             min_size=min_size,
             kind=TitleKind.SERIES,
             per_season=True,
+            known_only=True,
             limit=_ALL,
         )
 
@@ -239,7 +248,13 @@ async def _checked(
     rows = (await find_unwatched(session, UnwatchedQuery(kind=kind, limit=_ALL))).items
     kept = [row for row in rows if row.title.id not in whole]
     lately = sum(1 for row in kept if row.watched)
-    return Checked(titles=len(rows), watched_lately=lately, too_new=len(kept) - lately)
+    unknown = sum(1 for row in kept if row.unknown)
+    return Checked(
+        titles=len(rows),
+        watched_lately=lately,
+        too_new=len(kept) - lately - unknown,
+        unknown=unknown,
+    )
 
 
 async def dismiss(

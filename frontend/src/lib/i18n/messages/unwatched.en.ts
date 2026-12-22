@@ -46,6 +46,7 @@ const messages: Record<keyof typeof de, string> = {
 	'unwatched.watchedUnknown': 'Watched, time unknown',
 	'unwatched.watchedUnknownBy': 'Watched by {name}, time unknown',
 	'unwatched.neverWatched': 'Never watched',
+	'unwatched.notInJellyfin': 'Not found in Jellyfin, so unknown whether watched',
 	'unwatched.addedAt': 'Added {when}',
 	'unwatched.requestedBy': 'Requested by {names}',
 

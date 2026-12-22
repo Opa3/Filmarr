@@ -23,6 +23,8 @@ export interface UnwatchedEntry {
 	requested_by: string[];
 	/** Radarr or Sonarr have no file of it. */
 	only_in_jellyfin: boolean;
+	/** `false` and not `watched`: Filmarr does not find it in Jellyfin, so nobody knows. */
+	in_jellyfin: boolean;
 }
 
 export interface UnwatchedPage {

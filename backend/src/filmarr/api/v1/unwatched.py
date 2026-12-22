@@ -39,6 +39,9 @@ class UnwatchedOut(BaseModel):
     """Who asked for it in Seerr."""
     only_in_jellyfin: bool
     """Neither Radarr nor Sonarr have a file of it."""
+    in_jellyfin: bool
+    """``False`` with ``watched`` ``False``: Filmarr does not find it in Jellyfin, so whether
+    it was watched is unknown."""
 
 
 class UnwatchedPageOut(BaseModel):
@@ -75,7 +78,8 @@ async def list_unwatched(
 ) -> UnwatchedPageOut:
     """Films and series with files that nobody (or the account in ``by``) has watched since
     ``not_since``, all filters combined. Watched means started; what Jellyfin knows from
-    before Filmarr counts too."""
+    before Filmarr counts too. ``never`` leaves out what Filmarr does not find in Jellyfin:
+    whether that was watched is unknown."""
     page = await find_unwatched(
         session,
         UnwatchedQuery(
@@ -107,6 +111,7 @@ async def list_unwatched(
                 last_watched_by=row.last_watched_by,
                 requested_by=list(row.requested_by),
                 only_in_jellyfin=row.only_in_jellyfin,
+                in_jellyfin=row.in_jellyfin,
             )
             for row in page.items
         ],

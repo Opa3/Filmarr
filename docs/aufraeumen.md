@@ -22,6 +22,11 @@ Abgleich der Mediathek. Solche Vorschläge lassen sich übergehen, aber nicht vo
 Filmarr löscht nur über Radarr und Sonarr. Die Zeile sagt das und führt nach Jellyfin. Einträge
 ohne TMDB-, TVDB- oder IMDb-Kennung (Heimvideos) werden nie vorgeschlagen.
 
+**Nicht in Jellyfin gefunden** wird nie vorgeschlagen: Findet Filmarr zu einem Titel mit
+Dateien keinen Eintrag in Jellyfin und keine Wiedergabe, weiß es nicht, ob er angeschaut wurde
+([wiedergaben.md](wiedergaben.md#nicht-mehr-angeschaut)). Die Seite nennt die Zahl
+(`checked.unknown`).
+
 | Regel | Grund | Bedingung |
 | --- | --- | --- |
 | `never` | Nie angeschaut | Niemand hat ihn je angefangen, und er ist seit `never_months` da (bei Filmen seit die Datei da ist, laut Radarr oder früher laut Jellyfin; bei Serien seit sie in Sonarr ist) |

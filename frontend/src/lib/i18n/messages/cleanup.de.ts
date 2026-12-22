@@ -57,6 +57,9 @@ const messages = {
 	'cleanup.delete.planSeason':
 		'Sonarr überwacht Staffel {season} von „{name}“ nicht mehr und löscht ihre Dateien von der Platte ({count}, {size}). Die Serie und ihre anderen Staffeln bleiben.',
 
+	'cleanup.unknown':
+		'Nicht in Jellyfin gefunden: {count}. Ob das angeschaut wurde, weiß Filmarr nicht, deshalb schlägt es nichts davon vor.',
+
 	'cleanup.empty.title': 'Nichts aufzuräumen',
 	'cleanup.empty.movie': 'Kein Film passt zu den Regeln',
 	'cleanup.empty.series': 'Keine Serie passt zu den Regeln',

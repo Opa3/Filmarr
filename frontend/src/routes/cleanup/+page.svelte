@@ -142,6 +142,9 @@
 				>
 			</p>
 		{/if}
+		{#if checked && checked.unknown > 0 && !filters.passed}
+			<p>{t('cleanup.unknown', { count: checked.unknown })}</p>
+		{/if}
 	</div>
 
 	<div class="flex flex-wrap items-end gap-x-4 gap-y-3">

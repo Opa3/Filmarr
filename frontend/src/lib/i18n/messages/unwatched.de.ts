@@ -45,6 +45,7 @@ const messages = {
 	'unwatched.watchedUnknown': 'Angeschaut, Zeitpunkt unbekannt',
 	'unwatched.watchedUnknownBy': 'Von {name} angeschaut, Zeitpunkt unbekannt',
 	'unwatched.neverWatched': 'Nie angeschaut',
+	'unwatched.notInJellyfin': 'Nicht in Jellyfin gefunden, ob angeschaut ist unbekannt',
 	'unwatched.addedAt': 'Hinzugefügt {when}',
 	'unwatched.requestedBy': 'Gewünscht von {names}',
 

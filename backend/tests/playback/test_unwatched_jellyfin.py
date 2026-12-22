@@ -4,7 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from filmarr.core.cleanup.suggestions import GB, Checked, Rule, Rules, find_suggestions
@@ -130,3 +130,28 @@ async def test_an_empty_page_knows_why(demo: DemoWatch) -> None:
 
     assert page.items == []
     assert page.checked == Checked(titles=3, watched_lately=3, too_new=0)
+
+
+async def test_what_jellyfin_does_not_show_is_unknown_not_unwatched(demo: DemoWatch) -> None:
+    async with demo.sync.session_factory() as session:
+        shogun = (await session.scalars(select(Title).where(Title.name == "Shōgun"))).one()
+        await session.execute(
+            update(TitleInstance)
+            .where(TitleInstance.title_id == shogun.id)
+            .values(added_at=LONG_THERE, file_added_at=LONG_THERE)
+        )
+        await session.commit()
+        before = await find_suggestions(session, Rules(), now=START)
+
+        await session.execute(delete(LibraryItem).where(LibraryItem.title_id == shogun.id))
+        await session.commit()
+        listed = await find_unwatched(session, UnwatchedQuery(limit=100))
+        never = await find_unwatched(session, UnwatchedQuery(never=True, limit=100))
+        after = await find_suggestions(session, Rules(), now=START)
+
+    assert "Shōgun" in [item.entry.title.name for item in before.items]
+    row = next(row for row in listed.items if row.title.name == "Shōgun")
+    assert (row.watched, row.in_jellyfin, row.unknown) == (False, False, True)
+    assert "Shōgun" not in [row.title.name for row in never.items]
+    assert "Shōgun" not in [item.entry.title.name for item in after.items]
+    assert (before.checked.unknown, after.checked.unknown) == (0, 1)
