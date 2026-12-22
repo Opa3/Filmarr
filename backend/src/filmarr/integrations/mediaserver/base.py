@@ -133,6 +133,8 @@ class MediaItem(_Model):
     runtime: timedelta | None = None
     path: str | None = None
     """File or folder as the media server sees it. Other services may see another mount."""
+    size_bytes: int | None = None
+    """Size of its files, every version counted. Only where it was asked for (``sizes``)."""
     url: str | None = None
     """Opens the entry in the web UI of the media server."""
 
@@ -303,6 +305,7 @@ class MediaServer(ServiceAdapter, Protocol):
         start: int = 0,
         limit: int = DEFAULT_PAGE_SIZE,
         library_id: str | None = None,
+        sizes: bool = False,
     ) -> Page[MediaItem]:
         """One page of all films, series or episodes that are really there, oldest arrival first.
 
@@ -311,11 +314,15 @@ class MediaServer(ServiceAdapter, Protocol):
         come twice or, after a deletion, slip past: match by ``id`` and let the next run pick
         up the rest. Episodes carry their ``series_id``, which makes this the cheapest way to
         read a whole library. ``kind`` is ``MOVIE``, ``SERIES`` or ``EPISODE``.
+
+        ``sizes`` asks for the size of the files too. It costs the server an extra look per
+        entry, so ask only where it is needed. A series has no size of its own.
         """
         ...
 
-    async def list_episodes(self, series_id: str) -> list[MediaItem]:
-        """All episodes of one series that are really there, in the order of the series."""
+    async def list_episodes(self, series_id: str, *, sizes: bool = False) -> list[MediaItem]:
+        """All episodes of one series that are really there, in the order of the series.
+        ``sizes`` as in ``list_items``."""
         ...
 
     async def get_item(self, item_id: str) -> MediaItem | None:

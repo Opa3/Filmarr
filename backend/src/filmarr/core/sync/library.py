@@ -4,6 +4,10 @@ The full run reads the whole library (films, series and all episodes, page by pa
 frequent run reads only what Jellyfin added most recently, so a fresh import shows up within
 a minute or two. Jellyfin's IDs belong to each entry: a series is matched by its own TMDB, TVDB
 or IMDb ID (TVDB needs a plugin in Jellyfin, so all three are tried).
+
+The full run also notes how much room things take: every film, and the series Sonarr has no
+files of. Radarr and Sonarr know the size of their own titles; what lies only in Jellyfin has
+no other source ("Aufräumen", ``docs/aufraeumen.md``).
 """
 
 from collections import defaultdict
@@ -16,8 +20,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from filmarr.core.titles import events
 from filmarr.core.titles.index import TitleFacts, TitleIndex
-from filmarr.db.models.titles import LibraryItem, Title, TitleKind
-from filmarr.integrations.mediaserver.base import MediaItem, MediaKind, collect_pages
+from filmarr.db.models.titles import LibraryItem, Title, TitleInstance, TitleKind
+from filmarr.integrations.mediaserver.base import (
+    MediaItem,
+    MediaKind,
+    MediaNotFoundError,
+    collect_pages,
+)
 
 from .run import Run
 from .sources import LibrarySource
@@ -32,11 +41,19 @@ class _Series:
     item: MediaItem
     seasons: dict[int, int] = field(default_factory=dict)
     newest: datetime | None = None
+    size: int | None = None
+    """What the episodes take, ``None`` if they were read without their sizes."""
+    season_sizes: dict[int, int] = field(default_factory=dict)
 
     def count(self, episodes: list[MediaItem]) -> None:
         seen: set[tuple[int, int, int | None]] = set()
         counts: dict[int, int] = defaultdict(int)
+        sizes: dict[int, int] = defaultdict(int)
         for episode in episodes:
+            if episode.size_bytes is not None:
+                self.size = (self.size or 0) + episode.size_bytes
+                if episode.season_number is not None:
+                    sizes[episode.season_number] += episode.size_bytes
             if episode.season_number is None or episode.episode_number is None:
                 continue
             key = (episode.season_number, episode.episode_number, episode.episode_number_end)
@@ -48,6 +65,7 @@ class _Series:
             if episode.added_at and (self.newest is None or episode.added_at > self.newest):
                 self.newest = episode.added_at
         self.seasons = dict(counts)
+        self.season_sizes = dict(sizes)
 
 
 def _facts(item: MediaItem, kind: TitleKind) -> TitleFacts:
@@ -129,6 +147,14 @@ class _Library:
             row.title_id = title_id
             changed = True
         row.synced_at = self.run.now
+        size = item.size_bytes if series is None else series.size
+        if size is not None:  # the frequent run reads no sizes: what is known stays
+            row.size_bytes = size
+            row.season_sizes = (
+                {str(season): room for season, room in sorted(series.season_sizes.items())}
+                if series is not None
+                else {}
+            )
         if title is None:
             return
         if changed:
@@ -206,9 +232,27 @@ class _Library:
         return removed
 
 
+async def _only_in_jellyfin(run: Run, series: list[MediaItem]) -> list[MediaItem]:
+    """The series of Jellyfin that Sonarr has no files of."""
+    async with run.session() as session:
+        index = await TitleIndex.load(session)
+        managed = set(
+            await session.scalars(
+                select(TitleInstance.title_id).where(TitleInstance.has_file.is_(True))
+            )
+        )
+    return [
+        item
+        for item in series
+        if all(title.id not in managed for title in index.find(_facts(item, TitleKind.SERIES)))
+    ]
+
+
 async def sync_library(server: LibrarySource, run: Run) -> dict[str, int]:
     """The whole library of Jellyfin. Entries gone from it are removed."""
-    movies = await collect_pages(lambda start: server.list_items(MediaKind.MOVIE, start=start))
+    movies = await collect_pages(
+        lambda start: server.list_items(MediaKind.MOVIE, start=start, sizes=True)
+    )
     series_items = await collect_pages(
         lambda start: server.list_items(MediaKind.SERIES, start=start)
     )
@@ -217,6 +261,12 @@ async def sync_library(server: LibrarySource, run: Run) -> dict[str, int]:
     for episode in episodes:
         if episode.series_id:
             by_series[episode.series_id].append(episode)
+    # The sizes of episodes cost Jellyfin a look per file: only where Sonarr cannot tell.
+    for item in await _only_in_jellyfin(run, series_items):
+        try:
+            by_series[item.id] = await server.list_episodes(item.id, sizes=True)
+        except MediaNotFoundError:
+            continue  # deleted while the library was read
     async with run.session() as session:
         library = await _Library.load(session, run)
         seen: set[str] = set()

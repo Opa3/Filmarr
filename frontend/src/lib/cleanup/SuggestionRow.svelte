@@ -6,12 +6,14 @@
 	import { formatBytes, formatDateTime, formatRelative } from '#lib/format.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
 	import { resolve } from '$app/paths';
+	import { ExternalLink } from '@lucide/svelte';
 	import DeleteSuggestion from './DeleteSuggestion.svelte';
 	import { reason } from './words.ts';
 
 	/**
 	 * One suggestion: the film, series or season, why it is suggested, the room it frees, who
-	 * asked for it; to pass it over (or suggest it again) and to delete it.
+	 * asked for it; to pass it over (or suggest it again) and to delete it. What only Jellyfin
+	 * has is deleted there.
 	 */
 	let { item, onchange }: { item: Suggestion; onchange: () => void } = $props();
 
@@ -84,8 +86,27 @@
 					onclick={() => act(dismissSuggestion)}>{t('cleanup.dismiss')}</button
 				>
 			{/if}
-			<DeleteSuggestion {item} ondeleted={onchange} />
+			{#if !item.only_in_jellyfin}
+				<DeleteSuggestion {item} ondeleted={onchange} />
+			{:else if item.title.jellyfin_url}
+				<a
+					href={item.title.jellyfin_url}
+					target="_blank"
+					rel="external noreferrer"
+					class={[button.smallQuiet, 'inline-flex items-center gap-1']}
+				>
+					{t('cleanup.openJellyfin')}
+					<ExternalLink class="size-3.5" aria-hidden="true" />
+				</a>
+			{/if}
 		</span>
+		{#if item.only_in_jellyfin}
+			<p class="text-xs text-fg-muted">
+				{t('cleanup.onlyJellyfin', {
+					service: item.title.kind === 'movie' ? 'Radarr' : 'Sonarr'
+				})}
+			</p>
+		{/if}
 		{#if failed}
 			<p class="text-sm text-danger" role="alert">{t('cleanup.actionFailed')}</p>
 		{/if}

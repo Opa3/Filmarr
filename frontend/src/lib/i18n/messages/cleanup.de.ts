@@ -47,6 +47,10 @@ const messages = {
 	'cleanup.restore': 'Wieder vorschlagen',
 	'cleanup.actionFailed': 'Das hat nicht geklappt. Bitte noch einmal versuchen.',
 
+	'cleanup.onlyJellyfin':
+		'Nur in Jellyfin: {service} hat keine Datei davon. Löschen geht nur in Jellyfin.',
+	'cleanup.openJellyfin': 'In Jellyfin öffnen',
+
 	'cleanup.delete.open': 'Löschen …',
 	'cleanup.delete.done': 'Gelöscht. Die Liste ist nach dem nächsten Abgleich aktuell.',
 	'cleanup.delete.seasonGone': 'Sonarr hat diese Staffel nicht mehr.',
@@ -54,8 +58,12 @@ const messages = {
 		'Sonarr überwacht Staffel {season} von „{name}“ nicht mehr und löscht ihre Dateien von der Platte ({count}, {size}). Die Serie und ihre anderen Staffeln bleiben.',
 
 	'cleanup.empty.title': 'Nichts aufzuräumen',
-	'cleanup.empty.text':
-		'Nach den Regeln gibt es gerade nichts, was lange niemand geschaut hat. Die Regeln stehen in den Einstellungen.',
+	'cleanup.empty.movie': 'Kein Film passt zu den Regeln',
+	'cleanup.empty.series': 'Keine Serie passt zu den Regeln',
+	'cleanup.empty.noFiles': 'Filmarr kennt hier noch nichts mit Datei.',
+	'cleanup.empty.checked':
+		'Mit Datei geprüft: {titles}. Angeschaut in den letzten {watched} Monaten: {lately}. Nie angeschaut, aber noch keine {never} Monate da: {fresh}.',
+	'cleanup.empty.hint': 'Wer früher aufräumen will, verkürzt die Monate unter „Regeln ändern“.',
 	'cleanup.none.title': 'Keine Vorschläge mit diesen Filtern',
 	'cleanup.none.text': 'Mit anderen Filtern oder ohne kommen vielleicht welche.',
 	'cleanup.noPassed.title': 'Nichts übergangen',
