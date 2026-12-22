@@ -18,6 +18,18 @@ Anfragen laufen über Seerr.
 - Sprache, Design und Farbthema gelten für den Browser (`localStorage`). Ohne Wahl folgt die
   Sprache dem Browser und das Design dem System; das Farbthema ist dann „Graphit“.
 
+## Breite Bildschirme
+
+Ab 2000 px Breite (Variante `uw` in `routes/layout.css`) nutzt die Oberfläche den Platz auf
+Ultrawide-Monitoren. Darunter sieht alles aus wie bisher.
+
+- Der Inhalt steht mittig und ist höchstens 2048 px breit, ab 2800 px Fensterbreite 2560 px
+  (`--frame`, angewandt mit `uw:frame-x` auf `main` und die Kopfleiste).
+- Die Zeilen von `RowList` stehen in mehreren Spalten (`uw-rows`). Die Karten der Einstellungen
+  und der Systemseite fließen in Spalten (`uw-cards`).
+- Seiten, die sich gestreckt schlecht lesen, bleiben schmal: `data-page="narrow"` (928 px) oder
+  `data-page="detail"` (1280 px) auf einem direkten Kind von `main`.
+
 ## Farbthemen
 
 Neben „System“, „Hell“ und „Dunkel“ gibt es das **Farbthema**: eine zweite, eigene Wahl. Jedes

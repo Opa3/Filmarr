@@ -108,7 +108,7 @@
 		</div>
 	{:else}
 		<dl
-			class="grid grid-cols-2 gap-x-8 gap-y-3 text-sm sm:grid-cols-[8.5rem_minmax(0,11rem)_8.5rem_minmax(0,1fr)]"
+			class="grid grid-cols-2 gap-x-8 gap-y-3 text-sm sm:grid-cols-[8.5rem_minmax(0,11rem)_8.5rem_minmax(0,1fr)] uw:grid-cols-3"
 		>
 			<div class="grid content-start justify-items-start gap-1">
 				<dt class="text-fg-muted">{t('connections.stateLabel')}</dt>
@@ -147,7 +147,7 @@
 					{/if}
 				</dd>
 			</div>
-			<div class="col-span-2 grid content-start gap-0.5 sm:col-span-1">
+			<div class="col-span-2 grid content-start gap-0.5 sm:col-span-1 uw:col-span-3">
 				<dt class="text-fg-muted">{t('connections.address')}</dt>
 				<dd class="[overflow-wrap:anywhere]">
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a service outside Filmarr -->

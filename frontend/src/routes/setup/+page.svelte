@@ -116,7 +116,8 @@
 </PageHeader>
 
 <div
-	class="grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8"
+	class="grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8 uw:max-w-none"
+	data-page="narrow"
 >
 	<nav aria-label={t('setup.steps.label')} class="hidden lg:block">
 		<ol class="sticky top-24 grid gap-0.5">
