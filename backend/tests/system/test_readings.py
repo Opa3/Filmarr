@@ -17,6 +17,7 @@ from filmarr.core.system.readings import (
     ServiceReading,
     clients_in_trouble,
     disk_of,
+    library_capacity,
     read_services,
 )
 from filmarr.integrations.base import (
@@ -270,3 +271,65 @@ def test_the_last_time_a_client_was_in_trouble_is_kept_after_it_is_well_again() 
         )
     )
     assert kept.clients_at_fault_at == NOW
+
+
+TB = 1024 * GB
+MANAGERS = (ServiceKind.RADARR, ServiceKind.SONARR)
+
+
+def _manager(kind: ServiceKind, *folders: RootFolder, error: str | None = None) -> ServiceReading:
+    return ServiceReading(kind, config(kind), error=error, root_folders=folders)
+
+
+def _root(path: str, free: int | None, total: int | None, accessible: bool = True) -> RootFolder:
+    return RootFolder(id=1, path=path, accessible=accessible, free_bytes=free, total_bytes=total)
+
+
+def _round(*services: ServiceReading) -> Readings:
+    absent = frozenset(MANAGERS) - {reading.kind for reading in services}
+    return Readings(at=NOW, services=services, absent=absent)
+
+
+def test_a_disk_films_and_series_share_counts_once() -> None:
+    readings = _round(
+        _manager(
+            ServiceKind.RADARR,
+            _root("/data/movies", 900 * GB, 4 * TB),
+            _root("/data/movies-4k", 900 * GB, 4 * TB),
+        ),
+        # A download went on between the two questions.
+        _manager(ServiceKind.SONARR, _root("/tv", 899 * GB, 4 * TB)),
+    )
+
+    assert library_capacity(readings, MANAGERS) == 4 * TB
+
+
+def test_disks_of_the_same_size_but_not_as_full_are_two() -> None:
+    readings = _round(
+        _manager(ServiceKind.RADARR, _root("/movies", 900 * GB, 4 * TB)),
+        _manager(ServiceKind.SONARR, _root("/tv", 2 * TB, 4 * TB)),
+    )
+
+    assert library_capacity(readings, MANAGERS) == 8 * TB
+    assert library_capacity(readings, [ServiceKind.SONARR]) == 4 * TB
+
+
+def test_the_capacity_is_unknown_unless_every_service_named_it() -> None:
+    radarr = _manager(ServiceKind.RADARR, _root("/movies", 900 * GB, 4 * TB))
+    silent = _manager(ServiceKind.SONARR, error="timeout")
+    nameless = _manager(ServiceKind.SONARR, _root("/tv", 38 * GB, None))
+
+    assert library_capacity(None, MANAGERS) is None
+    assert library_capacity(_round(radarr, silent), MANAGERS) is None
+    assert library_capacity(_round(radarr, nameless), MANAGERS) is None
+    assert library_capacity(_round(), MANAGERS) is None
+
+
+def test_absent_services_and_unreachable_folders_do_not_count() -> None:
+    radarr = _manager(
+        ServiceKind.RADARR,
+        _root("/movies", 900 * GB, 4 * TB),
+        _root("/old", None, None, accessible=False),
+    )
+
+    assert library_capacity(_round(radarr), MANAGERS) == 4 * TB

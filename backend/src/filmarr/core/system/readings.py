@@ -192,6 +192,42 @@ def spaces(reading: ServiceReading) -> list[Space]:
     return found
 
 
+def _same_disk(one: Space, other: Space) -> bool:
+    """Radarr and Sonarr name the same disk by different paths, so its size and the room left on
+    it tell. The room may differ a little: the services were asked one after the other."""
+    if one.total_bytes is None or one.total_bytes != other.total_bytes:
+        return False
+    if one.free_bytes is None or other.free_bytes is None:
+        return one.free_bytes == other.free_bytes
+    return abs(one.free_bytes - other.free_bytes) * 100 <= one.total_bytes
+
+
+def library_capacity(readings: Readings | None, kinds: Collection[ServiceKind]) -> int | None:
+    """Size of the disks the root folders of ``kinds`` (Radarr, Sonarr) lie on, each disk once.
+
+    ``None`` when it is not known: nothing read yet, a service could not be asked or names no
+    size. A share of too small a capacity would be wrong. A service without a connection and a
+    root folder it cannot reach do not count.
+    """
+    disks: list[Space] = []
+    for kind in kinds:
+        if readings is None:
+            return None
+        if kind in readings.absent:
+            continue
+        reading = readings.of(kind)
+        if reading is None or not reading.ok:
+            return None
+        for space in spaces(reading):
+            if not space.accessible:
+                continue
+            if space.total_bytes is None:
+                return None
+            if not any(_same_disk(space, disk) for disk in disks):
+                disks.append(space)
+    return sum(disk.total_bytes or 0 for disk in disks) or None
+
+
 def clients_in_trouble(readings: Readings) -> bool:
     """A download client could not be asked, or has no network (VPN down, no news server).
 

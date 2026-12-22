@@ -1,7 +1,8 @@
 """The statistics page (FP-19): the library of Radarr and Sonarr, what was loaded when, the
 requests in Seerr and what was watched in Jellyfin.
 
-Read only, from Filmarr's own rows. Who watched what is private: like every route under
+Read only, from Filmarr's own rows; only the size of the disks comes from what Radarr and Sonarr
+said last (``core/system/readings.py``). Who watched what is private: like every route under
 ``/api``, these answer admins only, and they give numbers of accounts, never their names. See
 ``docs/statistik.md``.
 """
@@ -13,16 +14,20 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 
-from filmarr.api.deps import SessionDep
+from filmarr.api.deps import ContextDep, SessionDep
 from filmarr.core.stats.downloads import Protocol, Tally, download_numbers
 from filmarr.core.stats.library import library_stock
 from filmarr.core.stats.periods import Period
 from filmarr.core.stats.requests import request_numbers
 from filmarr.core.stats.watching import Watched, watching_numbers
+from filmarr.core.system.readings import get_readings, library_capacity
 from filmarr.db.base import utcnow
 from filmarr.db.models.titles import TitleKind
+from filmarr.integrations.base import ServiceKind
 
 router = APIRouter(prefix="/stats", tags=["stats"])
+
+_MANAGER = {TitleKind.MOVIE: ServiceKind.RADARR, TitleKind.SERIES: ServiceKind.SONARR}
 
 
 class GroupOut(BaseModel):
@@ -41,12 +46,17 @@ class KindStockOut(BaseModel):
     episode_files: int
     """Series: episode files. Films: 0."""
     size_bytes: int
+    disk_bytes: int | None
+    """Size of the disks with Radarr's or Sonarr's root folders, so ``size_bytes`` can be told as
+    a share of it; ``None``: not known (yet)."""
     groups: list[GroupOut]
     """Titles with files: films by the quality of their file, series by quality profile."""
 
 
 class LibraryStatsOut(BaseModel):
     kinds: list[KindStockOut]
+    disk_bytes: int | None
+    """The disks of both kinds, one they share counted once."""
 
 
 class TallyOut(BaseModel):
@@ -173,10 +183,19 @@ def _tallies(tallies: dict[Protocol, Tally]) -> dict[Protocol, TallyOut]:
 
 
 @router.get("/library")
-async def get_library_stats(session: SessionDep) -> LibraryStatsOut:
+async def get_library_stats(context: ContextDep, session: SessionDep) -> LibraryStatsOut:
     """Films and series in Radarr and Sonarr: how many, how many with files, how large, by
-    quality."""
+    quality. The size of their disks comes from the readings of the job ``problems.services``;
+    no service is asked here."""
     stock = await library_stock(session)
+    readings = get_readings(context).latest
+    disks = {
+        kind.kind: _fitting(library_capacity(readings, [_MANAGER[kind.kind]]), kind.size_bytes)
+        for kind in stock
+    }
+    # A share of the disks of only one kind would be too large.
+    known = all(disks[kind.kind] is not None for kind in stock if kind.size_bytes)
+    together = library_capacity(readings, list(_MANAGER.values())) if known else None
     return LibraryStatsOut(
         kinds=[
             KindStockOut(
@@ -185,14 +204,21 @@ async def get_library_stats(session: SessionDep) -> LibraryStatsOut:
                 with_files=kind.with_files,
                 episode_files=kind.episode_files,
                 size_bytes=kind.size_bytes,
+                disk_bytes=disks[kind.kind],
                 groups=[
                     GroupOut(name=group.name, titles=group.titles, size_bytes=group.size_bytes)
                     for group in kind.groups
                 ],
             )
             for kind in stock
-        ]
+        ],
+        disk_bytes=_fitting(together, sum(kind.size_bytes for kind in stock)),
     )
+
+
+def _fitting(disk_bytes: int | None, size_bytes: int) -> int | None:
+    """A disk smaller than what is said to lie on it is not the right one."""
+    return disk_bytes if disk_bytes is not None and disk_bytes >= size_bytes else None
 
 
 @router.get("/downloads")
