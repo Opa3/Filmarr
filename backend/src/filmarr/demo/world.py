@@ -182,6 +182,9 @@ class DemoWorld:
     start: datetime = field(default_factory=lambda: datetime.now(UTC))
     stories: Stories = field(init=False, repr=False)
     """What becomes of the titles somebody requests in the demo (``asked.py``)."""
+    report_resolved: bool = field(default=False, init=False)
+    report_answers: list[str] = field(default_factory=list, init=False)
+    """What was answered to the one reported problem of the demo."""
 
     def __post_init__(self) -> None:
         self.stories = Stories(clock=lambda: self.now, users=USERS)

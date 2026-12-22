@@ -23,6 +23,7 @@ from filmarr.integrations.managers.base import (
     Command,
     CommandStatus,
     DiskSpace,
+    Episode,
     EpisodeFile,
     HealthMessage,
     ImportCandidate,
@@ -63,6 +64,7 @@ class FakeManager:
     films: dict[int, Movie] = field(default_factory=dict)
     shows: dict[int, Series] = field(default_factory=dict)
     files: list[EpisodeFile] = field(default_factory=list)
+    listed_episodes: list[Episode] = field(default_factory=list)
     calls: list[tuple[str, Any]] = field(default_factory=list)
     refuse: set[str] = field(default_factory=set)
     """Calls that answer HTTP 400."""
@@ -165,6 +167,11 @@ class FakeManager:
     ) -> None:
         self.calls.append(("delete_series", (series_id, delete_files, add_exclusion)))
         self.shows.pop(series_id, None)
+
+    async def episodes(
+        self, series_id: int, *, season_number: int | None = None, include_files: bool = False
+    ) -> list[Episode]:
+        return [episode for episode in self.listed_episodes if episode.series_id == series_id]
 
     async def episode_files(self, series_id: int) -> list[EpisodeFile]:
         return [file for file in self.files if file.series_id == series_id]

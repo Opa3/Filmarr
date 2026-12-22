@@ -153,7 +153,12 @@ const messages = {
 	'system.restore.done': 'Beim letzten Start wurde {backup} eingespielt.',
 	'system.restore.safety': 'Der Stand davor liegt als {backup} bei den Sicherungen.',
 	'system.restore.failed':
-		'{backup} ließ sich beim letzten Start nicht einspielen, Filmarr hat seinen Stand behalten: {error}'
+		'{backup} ließ sich beim letzten Start nicht einspielen, Filmarr hat seinen Stand behalten: {error}',
+
+	'job.sync.fast': 'Abgleich: Warteschlangen und Downloads',
+	'job.sync.medium': 'Abgleich: neue Anfragen, Verlauf und Neues in Jellyfin',
+	'job.sync.slow': 'Abgleich: alle Titel, Anfragen und Untertitel',
+	'job.sync.now': 'Abgleich: sofort, nach einer Meldung eines Dienstes'
 };
 
 export default messages;

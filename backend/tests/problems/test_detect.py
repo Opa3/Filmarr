@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from filmarr.core.problems import store, texts
@@ -16,7 +16,17 @@ from filmarr.core.titles.queries import QueueGroup
 from filmarr.db.models.connections import Connection, ConnectionState
 from filmarr.db.models.events import Event
 from filmarr.db.models.problems import Problem, ProblemKind, ProblemState
-from filmarr.db.models.titles import DownloadItem, QueueItem
+from filmarr.db.models.titles import (
+    DownloadItem,
+    LibraryItem,
+    QueueItem,
+    SubtitleState,
+    Title,
+    TitleInstance,
+    TitleKind,
+    TitleRequest,
+    TitleStatus,
+)
 from filmarr.integrations.base import ServiceKind
 from tests.sync.support import START, SyncWorld, sync_world
 
@@ -152,9 +162,8 @@ async def test_causes_that_need_time_are_watched_first(world: SyncWorld) -> None
     await detect(world)
 
     rows = await problems(world)
-    subtitles = by_kind(rows, ProblemKind.SUBTITLES_MISSING)
     stalled = by_kind(rows, ProblemKind.STALLED)
-    assert subtitles and all(row.state is ProblemState.WATCHING for row in subtitles)
+    assert not by_kind(rows, ProblemKind.SUBTITLES_MISSING)  # not late enough yet
     assert stalled and all(row.state is ProblemState.WATCHING for row in stalled)
     # Watched ones are nobody's business yet: not in the history, not in the counts.
     assert {event.data["problem"] for event in await problem_events(world)}.isdisjoint(
@@ -163,6 +172,200 @@ async def test_causes_that_need_time_are_watched_first(world: SyncWorld) -> None
     async with world.session_factory() as session:
         counts = await store.counts(session)
     assert ProblemKind.STALLED not in counts.by_kind
+
+
+async def test_missing_subtitles_are_one_intervention_for_all_titles(world: SyncWorld) -> None:
+    async with world.session_factory() as session:
+        missing = [
+            state
+            for state in (await session.scalars(select(SubtitleState))).all()
+            if state.title_id is not None and state.missing
+        ]
+    titles = len({state.title_id for state in missing})
+    languages = sorted({code for state in missing for code in state.missing})
+    assert titles > 1
+    world.clock.advance(hours=49)
+
+    await detect(world)
+    await detect(world)
+
+    [row] = by_kind(await problems(world), ProblemKind.SUBTITLES_MISSING)
+    assert (row.key, row.title_id, row.state) == ("subtitles:all", None, ProblemState.OPEN)
+    assert (row.data["count"], row.data["languages"]) == (titles, languages)
+    assert store.options(row) == ()
+    [event] = [
+        event
+        for event in await problem_events(world)
+        if event.data["problem"] == "subtitles_missing"
+    ]
+    assert event.data["count"] == titles
+    assert event.message == (
+        f"Für {titles} Titel findet Bazarr keine Untertitel ({', '.join(languages)})."
+    )
+
+
+async def test_missing_subtitles_can_be_left_alone(world: SyncWorld) -> None:
+    world.clock.advance(days=30)
+
+    await detect(world, ProblemSettings(subtitles_after_hours=0))
+
+    assert not by_kind(await problems(world), ProblemKind.SUBTITLES_MISSING)
+
+
+async def test_not_found_waits_from_when_the_film_can_be_searched(world: SyncWorld) -> None:
+    """Wished for long ago, but Radarr searches it only since an hour (availability)."""
+    async with world.session_factory() as session:
+        [title] = [
+            found
+            for found in (
+                await session.scalars(select(Title).where(Title.status == TitleStatus.WANTED))
+            ).all()
+            if found.kind is TitleKind.MOVIE
+        ]
+        await session.execute(
+            update(TitleInstance)
+            .where(TitleInstance.title_id == title.id)
+            .values(available=True, available_since=world.clock() - timedelta(hours=1))
+        )
+        await session.commit()
+
+    await detect(world)
+
+    [row] = [row for row in await problems(world) if row.title_id == title.id]
+    assert (row.kind, row.state) == (ProblemKind.NOT_FOUND, ProblemState.WATCHING)
+
+
+async def test_a_requested_season_without_any_file_is_not_found(world: SyncWorld) -> None:
+    """Season 1 is there, season 2 was asked for, has aired and nothing turned up."""
+    now = world.clock()
+    seasons = [
+        {
+            "season": number,
+            "monitored": True,
+            "files": files,
+            "episodes": 8,
+            "total": 8,
+            "previous_airing": (now - timedelta(days=3)).isoformat(),
+        }
+        for number, files in ((1, 8), (2, 0))
+    ]
+    async with world.session_factory() as session:
+        connections = {
+            connection.kind: connection.id
+            for connection in (await session.scalars(select(Connection))).all()
+        }
+        title = Title(
+            kind=TitleKind.SERIES,
+            tmdb_id=999_001,
+            name="Die Serie",
+            sort_name="die serie",
+            status=TitleStatus.PARTIAL,
+        )
+        session.add(title)
+        await session.flush()
+        session.add(
+            TitleInstance(
+                title_id=title.id,
+                connection_id=connections[ServiceKind.SONARR],
+                service_id=999,
+                monitored=True,
+                has_file=True,
+                episode_file_count=8,
+                episode_count=16,
+                seasons=seasons,
+                added_at=now - timedelta(days=30),
+            )
+        )
+        session.add(
+            TitleRequest(
+                title_id=title.id,
+                connection_id=connections[ServiceKind.SEERR],
+                service_id=999,
+                status="approved",
+                seasons=[2],
+                requested_at=now - timedelta(days=5),
+                changed_at=now - timedelta(days=5),
+            )
+        )
+        await session.commit()
+
+    await detect(world)
+
+    [row] = [row for row in await problems(world) if row.title_id == title.id]
+    assert (row.kind, row.state) == (ProblemKind.NOT_FOUND, ProblemState.OPEN)
+    assert (row.data["seasons"], row.data["partial"]) == ([2], True)
+    [event] = [e for e in await problem_events(world) if e.title_id == title.id]
+    assert event.message == (
+        "Für Staffel 2 von „Die Serie“ (Serie) hat Sonarr seit 3 Tagen nichts gefunden."
+    )
+
+
+async def in_jellyfin(world: SyncWorld, name: str, seasons: dict[str, int]) -> None:
+    title = await world.title(name)
+    async with world.session_factory() as session:
+        await session.execute(
+            update(LibraryItem)
+            .where(LibraryItem.title_id == title.id)
+            .values(seasons=seasons, episode_count=sum(seasons.values()))
+        )
+        await session.commit()
+
+
+async def imported(world: SyncWorld, name: str, season: int) -> None:
+    title = await world.title(name)
+    async with world.session_factory() as session:
+        session.add(
+            Event(event_type="title.imported", title_id=title.id, data={"seasons": [season]})
+        )
+        await session.commit()
+
+
+async def test_a_new_episode_that_does_not_reach_jellyfin_is_an_intervention(
+    world: SyncWorld,
+) -> None:
+    await in_jellyfin(world, "Dark", {"1": 10, "2": 8, "3": 7})  # Sonarr has 8 of season 3
+    await imported(world, "Dark", 3)
+    dark = await world.title("Dark")
+
+    await detect(world)
+
+    row = next(r for r in await problems(world) if r.title_id == dark.id)
+    assert (row.kind, row.state) == (ProblemKind.NOT_IN_JELLYFIN, ProblemState.WATCHING)
+
+    world.clock.advance(minutes=31)
+    await detect(world)
+
+    row = next(r for r in await problems(world) if r.title_id == dark.id)
+    assert (row.state, row.data["seasons"], row.data["missing"]) == (ProblemState.OPEN, [3], 1)
+    assert store.options(row) == (Option.SCAN_LIBRARY,)
+    [event] = [e for e in await problem_events(world) if e.title_id == dark.id]
+    assert event.message is not None
+    assert event.message.startswith("Eine Folge von „Dark“")
+
+    await in_jellyfin(world, "Dark", {"1": 10, "2": 8, "3": 8})
+    changes = await detect(world)
+
+    assert row.id in changes.resolved
+
+
+@pytest.mark.parametrize(
+    ("seasons", "season"),
+    [
+        ({"1": 10, "2": 8, "3": 7}, None),  # no import on record: it was like this already
+        ({"1": 18, "3": 8}, 2),  # all there, only numbered differently
+    ],
+)
+async def test_a_series_jellyfin_merely_counts_differently_is_left_alone(
+    world: SyncWorld, seasons: dict[str, int], season: int | None
+) -> None:
+    await in_jellyfin(world, "Dark", seasons)
+    if season is not None:
+        await imported(world, "Dark", season)
+    dark = await world.title("Dark")
+
+    await detect(world)
+
+    assert not [r for r in await problems(world) if r.title_id == dark.id]
 
 
 async def test_a_download_without_data_is_opened_after_the_setting(world: SyncWorld) -> None:

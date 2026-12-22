@@ -44,15 +44,20 @@ class Option(StrEnum):
     """Have Bazarr search the missing subtitles again."""
     PICK_SUBTITLES = "pick_subtitles"
     """See what the subtitle providers have for a film and load one."""
+    RESOLVE_ISSUE = "resolve_issue"
+    """Mark the reported problem as resolved in Seerr."""
+    COMMENT = "comment"
+    """Answer the report in Seerr."""
     CHECK_SERVICE = "check_service"
     """Check the connection to the service again now."""
     TEST_INDEXER = "test_indexer"
     """Have Prowlarr test the blocked indexer now."""
 
 
-CHANGES_NOTHING = frozenset({Option.WAIT, Option.CHECK_SERVICE})
-"""Options that change nothing in a service: no ``action.*`` event, no "being done". (The test
-of an indexer does: a passed test lifts the block, a failed one makes it longer.)"""
+CHANGES_NOTHING = frozenset({Option.WAIT, Option.CHECK_SERVICE, Option.COMMENT})
+"""Options after which nothing is "being done": the card keeps its buttons. An answer to a
+report changes Seerr (and stands in the history), but nothing follows from it. (The test of an
+indexer is not one of them: a passed test lifts the block, a failed one makes it longer.)"""
 
 _BY_KIND: dict[ProblemKind, tuple[Option, ...]] = {
     ProblemKind.IMPORT_BLOCKED: (
@@ -78,8 +83,18 @@ _BY_KIND: dict[ProblemKind, tuple[Option, ...]] = {
     ProblemKind.REQUEST_FAILED: (Option.RETRY_REQUEST,),
     ProblemKind.NOT_IN_JELLYFIN: (Option.SCAN_LIBRARY,),
     ProblemKind.SUBTITLES_MISSING: (Option.SEARCH_SUBTITLES, Option.PICK_SUBTITLES),
+    ProblemKind.REPORT: (
+        Option.PICK_RELEASE,
+        Option.SEARCH_SUBTITLES,
+        Option.PICK_SUBTITLES,
+        Option.RESOLVE_ISSUE,
+        Option.COMMENT,
+        Option.SEARCH,
+    ),
     ProblemKind.SERVICE: (Option.CHECK_SERVICE, Option.TEST_INDEXER),
 }
+
+_SUBTITLE_OPTIONS = frozenset({Option.SEARCH_SUBTITLES, Option.PICK_SUBTITLES})
 
 _NEEDS_TITLE = frozenset(
     {
@@ -99,13 +114,24 @@ def options_for(kind: ProblemKind, data: Mapping[str, Any]) -> tuple[Option, ...
 
     ``data`` is the intervention's: a download Radarr or Sonarr cannot match has no film to
     import it as, a series has no subtitles to pick by hand (that goes per episode, in Bazarr),
-    a service problem has an option only if it is about a connection or an indexer.
+    a service problem has an option only if it is about a connection or an indexer. A report
+    about subtitles offers Bazarr's options, any other one Radarr's or Sonarr's; a whole
+    series has no release to pick (that goes per season).
     """
     matched = data.get("item_id") is not None
+    subtitles = data.get("issue_type") == "subtitles"
     found: list[Option] = []
     for option in _BY_KIND[kind]:
         if option in _NEEDS_TITLE and not matched:
             continue
+        if kind is ProblemKind.REPORT:
+            if option in _SUBTITLE_OPTIONS and not subtitles:
+                continue
+            if option in (Option.PICK_RELEASE, Option.SEARCH) and subtitles:
+                continue
+            whole_series = data.get("title_kind") == "series" and not data.get("seasons")
+            if option is Option.PICK_RELEASE and whole_series:
+                continue
         if option is Option.PICK_SUBTITLES and data.get("title_kind") != "movie":
             continue
         if option is Option.CHECK_SERVICE and data.get("subject") != "connection":

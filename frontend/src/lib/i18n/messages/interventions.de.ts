@@ -27,6 +27,7 @@ const messages = {
 	'interventions.kind.request_failed': 'Anfrage fehlgeschlagen',
 	'interventions.kind.not_in_jellyfin': 'Nicht in Jellyfin',
 	'interventions.kind.subtitles_missing': 'Untertitel fehlen',
+	'interventions.kind.report': 'Problem gemeldet',
 	'interventions.kind.service': 'Dienst gestört',
 
 	'interventions.state.snoozed': 'Zurückgestellt bis {time}',
@@ -57,6 +58,8 @@ const messages = {
 	'interventions.option.scan_library': 'Jellyfin scannen lassen',
 	'interventions.option.search_subtitles': 'Untertitel neu suchen',
 	'interventions.option.pick_subtitles': 'Untertitel selbst wählen',
+	'interventions.option.resolve_issue': 'Als erledigt melden',
+	'interventions.option.comment': 'Antworten',
 	'interventions.option.check_service': 'Verbindung prüfen',
 	'interventions.option.test_indexer': 'Indexer testen',
 
@@ -65,9 +68,9 @@ const messages = {
 	'interventions.hint.retry_import':
 		'Radarr oder Sonarr sehen sich die fertigen Downloads jetzt noch einmal an.',
 	'interventions.hint.other_release':
-		'Zeigt die Treffer der Suche. Ein Download des Titels, der noch läuft, wird vorher entfernt und gesperrt.',
+		'Zeigt die Treffer der Suche. Ein Download des Titels, der noch läuft, wird vorher entfernt, seine Daten gelöscht und sein Release gesperrt.',
 	'interventions.hint.blocklist_search':
-		'Entfernt den Download, sperrt sein Release und lässt Radarr oder Sonarr ein anderes suchen.',
+		'Entfernt den Download samt seinen Daten, sperrt sein Release und lässt Radarr oder Sonarr ein anderes suchen.',
 	'interventions.hint.remove':
 		'Nimmt den Download aus der Warteschlange und aus dem Download-Programm, sonst nichts.',
 	'interventions.hint.wait': 'Stellt den Eingriff für eine Stunde zurück.',
@@ -81,6 +84,8 @@ const messages = {
 	'interventions.hint.search_subtitles': 'Bazarr sucht die fehlenden Untertitel noch einmal.',
 	'interventions.hint.pick_subtitles':
 		'Zeigt, was die Anbieter für den Film haben. Du lädst einen davon.',
+	'interventions.hint.resolve_issue': 'Setzt die Meldung in Seerr auf erledigt.',
+	'interventions.hint.comment': 'Schreibt in Seerr eine Antwort unter die Meldung.',
 	'interventions.hint.check_service': 'Filmarr fragt den Dienst jetzt noch einmal.',
 	'interventions.hint.test_indexer': 'Prowlarr testet den Indexer. Klappt es, ist die Sperre weg.',
 
@@ -97,20 +102,24 @@ const messages = {
 	'interventions.confirm.removeAny': 'Der Download wird entfernt, seine Daten gelöscht.',
 	'interventions.confirm.removeNow': 'Jetzt entfernen',
 	'interventions.confirm.blocklist_search':
-		'Der Download „{release}“ wird entfernt und sein Release gesperrt. Danach sucht {service} ein anderes.',
+		'Der Download „{release}“ wird entfernt, seine Daten gelöscht und sein Release gesperrt. Danach sucht {service} ein anderes.',
 	'interventions.confirm.blocklistAny':
-		'Der Download wird entfernt und sein Release gesperrt. Danach wird ein anderes gesucht.',
+		'Der Download wird entfernt, seine Daten gelöscht und sein Release gesperrt. Danach wird ein anderes gesucht.',
 	'interventions.confirm.blocklistNow': 'Sperren und neu suchen',
 
 	'interventions.decline.reason': 'Grund (steht im Verlauf von Filmarr)',
 	'interventions.decline.placeholder': 'Zum Beispiel: haben wir schon',
 	'interventions.decline.now': 'Jetzt ablehnen',
 
+	'interventions.comment.label': 'Antwort (steht in Seerr)',
+	'interventions.comment.placeholder': 'Zum Beispiel: wird neu geladen',
+	'interventions.comment.now': 'Antwort senden',
+
 	'interventions.releases.title': 'Treffer der Suche',
 	'interventions.releases.searching': 'Die Indexer werden gefragt, das dauert etwas …',
 	'interventions.releases.none': 'Die Suche hat nichts gefunden.',
 	'interventions.releases.replaces':
-		'Vorher wird entfernt und gesperrt: {releases}. Erst dann lädt das gewählte Release.',
+		'Vorher wird entfernt, samt Daten gelöscht und gesperrt: {releases}. Erst dann lädt das gewählte Release.',
 	'interventions.releases.replacesNothing':
 		'Es läuft kein Download des Titels, nichts wird ersetzt.',
 	'interventions.releases.season': 'Staffel',
@@ -133,6 +142,9 @@ const messages = {
 	'interventions.import.as': 'als {target}',
 	'interventions.import.skipped': 'bleibt liegen',
 	'interventions.import.run': 'Diese Dateien importieren',
+	'interventions.import.replaces':
+		'Ersetzt die vorhandene Datei ({file}), auch wenn sie besser ist.',
+	'interventions.import.replace': 'Vorhandenes ersetzen und importieren',
 
 	'interventions.subtitles.title': 'Untertitel der Anbieter',
 	'interventions.subtitles.searching': 'Die Anbieter werden gefragt, das dauert etwas …',
@@ -163,7 +175,7 @@ const messages = {
 		'Der Dienst lässt Filmarr nicht herein. Prüfe den API-Schlüssel in den Verbindungen.',
 	'interventions.failure.unreachable': 'Der Dienst ist gerade nicht erreichbar.',
 	'interventions.failure.removed':
-		'Der alte Download ist entfernt und gesperrt, das neue Release kam aber nicht an. Wähl ein anderes oder such neu.',
+		'Der alte Download ist mit seinen Daten gelöscht und gesperrt, das neue Release kam aber nicht an. Wähl ein anderes oder such neu.',
 	'interventions.failure.other': 'Das ging nicht durch. Versuch es gleich noch einmal.',
 
 	'interventions.failure.confirm_required': 'Das Entfernen von Downloads muss bestätigt werden.',
@@ -191,7 +203,7 @@ const messages = {
 	'interventions.bulk.confirm.remove':
 		'Diese Downloads werden aus Radarr oder Sonarr und aus dem Download-Programm entfernt, ihre Daten gelöscht. Betroffen: {count}.',
 	'interventions.bulk.confirm.blocklist_search':
-		'Diese Downloads werden entfernt und ihre Releases gesperrt, danach suchen Radarr und Sonarr jeweils ein anderes. Betroffen: {count}.',
+		'Diese Downloads werden entfernt, ihre Daten gelöscht und ihre Releases gesperrt, danach suchen Radarr und Sonarr jeweils ein anderes. Betroffen: {count}.',
 	'interventions.bulk.confirm.others': 'und weitere: {count}',
 	'interventions.bulk.confirm.unmatched':
 		'Darunter Downloads ohne Titel: {count}. Radarr und Sonarr können sie keinem Film und keiner Serie zuordnen, es können Downloads einer anderen App sein, etwa Hörbücher von AudioARR. Ich habe geprüft: keiner davon gehört zu einer anderen App.',
@@ -215,6 +227,8 @@ const messages = {
 	'interventions.event.action.subtitles_searched': 'Untertitel neu gesucht',
 	'interventions.event.action.subtitle_downloaded': 'Untertitel von Hand geladen',
 	'interventions.event.action.indexer_tested': 'Indexer getestet',
+	'interventions.event.action.issue_commented': 'Auf eine Problemmeldung geantwortet',
+	'interventions.event.action.issue_resolved': 'Problemmeldung als erledigt markiert',
 	'interventions.event.action.request_retried': 'Anfrage neu übergeben',
 	'interventions.event.action.request_approved': 'Anfrage freigegeben',
 	'interventions.event.action.request_declined': 'Anfrage abgelehnt',
@@ -241,19 +255,25 @@ const messages = {
 	'interventions.settings.notInJellyfin': 'Nicht in Jellyfin nach (Minuten)',
 	'interventions.settings.notInJellyfin.hint':
 		'Ein importierter Titel, den Jellyfin nicht zeigt, wird nach dieser Zeit zum Eingriff.',
+	'interventions.subtitles.open': 'Betroffene Titel auf der Seite „Untertitel“',
 	'interventions.settings.subtitles': 'Untertitel fehlen seit (Stunden)',
 	'interventions.settings.subtitles.hint':
-		'Findet Bazarr so lange keinen Untertitel, wird es zum Eingriff.',
+		'Findet Bazarr so lange keine Untertitel, wird es zu einem Eingriff für alle betroffenen Titel zusammen. 0: nie.',
 	'interventions.settings.disk': 'Mindestens frei (GB)',
 	'interventions.settings.disk.hint':
 		'Hat ein Stammordner von Radarr oder Sonarr weniger Platz, wird es zum Eingriff. 0: nie.',
 	'interventions.settings.heal.heading': 'Hängende Downloads',
 	'interventions.settings.heal': 'Hängende Downloads selbst ersetzen',
 	'interventions.settings.heal.hint':
-		'Steht ein Download zu lange, entfernt Filmarr ihn, sperrt das Release und lässt Radarr oder Sonarr ein anderes suchen. Du bekommst eine Meldung. Aus, bis du es einschaltest.',
+		'Steht ein Download zu lange, entfernt Filmarr ihn samt seinen Daten, sperrt das Release und lässt Radarr oder Sonarr ein anderes suchen. Du bekommst eine Meldung. Aus, bis du es einschaltest.',
 	'interventions.settings.healAfter': 'Ersetzen nach (Stunden)',
 	'interventions.settings.healAfter.hint':
-		'So lange muss ein Download ohne Fortschritt stehen, gerechnet ab dem Eingriff „Download steht“. Nach einem Ausfall eines Download-Clients beginnt die Zeit neu.'
+		'So lange muss ein Download ohne Fortschritt stehen, gerechnet ab dem Eingriff „Download steht“. Nach einem Ausfall eines Download-Clients beginnt die Zeit neu.',
+
+	'job.problems.detect': 'Eingriffe erkennen',
+	'job.problems.services': 'Eingriffe: die Dienste befragen',
+	'job.problems.scan': 'Den Scan von Jellyfin verfolgen',
+	'job.problems.reports': 'Gemeldete Probleme aus Seerr lesen'
 };
 
 export default messages;

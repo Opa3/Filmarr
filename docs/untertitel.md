@@ -27,8 +27,8 @@ sie nennt.
 | Treffer der Anbieter | Bazarrs manuelle Suche | live, kann bis drei Minuten dauern |
 
 „Seit“ ist der Zeitpunkt, an dem Filmarr die Lücke zum ersten Mal gesehen hat, nicht der, an dem
-die Datei kam. Ein offener Eingriff „Untertitel fehlen“ ([eingriffe.md](eingriffe.md)) steht an
-der Zeile und führt dorthin.
+die Datei kam. Die Eingriffe nennen fehlende Untertitel nur zusammen, als **einen** Eingriff mit
+Zahl und Sprachen ([eingriffe.md](eingriffe.md)), der auf diese Seite führt.
 
 ## Aufträge
 
@@ -66,10 +66,8 @@ Fehler kommen mit einem Code zurück (`detail.code`), die Seite sagt sie in ihre
 
 ## Gemeinsam mit den Eingriffen
 
-Die Möglichkeiten „Erneut suchen“ und „Von Hand wählen“ des Eingriffs „Untertitel fehlen“
-(FP-14) und die Seite benutzen denselben Kern: `core/subtitles/desk.py` (`SubtitleDesk`) spricht
-mit Bazarr, übersetzt seine Fehler und merkt sich Treffer. Der Eingriff verhält sich wie vorher;
-seine Treffer und die der Seite sind getrennt.
+Die Seite und die Eingriffe benutzen denselben Kern: `core/subtitles/desk.py` (`SubtitleDesk`)
+spricht mit Bazarr, übersetzt seine Fehler und merkt sich Treffer.
 
 Die Seite schreibt dieselben Ereignisse wie die Eingriffe, ohne `problem_id`:
 
@@ -87,7 +85,7 @@ führt nach `/subtitles`.
 
 Fehlt einem Titel etwas, hat seine Seite die Karte „Untertitel“ (`lib/subtitles/TitleSubtitles.svelte`)
 mit denselben Angaben und Knöpfen wie eine Zeile der Seite (`GapBody.svelte`): fehlende Sprachen,
-seit wann, Folgen je Staffel, offener Eingriff, suchen, nur eine Sprache, selbst wählen, Folgen
+seit wann, Folgen je Staffel, suchen, nur eine Sprache, selbst wählen, Folgen
 zeigen. Fehlt nichts, gibt es die Karte nicht; die Spur zeigt dann den Schritt „Untertitel“ als
 erledigt. Läuft der Schritt noch, nennt die Spur jetzt seit wann (seit Bazarr zum ersten Mal
 etwas vermisst hat). Die Karte ersetzt die Zeile „Untertitel fehlen: de, en:forced“ der Fakten.

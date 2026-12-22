@@ -11,8 +11,6 @@
 	import { formatDateTime, formatRelative } from '#lib/format.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
 	import type { Text } from '#lib/i18n/translate.ts';
-	import { resolve } from '$app/paths';
-	import { TriangleAlert } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { bazarrLink } from './filters.ts';
 	import HitPicker from './HitPicker.svelte';
@@ -92,14 +90,6 @@
 				{#each gap.seasons as season (season.season)}
 					<span>{t('subtitles.season', { season: season.season, count: season.episodes })}</span>
 				{/each}
-				{#if gap.problem_id !== null}
-					<a
-						href="{resolve('/problems')}#intervention-{gap.problem_id}"
-						class="inline-flex items-center gap-1 font-semibold text-warn hover:underline"
-					>
-						<TriangleAlert class="size-3" aria-hidden="true" />{t('subtitles.intervention')}</a
-					>
-				{/if}
 			</span>
 			{#if !gap.title}
 				<span class="text-xs text-fg-muted">{t('subtitles.unknownTitle')}</span>

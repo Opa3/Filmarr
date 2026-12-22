@@ -103,7 +103,10 @@ const messages = {
 		'Geschätzt aus den Listenpreisen der Claude API, bei OpenRouter die gemeldeten Kosten. Andere Anbieter zählen nicht mit, dort begrenzt nur die Tokengrenze. Leer: keine Grenze.',
 	'ai.settings.maxOutputTokens': 'Ausgabe-Tokens pro Antwort höchstens',
 	'ai.settings.maxOutputTokensHelp':
-		'Das Nachdenken des Modells zählt mit. Wird eine Antwort abgeschnitten, hier erhöhen.'
+		'Das Nachdenken des Modells zählt mit. Wird eine Antwort abgeschnitten, hier erhöhen.',
+
+	'job.ai.advise': 'KI: Rat zu einem Eingriff',
+	'job.ai.suggest': 'KI: Vorschläge erstellen'
 };
 
 export default messages;

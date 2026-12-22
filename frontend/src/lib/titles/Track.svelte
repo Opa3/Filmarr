@@ -4,7 +4,7 @@
 	import { formatDateTime, formatRelative } from '#lib/format.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
 	import { Check, Minus, X } from '@lucide/svelte';
-	import { problemTone, stageLabel, stepStateLabel } from './status.ts';
+	import { problemTone, stageLabel, stepLabel } from './status.ts';
 
 	/**
 	 * The track of a title: request, approval, release, download, import, Jellyfin, subtitles.
@@ -29,7 +29,7 @@
 	}
 	function wordOf(step: Step): string {
 		const word = t(
-			step.state === 'current' && stuck ? 'titles.step.stuck' : stepStateLabel[step.state]
+			step.state === 'current' && stuck ? 'titles.step.stuck' : stepLabel(step.stage, step.state)
 		);
 		if (step.total === null || step.total <= 0) return word;
 		return `${word} · ${t('titles.step.count', { done: step.done ?? 0, total: step.total })}`;

@@ -1,7 +1,6 @@
 """The page "Untertitel" through the API (FP-16): what is missing, the providers, searching
 and loading by hand."""
 
-from datetime import timedelta
 from typing import Any
 
 import httpx
@@ -11,10 +10,8 @@ from sqlalchemy import select
 
 from filmarr.api.v1 import subtitles as subtitles_api
 from filmarr.core.subtitles.orders import Subtitles
-from filmarr.db.base import utcnow
 from filmarr.db.models.events import Event
 from filmarr.db.models.jobs import Job
-from filmarr.db.models.problems import Problem, ProblemKind, ProblemState
 from filmarr.integrations.base import ServiceKind
 from filmarr.integrations.subtitles.base import SubtitleCandidate
 from tests.subtitles.fakes import GERMAN, FakeServices
@@ -50,32 +47,16 @@ async def get(client: httpx.AsyncClient, path: str, **params: Any) -> Any:
 
 
 async def test_what_is_missing_comes_longest_first_with_its_title(
-    client: httpx.AsyncClient, stopped: FastAPI, library: Library
+    client: httpx.AsyncClient, library: Library
 ) -> None:
-    async with stopped.state.session_factory() as session:
-        problem = Problem(
-            key=f"subtitles:{library.film}",
-            kind=ProblemKind.SUBTITLES_MISSING,
-            state=ProblemState.OPEN,
-            title_id=library.film,
-            data={},
-            since=utcnow() - timedelta(days=3),
-            opened_at=utcnow(),
-            seen_at=utcnow(),
-        )
-        session.add(problem)
-        await session.commit()
-
     page = await get(client, "")
 
     assert [item["name"] for item in page["items"]] == ["Shōgun", "Fallen Leaves", "Home Video"]
-    shogun, leaves, home = page["items"]
+    shogun, _, home = page["items"]
     assert (shogun["kind"], shogun["service_id"], shogun["episodes_missing"]) == ("series", 3, 4)
     assert shogun["seasons"] == [{"season": 1, "episodes": 3}, {"season": 2, "episodes": 1}]
     assert shogun["title"]["id"] == library.series
     assert shogun["title"]["poster"].endswith("/poster")
-    assert leaves["problem_id"] == problem.id
-    assert shogun["problem_id"] is None
     assert home["title"] is None
     assert (page["total"], page["movies"], page["series"], page["episodes"]) == (3, 2, 1, 4)
     assert page["languages"] == [

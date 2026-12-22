@@ -27,7 +27,6 @@ export interface SubtitleGap {
 	seasons: SeasonGap[];
 	since: string;
 	/** The open intervention "subtitles missing" of the title. */
-	problem_id: number | null;
 }
 
 export interface BazarrConnection {

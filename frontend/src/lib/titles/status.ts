@@ -82,6 +82,21 @@ export const stepStateLabel: Record<StepState, MessageKey> = {
 	failed: 'titles.step.failed'
 };
 
+/** The word of the step a title is at, where "running" would claim that something happens:
+ * it may wait for a person, or just not be there. */
+const currentLabel: Partial<Record<TrackStage, MessageKey>> = {
+	approved: 'titles.step.waitingApproval',
+	found: 'titles.step.searching',
+	downloading: 'titles.step.loading',
+	imported: 'titles.step.importing',
+	available: 'titles.step.notInJellyfin',
+	subtitles: 'titles.step.subtitlesMissing'
+};
+
+export function stepLabel(stage: TrackStage, state: StepState): MessageKey {
+	return (state === 'current' && currentLabel[stage]) || stepStateLabel[state];
+}
+
 export const kindLabel: Record<TitleKind, MessageKey> = {
 	movie: 'titles.kind.movie',
 	series: 'titles.kind.series'

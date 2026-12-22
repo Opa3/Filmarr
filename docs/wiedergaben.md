@@ -120,6 +120,12 @@ Serien mit Dateien, die lange niemand geschaut hat, mit dem Platz, den sie beleg
 gehört auch, was nur Jellyfin hat („Nur in Jellyfin“, `only_in_jellyfin`). Hier wird
 nichts gelöscht; die Liste ist die Grundlage für die Bereinigung (FP-21).
 
+**Nicht in Jellyfin gefunden** (`in_jellyfin: false`): Hat Radarr oder Sonarr Dateien, Filmarr
+aber keinen passenden Eintrag in Jellyfin (andere oder fehlende Kennung, Bibliothek nicht
+eingelesen) und keine Wiedergabe, dann weiß niemand, ob es angeschaut wurde. Die Zeile sagt das
+statt „Nie angeschaut“, der Filter „Nie angeschaut“ lässt sie weg, und die Bereinigung schlägt
+sie nicht vor.
+
 Je Zeile: Größe, wann zuletzt angeschaut und von wem (oder „Nie angeschaut“), wann
 hinzugefügt, wer es in Seerr gewünscht hat, bei Serien die Zahl der Folgen mit Datei. Oben steht,
 wie viele Treffer es sind und wie viel Platz alle zusammen belegen, nicht nur die geladenen.
@@ -129,7 +135,7 @@ Alle Filter lassen sich kombinieren und stehen in der Adresse:
 | Filter | Adresse | Bedeutung |
 | --- | --- | --- |
 | Nicht angeschaut seit | `idle=2m` | Seit so vielen Tagen (`d`), Wochen (`w`) oder Monaten (`m`) nicht angeschaut, nie angeschaut eingeschlossen |
-| Nie angeschaut | `never=1` | Nur, was nie jemand angefangen hat |
+| Nie angeschaut | `never=1` | Nur, was nie jemand angefangen hat; ohne „Nicht in Jellyfin gefunden“ |
 | Person | `by=<Kennung>` | Nur die Wiedergaben dieses Kontos zählen („hat Anna seit zwei Monaten nicht geschaut“); ohne: jede Wiedergabe |
 | Art | `kind=movie`, `kind=series` | Nur Filme oder nur Serien |
 | Hinzugefügt vor mehr als | `added=6m` | Länger als so lange da (bei Filmen seit die Datei da ist, laut Radarr oder früher laut Jellyfin; bei Serien seit sie in Sonarr ist) |

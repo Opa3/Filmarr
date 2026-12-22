@@ -38,7 +38,6 @@ const messages = {
 	'subtitles.episodesMissing': 'Folgen mit Lücken: {count}',
 	'subtitles.season': 'Staffel {season}: {count}',
 	'subtitles.unknownTitle': 'Filmarr kennt den Titel nicht, nur Bazarr.',
-	'subtitles.intervention': 'Eingriff offen',
 	'subtitles.action.search': 'Fehlende suchen',
 	'subtitles.action.search.hint': 'Bazarr sucht alle fehlenden Untertitel und lädt die besten.',
 	'subtitles.action.pick': 'Selbst wählen',

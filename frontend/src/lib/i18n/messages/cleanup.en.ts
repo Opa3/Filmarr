@@ -58,6 +58,18 @@ const messages: Record<keyof typeof de, string> = {
 	'cleanup.delete.planSeason':
 		'Sonarr stops monitoring season {season} of “{name}” and deletes its files from disk ({count}, {size}). The series and its other seasons stay.',
 
+	'cleanup.unknown':
+		'Not found in Jellyfin: {count}. Filmarr does not know whether any of it was watched, so it suggests none of it.',
+
+	'cleanup.paused.title': 'Suggestions paused',
+	'cleanup.paused.off':
+		'“Write down playbacks” is off. Filmarr does not know what has been watched since, so it suggests nothing to delete.',
+	'cleanup.paused.stale':
+		'What has been watched in Jellyfin could last be read {time}. Filmarr suggests nothing to delete from data that old.',
+	'cleanup.paused.never':
+		'Filmarr has not read yet what has been watched in Jellyfin. The suggestions come once that works.',
+	'cleanup.paused.settings': 'To the settings for playbacks',
+
 	'cleanup.empty.title': 'Nothing to clean up',
 	'cleanup.empty.movie': 'No film meets the rules',
 	'cleanup.empty.series': 'No series meets the rules',

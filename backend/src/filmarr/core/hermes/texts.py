@@ -223,8 +223,10 @@ _DE: dict[str, str] = {
     "option.import": "die Dateien trotzdem importieren",
     "option.retry_import": "den Import erneut prüfen lassen",
     "option.other_release": "ein anderes Release laden",
-    "option.blocklist_search": "das Release sperren und ein anderes suchen lassen",
-    "option.remove": "den Download entfernen",
+    "option.blocklist_search": (
+        "das Release sperren, die geladenen Daten löschen und ein anderes suchen lassen"
+    ),
+    "option.remove": "den Download samt Daten entfernen",
     "option.wait": "noch eine Stunde warten",
     "option.search": "erneut suchen lassen",
     "option.pick_release": "die gefundenen Releases ansehen und eins trotzdem laden",
@@ -236,6 +238,8 @@ _DE: dict[str, str] = {
     "option.pick_subtitles": "Untertitel von Hand wählen (nur in Filmarr)",
     "option.check_service": "die Verbindung erneut prüfen",
     "option.test_indexer": "den Indexer erneut testen lassen",
+    "option.resolve_issue": "die Meldung als erledigt markieren (nur in Filmarr)",
+    "option.comment": "auf die Meldung antworten (nur in Filmarr)",
     "releases.none": "{service} hat für {title}{scope} kein Release gefunden.",
     "releases.found": (
         "{service} hat für {title}{scope} {count} Releases gefunden, {approved} davon würde es "
@@ -253,6 +257,7 @@ _DE: dict[str, str] = {
     "import.none": "In dem Download liegt keine Datei, die {service} importieren könnte.",
     "import.takes": "Importiert würde: {files}.",
     "import.leaves": "Liegen bliebe: {files}.",
+    "import.replaces": "Ersetzt würde die vorhandene Datei: {files}.",
     "import.file": "{name} ({size})",
     "import.file_as": "{name} ({size}) als {target}",
     "files.one": "1 Datei",
@@ -583,8 +588,10 @@ _EN: dict[str, str] = {
     "option.import": "import the files anyway",
     "option.retry_import": "have the import checked again",
     "option.other_release": "load another release",
-    "option.blocklist_search": "block the release and have another one searched",
-    "option.remove": "remove the download",
+    "option.blocklist_search": (
+        "block the release, delete the downloaded data and have another one searched"
+    ),
+    "option.remove": "remove the download and its data",
     "option.wait": "wait another hour",
     "option.search": "have it searched again",
     "option.pick_release": "look at the releases found and load one anyway",
@@ -596,6 +603,8 @@ _EN: dict[str, str] = {
     "option.pick_subtitles": "pick subtitles by hand (only in Filmarr)",
     "option.check_service": "check the connection again",
     "option.test_indexer": "have the indexer tested again",
+    "option.resolve_issue": "mark the report as resolved (only in Filmarr)",
+    "option.comment": "answer the report (only in Filmarr)",
     "releases.none": "{service} found no release for {title}{scope}.",
     "releases.found": (
         "{service} found {count} releases for {title}{scope}, it would take {approved} of them "
@@ -613,6 +622,7 @@ _EN: dict[str, str] = {
     "import.none": "The download holds no file {service} could import.",
     "import.takes": "It would import: {files}.",
     "import.leaves": "It would leave: {files}.",
+    "import.replaces": "It would replace the existing file: {files}.",
     "import.file": "{name} ({size})",
     "import.file_as": "{name} ({size}) as {target}",
     "files.one": "1 file",

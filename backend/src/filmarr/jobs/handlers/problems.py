@@ -7,6 +7,8 @@ the stuck downloads that are due (``core/problems/heal.py``). ``problems.service
 Sonarr, Prowlarr and Bazarr for their health, the free space and blocked indexers, every ten
 minutes. It also reads the free space of SABnzbd and qBittorrent and keeps the whole round for
 the page "System" (``core/system/readings.py``), so that page asks no service itself.
+``problems.reports`` reads the problems people reported in Seerr, every ten minutes and when
+Seerr's webhook tells of one (``core/problems/reports.py``).
 ``problems.scan`` follows the scan of Jellyfin somebody asked for until it is over and then
 reads Jellyfin's library at once (``core/problems/scan.py``).
 
@@ -26,6 +28,7 @@ from filmarr.core.problems.actions import Actions
 from filmarr.core.problems.deletion import Deletions
 from filmarr.core.problems.downloads import DownloadSwitch
 from filmarr.core.problems.heal import heal_stalled
+from filmarr.core.problems.reports import detect_reports
 from filmarr.core.problems.run import detect_rows, detect_services
 from filmarr.core.problems.scan import BEGINS_WITHIN
 from filmarr.core.settings.sections.problems import ProblemSettings
@@ -36,9 +39,11 @@ from filmarr.jobs.registry import JobContext, JobRegistry, JobResult, RetryLater
 DETECT = "problems.detect"
 SERVICES = "problems.services"
 SCAN = "problems.scan"
+REPORTS = "problems.reports"
 
 DETECT_EVERY = timedelta(minutes=5)
 SERVICES_EVERY = timedelta(minutes=10)
+REPORTS_EVERY = timedelta(minutes=10)
 SCAN_LOOK_EVERY = timedelta(seconds=10)
 """How often a scan of Jellyfin is looked at. An open page asks more often by itself."""
 SCAN_GIVE_UP = timedelta(hours=24)
@@ -84,6 +89,11 @@ async def ask_services_soon(context: AppContext) -> None:
     await context.jobs.enqueue(SERVICES, dedupe_key=SERVICES)
 
 
+async def ask_reports_soon(context: AppContext) -> None:
+    """Queue ``problems.reports``. Several calls in a row make one job."""
+    await context.jobs.enqueue(REPORTS, dedupe_key=REPORTS)
+
+
 async def watch_scan_soon(context: AppContext, since: datetime) -> None:
     """Queue ``problems.scan`` for the scan asked for at ``since``, unless one is watched."""
     await context.jobs.enqueue(
@@ -103,6 +113,8 @@ async def follow_up(context: AppContext, outcome: AfterAction) -> None:
     await detect_soon(context)
     if outcome.ask_services:
         await ask_services_soon(context)
+    if outcome.ask_reports:
+        await ask_reports_soon(context)
     scan_since = get_actions(context).scans.wanted_since
     if scan_since is not None:
         await watch_scan_soon(context, scan_since)
@@ -134,6 +146,12 @@ def register(registry: JobRegistry, context: AppContext) -> None:
             context.session_factory, readings, settings, now=readings.at
         )
         return {**changes.summary(), "not_asked": sorted(errors)}
+
+    async def reports(job: JobContext) -> JobResult:
+        changes, error = await detect_reports(
+            context.session_factory, get_connections(context), now=utcnow()
+        )
+        return {**changes.summary(), "not_asked": [error] if error else []}
 
     async def scan(job: JobContext) -> JobResult:
         # Imported here: the sync asks for ``detect_soon`` of this module after every run.
@@ -175,5 +193,7 @@ def register(registry: JobRegistry, context: AppContext) -> None:
         SERVICES, services, max_attempts=1, concurrency=1, timeout=timedelta(minutes=10)
     )
     registry.register(SCAN, scan, max_attempts=3, concurrency=1, timeout=timedelta(minutes=10))
+    registry.register(REPORTS, reports, max_attempts=1, concurrency=1, timeout=timedelta(minutes=5))
     registry.add_recurring(DETECT, DETECT, every=DETECT_EVERY, run_at_start=True)
     registry.add_recurring(SERVICES, SERVICES, every=SERVICES_EVERY, run_at_start=True)
+    registry.add_recurring(REPORTS, REPORTS, every=REPORTS_EVERY, run_at_start=True)

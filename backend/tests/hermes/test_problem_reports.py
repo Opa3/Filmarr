@@ -169,8 +169,8 @@ async def test_with_decisions_allowed_every_title_is_reported_not_only_followed_
     assert report["decision"]["decision_id"] == failed
     assert report["text"].startswith(
         "Der Download von „Oppenheimer“ (Film, 2023) ist fehlgeschlagen. Möglich: das Release "
-        "sperren und ein anderes suchen lassen, ein anderes Release laden oder den Download "
-        "entfernen."
+        "sperren, die geladenen Daten löschen und ein anderes suchen lassen, ein anderes Release "
+        "laden oder den Download samt Daten entfernen."
     )
 
 

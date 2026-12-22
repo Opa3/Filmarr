@@ -39,7 +39,7 @@ export const interventionSettings: SectionDef = {
 			kind: 'number',
 			label: 'interventions.settings.subtitles',
 			help: 'interventions.settings.subtitles.hint',
-			min: 1,
+			min: 0,
 			max: 90 * 24
 		},
 		{

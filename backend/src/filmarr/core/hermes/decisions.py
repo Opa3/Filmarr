@@ -99,6 +99,7 @@ _FACTS = (
     "size_bytes",
     "seasons",
     "episodes",
+    "missing",
     "requested_by",
     "languages",
     "subject",
@@ -107,6 +108,10 @@ _FACTS = (
     "free_bytes",
     "progress",
     "reason",
+    "issue_type",
+    "reporter",
+    "season",
+    "episode",
 )
 """What of an intervention's ``data`` the agent gets: no internal IDs, no markers."""
 
@@ -128,6 +133,7 @@ type Kind = Literal[
     "request_failed",
     "not_in_jellyfin",
     "subtitles_missing",
+    "report",
     "service",
 ]
 
@@ -141,8 +147,8 @@ class ListDecisionsArgs(Args):
             "Only interventions of this kind: import_blocked (Radarr or Sonarr do not import a "
             "finished download), download_failed, stalled (a download does not go on), "
             "not_found (nothing found for a while), approval (a request waits for approval), "
-            "request_failed, not_in_jellyfin, subtitles_missing, service (a service has a "
-            "problem). Leave out for all."
+            "request_failed, not_in_jellyfin, subtitles_missing, report (somebody reported a "
+            "problem in Seerr), service (a service has a problem). Leave out for all."
         ),
     )
     limit: int = Field(default=10, ge=1, le=50, description="How many at most, oldest first.")
@@ -190,9 +196,10 @@ class RetryArgs(DecisionArgs):
     option: RetryOption = Field(
         description=(
             "Which way to try again, as get_decision names it: retry_import (Radarr or Sonarr "
-            "look at the finished download again), blocklist_search (remove the download, "
-            "block its release, search another), search (search again), retry_request (Seerr "
-            "hands the request on again), search_subtitles (Bazarr searches again), "
+            "look at the finished download again), blocklist_search (remove the download "
+            "with its data, block its release, search another), search (search again), "
+            "retry_request (Seerr hands the request on again), search_subtitles (Bazarr searches "
+            "again), "
             "check_service (check the connection again), test_indexer (Prowlarr tests the "
             "blocked indexer)."
         )
@@ -284,8 +291,9 @@ DECISION_TOOLS: tuple[ToolSpec, ...] = (
             "Have Radarr or Sonarr search the indexers now for an intervention that offers "
             "other_release or pick_release; takes up to a minute. Lists the hits with "
             "release_id, quality, size and why the service would not take one by itself. If a "
-            "download of the title is still in the queue, the answer says it is removed and "
-            "blocked before a hit is loaded: say that before the person chooses."
+            "download of the title is still in the queue, the answer says it is removed, its "
+            "data deleted and its release blocked before a hit is loaded: say that before the "
+            "person chooses."
         ),
         arguments=FindReleasesArgs,
         read_only=True,
@@ -296,8 +304,8 @@ DECISION_TOOLS: tuple[ToolSpec, ...] = (
         title="Load a release",
         description=(
             "Load the hit the person chose from find_releases (valid for 30 minutes). A "
-            "download of the title still in the queue is removed and its release blocked "
-            "first, as find_releases said."
+            "download of the title still in the queue is removed with its data and its "
+            "release blocked first, as find_releases said."
         ),
         arguments=GrabArgs,
         read_only=False,
@@ -310,7 +318,9 @@ DECISION_TOOLS: tuple[ToolSpec, ...] = (
         description=(
             "Import the files of a finished download that Radarr or Sonarr do not import by "
             "themselves (option import). With preview true it only says which files would be "
-            "imported. Only after the person chose it."
+            "imported and which existing files they replace. An import replaces the files of "
+            "the same film or episodes, even better ones: use preview first and say so before "
+            "the person chooses."
         ),
         arguments=ImportArgs,
         read_only=False,
@@ -321,7 +331,8 @@ DECISION_TOOLS: tuple[ToolSpec, ...] = (
         title="Try again",
         description=(
             "Carry out one of the options that try again, as get_decision names it (option): "
-            "look at the import again, block and search another release, search again, hand "
+            "look at the import again, block and search another release (deletes the "
+            "downloaded data), search again, hand "
             "the request on again, search subtitles, check a service, test an indexer."
         ),
         arguments=RetryArgs,
@@ -421,6 +432,8 @@ _TOOL_OF: dict[Option, tuple[str | None, dict[str, Any]]] = {
     Option.PICK_SUBTITLES: (None, {}),
     Option.CHECK_SERVICE: (RETRY_TOOL, {"option": "check_service"}),
     Option.TEST_INDEXER: (RETRY_TOOL, {"option": "test_indexer"}),
+    Option.RESOLVE_ISSUE: (None, {}),
+    Option.COMMENT: (None, {}),
 }
 """The tool and arguments of each option. ``None``: only on the page."""
 _THEN = {Option.OTHER_RELEASE: GRAB_TOOL, Option.PICK_RELEASE: GRAB_TOOL}
@@ -433,6 +446,8 @@ _SERVICE_OF = {
     Option.SEARCH_SUBTITLES: "bazarr",
     Option.PICK_SUBTITLES: "bazarr",
     Option.TEST_INDEXER: "prowlarr",
+    Option.RESOLVE_ISSUE: "seerr",
+    Option.COMMENT: "seerr",
 }
 _MANAGERS = {TitleKind.MOVIE: "Radarr", TitleKind.SERIES: "Sonarr"}
 
@@ -582,6 +597,11 @@ def _title_view(title: Title | None) -> dict[str, Any] | None:
     )
 
 
+def _quality_and_size(language: HermesLanguage, quality: str | None, size_bytes: int) -> str:
+    amount = size(language, size_bytes)
+    return f"{quality} ({amount})" if quality else amount
+
+
 def _cut(text: str) -> str:
     text = " ".join(text.split())
     return text if len(text) <= MAX_DETAIL else text[: MAX_DETAIL - 1].rstrip() + "…"
@@ -606,6 +626,9 @@ class AfterAction(Protocol):
     @property
     def ask_services(self) -> bool: ...
 
+    @property
+    def ask_reports(self) -> bool: ...
+
 
 @dataclass(frozen=True, slots=True)
 class ScanAsked:
@@ -615,6 +638,7 @@ class ScanAsked:
     sources: tuple[str, ...] = ()
     items: Mapping[Any, tuple[int, ...]] = field(default_factory=dict)
     ask_services: bool = False
+    ask_reports: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -956,6 +980,14 @@ class DecisionTools:
             sentences = [self._say("import.takes", files=listing(self._language, taken))]
         if left:
             sentences.append(self._say("import.leaves", files=listing(self._language, left)))
+        replaced = [
+            _quality_and_size(self._language, old.quality, old.size_bytes)
+            for file in files
+            if file.chosen
+            for old in file.replaces
+        ]
+        if replaced:
+            sentences.append(self._say("import.replaces", files=listing(self._language, replaced)))
         return {
             "result": "preview",
             "text": " ".join(sentences),
@@ -968,6 +1000,11 @@ class DecisionTools:
                         "target": file.target,
                         "rejections": [_cut(reason) for reason in file.rejections[:3]],
                         "chosen": file.chosen,
+                        "replaces": [
+                            compact({"quality": old.quality, "size_bytes": old.size_bytes})
+                            for old in file.replaces
+                        ]
+                        or None,
                     }
                 )
                 for file in files

@@ -17,7 +17,9 @@
 	);
 
 	const watched = $derived.by(() => {
-		if (!entry.watched) return t('unwatched.neverWatched');
+		if (!entry.watched) {
+			return t(entry.in_jellyfin ? 'unwatched.neverWatched' : 'unwatched.notInJellyfin');
+		}
 		const who = entry.last_watched_by;
 		if (entry.last_watched_at === null) {
 			return who ? t('unwatched.watchedUnknownBy', { name: who }) : t('unwatched.watchedUnknown');

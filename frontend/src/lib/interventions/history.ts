@@ -26,6 +26,8 @@ const actionEvents: Record<string, Tone> = {
 	'action.subtitles_searched': 'busy',
 	'action.subtitle_downloaded': 'busy',
 	'action.indexer_tested': 'busy',
+	'action.issue_commented': 'busy',
+	'action.issue_resolved': 'ok',
 	'action.request_retried': 'busy',
 	'action.request_approved': 'busy',
 	'action.request_declined': 'muted',

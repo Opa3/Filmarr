@@ -15,6 +15,7 @@ Each finds ``Candidate`` s, one per cause, and says which causes it looked at (`
 prefixes of the keys): only those can be found gone. ``store.apply`` turns them into rows.
 """
 
+from collections import defaultdict
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -32,10 +33,13 @@ from filmarr.core.system.readings import (
     ServiceSource,
     read_services,
 )
+from filmarr.core.titles.events import TITLE_IMPORTED
 from filmarr.core.titles.queries import QueueGroup, queue_groups
 from filmarr.db.models.connections import Connection
+from filmarr.db.models.events import Event
 from filmarr.db.models.problems import ProblemKind
 from filmarr.db.models.titles import (
+    LibraryItem,
     SubtitleState,
     Title,
     TitleInstance,
@@ -125,11 +129,13 @@ async def from_rows(
     findings.candidates += await _requests(session, titles)
     findings.candidates += await _not_found(session, titles, settings)
     if known.has(ServiceKind.JELLYFIN):
-        findings.candidates += _not_in_jellyfin(
-            titles, settings, known.connections[ServiceKind.JELLYFIN]
+        jellyfin_id = known.connections[ServiceKind.JELLYFIN]
+        findings.candidates += _not_in_jellyfin(titles, settings, jellyfin_id)
+        findings.candidates += await _episodes_not_in_jellyfin(
+            session, titles, settings, jellyfin_id, now
         )
     if known.has(ServiceKind.BAZARR):
-        findings.candidates += await _subtitles(session, titles, settings)
+        findings.candidates += await _subtitles(session, titles, settings, now)
     findings.candidates += await _connections(session)
     return findings
 
@@ -310,35 +316,59 @@ async def _requests(session: AsyncSession, titles: dict[int, Title]) -> list[Can
 async def _not_found(
     session: AsyncSession, titles: dict[int, Title], settings: ProblemSettings
 ) -> list[Candidate]:
-    """Approved titles that Radarr or Sonarr look for and have found nothing for since."""
-    wanted = [title.id for title in titles.values() if title.status is TitleStatus.WANTED]
-    if not wanted:
+    """Approved titles that Radarr or Sonarr look for and have found nothing for since: a film
+    or a series without a file, and requested seasons of a series that have not one."""
+    searched = [
+        title.id
+        for title in titles.values()
+        if title.status is TitleStatus.WANTED
+        or (title.status is TitleStatus.PARTIAL and title.kind is TitleKind.SERIES)
+    ]
+    if not searched:
         return []
     requests = await session.scalars(
-        select(TitleRequest).where(
-            TitleRequest.title_id.in_(wanted), TitleRequest.status.in_(("approved", "completed"))
+        select(TitleRequest)
+        .where(
+            TitleRequest.title_id.in_(searched), TitleRequest.status.in_(("approved", "completed"))
         )
+        .order_by(TitleRequest.changed_at.desc(), TitleRequest.id.desc())
     )
-    approved: dict[int, TitleRequest] = {}
+    approved: dict[int, list[TitleRequest]] = {}
     for request in requests.all():
-        known = approved.get(request.title_id)
-        if known is None or request.changed_at > known.changed_at:
-            approved[request.title_id] = request
+        approved.setdefault(request.title_id, []).append(request)
     instances = await session.scalars(
         select(TitleInstance).where(TitleInstance.title_id.in_(list(approved)))
     )
     found: list[Candidate] = []
     for instance in instances.all():
-        request = approved[instance.title_id]
+        asked = approved[instance.title_id]
         title = titles[instance.title_id]
-        since = max(request.changed_at, instance.added_at or request.changed_at)
+        request = asked[0]
+        seasons = list(request.seasons or [])
+        aired = None
+        partial = title.status is TitleStatus.PARTIAL
+        if partial:
+            empty = _empty_seasons(instance, {number for r in asked for number in r.seasons or []})
+            if not empty:
+                continue
+            seasons = sorted(empty)
+            request = next(r for r in asked if set(r.seasons or []) & set(seasons))
+            aired = min((moment for moment in empty.values() if moment), default=None)
+        # The waiting starts once there is something to find: after it was asked for and added,
+        # a film once Radarr searches it, a season once it aired.
+        since = max(
+            moment
+            for moment in (request.changed_at, instance.added_at, instance.available_since, aired)
+            if moment is not None
+        )
         service = "radarr" if title.kind is TitleKind.MOVIE else "sonarr"
         facts = {
             "service": service,
             "item_id": instance.service_id,
             "request": request.service_id,
             "requested_by": request.requested_by_name,
-            "seasons": list(request.seasons or []),
+            "seasons": seasons,
+            "partial": partial or None,
             **_title_facts(title),
         }
         found.append(
@@ -354,6 +384,20 @@ async def _not_found(
             )
         )
     return found
+
+
+def _empty_seasons(instance: TitleInstance, asked: set[int]) -> dict[int, datetime | None]:
+    """The requested seasons with aired episodes and not a single file, each with when its
+    last episode aired."""
+    empty: dict[int, datetime | None] = {}
+    for season in instance.seasons:
+        number = int(season.get("season", 0))
+        if number not in asked or not season.get("monitored"):
+            continue
+        if int(season.get("episodes", 0)) and not int(season.get("files", 0)):
+            aired = season.get("previous_airing")
+            empty[number] = datetime.fromisoformat(aired) if aired else None
+    return empty
 
 
 def _not_in_jellyfin(
@@ -375,35 +419,120 @@ def _not_in_jellyfin(
     ]
 
 
-async def _subtitles(
-    session: AsyncSession, titles: dict[int, Title], settings: ProblemSettings
+async def _episodes_not_in_jellyfin(
+    session: AsyncSession,
+    titles: dict[int, Title],
+    settings: ProblemSettings,
+    jellyfin_id: int,
+    now: datetime,
 ) -> list[Candidate]:
-    rows = await session.scalars(select(SubtitleState).where(SubtitleState.title_id.is_not(None)))
-    found: list[Candidate] = []
-    after = timedelta(hours=settings.subtitles_after_hours)
-    for state in rows.all():
-        title = titles.get(state.title_id or 0)
-        if title is None or not state.missing:
+    """Series of which Jellyfin shows fewer episodes than Sonarr has files: a new episode
+    that did not arrive, while the series still counts as available.
+
+    Only seasons with an import on record, and only if Jellyfin is short overall as well,
+    so a series it merely numbers differently is left alone. Timed from when the gap was
+    first seen."""
+    series = [
+        title.id
+        for title in titles.values()
+        if title.kind is TitleKind.SERIES and title.status is not TitleStatus.IMPORTED
+    ]
+    files: dict[int, dict[int, int]] = defaultdict(dict)
+    instances = await session.scalars(
+        select(TitleInstance).where(TitleInstance.title_id.in_(series))
+    )
+    for instance in instances.all():
+        seasons = files[instance.title_id]
+        for season in instance.seasons:
+            number = int(season.get("season", 0))
+            seasons[number] = max(seasons.get(number, 0), int(season.get("files", 0)))
+    there: dict[int, dict[int, int]] = defaultdict(dict)
+    overall: dict[int, int] = defaultdict(int)
+    items = await session.scalars(select(LibraryItem).where(LibraryItem.title_id.in_(series)))
+    for item in items.all():
+        if item.title_id is None:
             continue
+        overall[item.title_id] = max(overall[item.title_id], item.episode_count)
+        counted = there[item.title_id]
+        for key, count in item.seasons.items():
+            counted[int(key)] = max(counted.get(int(key), 0), count)
+    short: dict[int, dict[int, int]] = {}
+    for title_id, seasons in files.items():
+        gaps = {
+            number: count - there[title_id].get(number, 0)
+            for number, count in seasons.items()
+            if number and count > there[title_id].get(number, 0)  # specials are often unknown
+        }
+        if gaps and sum(seasons.values()) > overall[title_id]:
+            short[title_id] = gaps
+    imported: dict[int | None, set[int]] = defaultdict(set)
+    records = await session.execute(
+        select(Event.title_id, Event.data).where(
+            Event.event_type == TITLE_IMPORTED, Event.title_id.in_(list(short))
+        )
+    )
+    for title_id, data in records:
+        imported[title_id].update(data.get("seasons") or [])
+    found: list[Candidate] = []
+    for title_id, gaps in short.items():
+        arrived = sorted(number for number in gaps if number in imported[title_id])
+        if not arrived:
+            continue
+        missing = min(
+            sum(gaps[number] for number in arrived),
+            sum(files[title_id].values()) - overall[title_id],
+        )
         facts = {
-            "service": ServiceKind.BAZARR.value,
-            "item_id": state.service_id,
-            "languages": list(state.missing),
-            "episodes_missing": state.episodes_missing or None,
-            **_title_facts(title),
+            "service": ServiceKind.JELLYFIN.value,
+            "seasons": arrived,
+            "missing": missing,
+            **_title_facts(titles[title_id]),
         }
         found.append(
             Candidate(
-                f"subtitles:{title.id}",
-                ProblemKind.SUBTITLES_MISSING,
-                state.first_seen_at,
-                after=after,
-                title_id=title.id,
-                connection_id=state.connection_id,
-                data={key: value for key, value in facts.items() if value is not None},
+                f"not_in_jellyfin:{title_id}",
+                ProblemKind.NOT_IN_JELLYFIN,
+                now,
+                after=timedelta(minutes=settings.not_in_jellyfin_after_minutes),
+                title_id=title_id,
+                connection_id=jellyfin_id,
+                data=facts,
             )
         )
     return found
+
+
+async def _subtitles(
+    session: AsyncSession, titles: dict[int, Title], settings: ProblemSettings, now: datetime
+) -> list[Candidate]:
+    """One intervention for all titles Bazarr has found no subtitle for in time, not one per
+    title: a library with gaps would bury everything else under hundreds of cards and
+    messages. Which titles, and searching them again, is on the page "Untertitel"."""
+    if not settings.subtitles_after_hours:
+        return []
+    after = timedelta(hours=settings.subtitles_after_hours)
+    rows = await session.scalars(select(SubtitleState).where(SubtitleState.title_id.is_not(None)))
+    late = [
+        state
+        for state in rows.all()
+        if state.missing and state.title_id in titles and now - state.first_seen_at >= after
+    ]
+    if not late:
+        return []
+    facts = {
+        "service": ServiceKind.BAZARR.value,
+        "count": len({state.title_id for state in late}),
+        "languages": sorted({code for state in late for code in state.missing}),
+    }
+    return [
+        Candidate(
+            "subtitles:all",
+            ProblemKind.SUBTITLES_MISSING,
+            min(state.first_seen_at for state in late),
+            connection_id=late[0].connection_id,
+            data=facts,
+        )
+    ]
 
 
 async def _connections(session: AsyncSession) -> list[Candidate]:

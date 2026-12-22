@@ -47,6 +47,8 @@ export interface CleanupChecked {
 	watched_lately: number;
 	/** Never watched, but not there for `never_months` yet. */
 	too_new: number;
+	/** Not found in Jellyfin, so whether anybody watched them is unknown. */
+	unknown: number;
 }
 
 export interface SuggestionPage {
@@ -54,6 +56,11 @@ export interface SuggestionPage {
 	total: number;
 	/** What all matches take together, not only this page. */
 	total_size_bytes: number;
+	/** Why nothing is suggested: the playbacks are not written down, or what has been watched
+	 * was not read for two days. */
+	paused: 'off' | 'stale' | null;
+	/** When Jellyfin's watched states were read last. */
+	watched_read_at: string | null;
 	/** Matches passed over; listed with `dismissed`. */
 	dismissed: number;
 	rules: CleanupRules;

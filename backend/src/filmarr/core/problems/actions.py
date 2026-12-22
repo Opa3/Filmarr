@@ -48,8 +48,10 @@ from filmarr.integrations.base import (
 )
 from filmarr.integrations.indexers.base import IndexerManager
 from filmarr.integrations.managers.base import (
+    Episode,
     ImportCandidate,
     ImportChoice,
+    MediaFile,
     MediaManager,
     MovieManager,
     Quality,
@@ -59,7 +61,7 @@ from filmarr.integrations.managers.base import (
     collect_pages,
 )
 from filmarr.integrations.mediaserver.base import MediaServer
-from filmarr.integrations.portal.base import RequestPortal
+from filmarr.integrations.portal.base import PortalNotFoundError, RequestPortal
 from filmarr.integrations.subtitles.base import SubtitleManager
 
 from . import store
@@ -84,6 +86,8 @@ LIBRARY_SCANNED = "action.library_scanned"
 SUBTITLES_SEARCHED = "action.subtitles_searched"
 SUBTITLE_DOWNLOADED = "action.subtitle_downloaded"
 INDEXER_TESTED = "action.indexer_tested"
+ISSUE_RESOLVED = "action.issue_resolved"
+ISSUE_COMMENTED = "action.issue_commented"
 
 _SERVICE_NAMES = {
     "radarr": "Radarr",
@@ -156,6 +160,8 @@ class Choice:
     """``pick_subtitles``: a ``SubtitleChoice.id`` of ``Actions.subtitles``."""
     reason: str | None = None
     """``decline``: why, for Filmarr's history."""
+    comment: str | None = None
+    """``comment``: the answer to the report, sent to Seerr."""
 
 
 @dataclass(frozen=True)
@@ -173,6 +179,8 @@ class Outcome:
     """Films (Radarr) or series (Sonarr) the sync should look at again, by their ID there."""
     ask_services: bool = False
     """The detection that asks the services (``from_services``) should look again."""
+    ask_reports: bool = False
+    """The reports in Seerr should be read again (``problems.reports``)."""
     data: dict[str, Any] = field(default_factory=dict)
     """The facts of the ``action.*`` entry (the release loaded, what it replaced ...), for a
     sentence of its own (Hermes)."""
@@ -219,6 +227,14 @@ class ReleaseList:
 
 
 @dataclass(frozen=True)
+class ReplacedFile:
+    """A file the service has now and an import would replace."""
+
+    quality: str | None
+    size_bytes: int
+
+
+@dataclass(frozen=True)
 class ImportFile:
     """A file of a finished download, and whether "import" takes it."""
 
@@ -230,6 +246,8 @@ class ImportFile:
     rejections: tuple[str, ...]
     chosen: bool
     """Imported by "import": the largest file per film or episode (no samples). Others stay."""
+    replaces: tuple[ReplacedFile, ...] = ()
+    """The files of the film or of its episodes that go when this one is imported."""
 
 
 @dataclass(frozen=True)
@@ -295,6 +313,7 @@ class _Done:
     sources: tuple[str, ...] = ()
     items: dict[ServiceKind, tuple[int, ...]] = field(default_factory=dict)
     ask_services: bool = False
+    ask_reports: bool = False
     noted: bool = False
     """The handler already noted the choice on the intervention."""
 
@@ -345,6 +364,15 @@ async def _asking(what: str) -> AsyncIterator[None]:
 
 
 @asynccontextmanager
+async def _reported() -> AsyncIterator[None]:
+    """Seerr says a report that somebody deleted meanwhile is not there."""
+    try:
+        yield
+    except PortalNotFoundError as exc:
+        raise ActionError("gone", str(exc)) from exc
+
+
+@asynccontextmanager
 async def _expired() -> AsyncIterator[None]:
     """Radarr and Sonarr answer 404 to a grab once they forgot their hits (30 minutes)."""
     try:
@@ -374,6 +402,10 @@ def _one_per_download(entries: Sequence[QueueItem]) -> list[QueueItem]:
 
 def _quality(quality: Quality | None) -> str | None:
     return quality.name if quality is not None else None
+
+
+def _replaced_file(file: MediaFile) -> ReplacedFile:
+    return ReplacedFile(quality=_quality(file.quality), size_bytes=file.size_bytes)
 
 
 def _episode_codes(candidate: ImportCandidate) -> str | None:
@@ -421,6 +453,8 @@ class Actions:
             Option.PICK_SUBTITLES: self._pick_subtitle,
             Option.CHECK_SERVICE: self._check_service,
             Option.TEST_INDEXER: self._test_indexer,
+            Option.RESOLVE_ISSUE: self._resolve_issue,
+            Option.COMMENT: self._comment,
         }
 
     # ------------------------------------------------------------------------ choosing
@@ -457,6 +491,7 @@ class Actions:
             sources=done.sources,
             items=done.items,
             ask_services=done.ask_services,
+            ask_reports=done.ask_reports,
             data=dict(done.data),
         )
 
@@ -628,7 +663,9 @@ class Actions:
             if not entries or not entries[0].download_id:
                 raise ActionError("gone", "the download is no longer in the queue")
             candidates = await manager.import_candidates(entries[0].download_id)
-        chosen = {id(c) for c, _ in _choose(case, candidates, entries)}
+        picked = _choose(case, candidates, entries)
+        replaced = await self._existing(case, picked)
+        chosen = {id(c) for c, _ in picked}
         return [
             ImportFile(
                 name=candidate.relative_path or candidate.name or candidate.path.rsplit("/", 1)[-1],
@@ -637,9 +674,40 @@ class Actions:
                 target=(case.name if case.service == "radarr" else _episode_codes(candidate)),
                 rejections=tuple(rejection.reason for rejection in candidate.rejections),
                 chosen=id(candidate) in chosen,
+                replaces=replaced.get(id(candidate), ()),
             )
             for candidate in candidates
         ]
+
+    async def _existing(
+        self, case: _Case, picked: Sequence[tuple[ImportCandidate, ImportChoice]]
+    ) -> dict[int, tuple[ReplacedFile, ...]]:
+        """What each picked file would replace (by ``id()`` of the candidate): the files the
+        film, or the episodes it is imported as, have now."""
+        if not picked:
+            return {}
+        if case.service == "radarr":
+            candidate, choice = picked[0]
+            if choice.movie_id is None:
+                return {}
+            async with self._radarr() as radarr:
+                film = await radarr.movie(choice.movie_id)
+            return {id(candidate): (_replaced_file(film.file),)} if film.file else {}
+        found: dict[int, tuple[ReplacedFile, ...]] = {}
+        async with self._sonarr() as sonarr:
+            episodes: dict[int, Episode] = {}
+            for series_id in {choice.series_id for _, choice in picked if choice.series_id}:
+                listed = await sonarr.episodes(series_id, include_files=True)
+                episodes.update({episode.id: episode for episode in listed})
+        for candidate, choice in picked:
+            files = {
+                file.id: file
+                for number in choice.episode_ids
+                if (episode := episodes.get(number)) and (file := episode.file)
+            }
+            if files:
+                found[id(candidate)] = tuple(_replaced_file(file) for file in files.values())
+        return found
 
     async def subtitles(self, problem_id: int) -> list[SubtitleChoice]:
         """Ask the providers what they have for the film of an intervention. Takes a while."""
@@ -925,6 +993,39 @@ class Actions:
             "reachable" if outcome.ok else f"still failing: {outcome.message}",
             ok=outcome.ok,
         )
+
+    async def _resolve_issue(self, case: _Case, choice: Choice, actor: str, who: str) -> _Done:
+        issue_id = self._issue(case)
+        await self._need(ServiceKind.SEERR)
+        async with _asking("seerr"), _reported(), self._services.seerr() as seerr:
+            await seerr.resolve_issue(issue_id)
+        return _Done(
+            "the report is resolved",
+            ISSUE_RESOLVED,
+            f"{who} hat die Meldung zu {case.label} in Seerr als erledigt markiert",
+            ask_reports=True,
+        )
+
+    async def _comment(self, case: _Case, choice: Choice, actor: str, who: str) -> _Done:
+        issue_id = self._issue(case)
+        if not choice.comment:
+            raise ActionError("invalid", "a comment needs a text")
+        await self._need(ServiceKind.SEERR)
+        async with _asking("seerr"), _reported(), self._services.seerr() as seerr:
+            await seerr.comment_issue(issue_id, choice.comment)
+        return _Done(
+            "comment sent",
+            ISSUE_COMMENTED,
+            f"{who} hat auf die Meldung zu {case.label} geantwortet",
+            ask_reports=True,
+        )
+
+    @staticmethod
+    def _issue(case: _Case) -> int:
+        issue_id = case.data.get("issue")
+        if not isinstance(issue_id, int):
+            raise ActionError("invalid", f"intervention {case.id} names no report")
+        return issue_id
 
     async def _test_indexer(self, case: _Case, choice: Choice, actor: str, who: str) -> _Done:
         indexer_id = case.data.get("indexer_id")

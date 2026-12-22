@@ -30,11 +30,32 @@ _TEXTS: dict[str, dict[str, str]] = {
         "stalled.no_data": "Der Download von {label} bekommt seit {since} keine Daten",
         "stalled.no_progress": "Der Download von {label} kommt seit {since} nicht voran",
         "not_found": "Für {label} hat {service} seit {since} nichts gefunden",
+        "not_found.season": (
+            "Für Staffel {seasons} von {label} hat {service} seit {since} nichts gefunden"
+        ),
+        "not_found.seasons": (
+            "Für die Staffeln {seasons} von {label} hat {service} seit {since} nichts gefunden"
+        ),
         "approval": "{person} hat {label} angefragt, die Anfrage wartet auf Freigabe",
         "approval.nobody": "Die Anfrage für {label} wartet auf Freigabe",
         "request_failed": "Seerr konnte die Anfrage für {label} nicht weitergeben",
         "not_in_jellyfin": "{label} ist importiert, aber seit {since} nicht in Jellyfin",
+        "not_in_jellyfin.episode": (
+            "Eine Folge von {label} ist importiert, aber seit {since} nicht in Jellyfin"
+        ),
+        "not_in_jellyfin.episodes": (
+            "{count} Folgen von {label} sind importiert, aber seit {since} nicht in Jellyfin"
+        ),
         "subtitles_missing": "Für {label} fehlen seit {since} Untertitel ({languages})",
+        "subtitles_missing.one": "Für einen Titel findet Bazarr keine Untertitel ({languages})",
+        "subtitles_missing.many": "Für {count} Titel findet Bazarr keine Untertitel ({languages})",
+        "report.video": "{person} meldet ein Problem mit dem Bild von {label}",
+        "report.audio": "{person} meldet ein Problem mit dem Ton von {label}",
+        "report.subtitles": "{person} meldet ein Problem mit den Untertiteln von {label}",
+        "report.other": "{person} meldet ein Problem mit {label}",
+        "report.nobody": "Jemand",
+        "report.season": "{label}, Staffel {season}",
+        "report.episode": "{label}, Staffel {season} Folge {episode}",
         "service.connection.down": "{service} ist nicht erreichbar",
         "service.connection.auth_failed": "{service} lässt Filmarr nicht herein",
         "service.health": "{service} meldet ein Problem",
@@ -65,11 +86,32 @@ _TEXTS: dict[str, dict[str, str]] = {
         "stalled.no_data": "The download of {label} has got no data for {since}",
         "stalled.no_progress": "The download of {label} has made no progress for {since}",
         "not_found": "{service} has found nothing for {label} in {since}",
+        "not_found.season": (
+            "{service} has found nothing for season {seasons} of {label} in {since}"
+        ),
+        "not_found.seasons": (
+            "{service} has found nothing for seasons {seasons} of {label} in {since}"
+        ),
         "approval": "{person} requested {label}, the request waits for approval",
         "approval.nobody": "The request for {label} waits for approval",
         "request_failed": "Seerr could not hand on the request for {label}",
         "not_in_jellyfin": "{label} is imported, but not in Jellyfin for {since}",
+        "not_in_jellyfin.episode": (
+            "One episode of {label} is imported, but not in Jellyfin for {since}"
+        ),
+        "not_in_jellyfin.episodes": (
+            "{count} episodes of {label} are imported, but not in Jellyfin for {since}"
+        ),
         "subtitles_missing": "Subtitles for {label} have been missing for {since} ({languages})",
+        "subtitles_missing.one": "Bazarr finds no subtitles for one title ({languages})",
+        "subtitles_missing.many": "Bazarr finds no subtitles for {count} titles ({languages})",
+        "report.video": "{person} reports a problem with the picture of {label}",
+        "report.audio": "{person} reports a problem with the sound of {label}",
+        "report.subtitles": "{person} reports a problem with the subtitles of {label}",
+        "report.other": "{person} reports a problem with {label}",
+        "report.nobody": "Somebody",
+        "report.season": "{label}, season {season}",
+        "report.episode": "{label}, season {season} episode {episode}",
         "service.connection.down": "{service} is not reachable",
         "service.connection.auth_failed": "{service} does not let Filmarr in",
         "service.health": "{service} reports a problem",
@@ -155,7 +197,8 @@ def reason(
     ``detail`` (the service's words) is added after a colon where it says more.
     """
     title_kind = data.get("title_kind")
-    shown = name or data.get("release") or "?"
+    # ``media_name``: a title Filmarr does not know, named by Seerr (reports).
+    shown = name or data.get("release") or data.get("media_name") or "?"
     the_label = label(language, str(shown), title_kind if name else None, year if name else None)
     service = SERVICES.get(str(data.get("service")), str(data.get("service") or ""))
     span = duration(language, (now - since) if since and now else timedelta())
@@ -171,7 +214,18 @@ def reason(
             sentence = _say(language, key, label=the_label, since=span)
             add_detail = False
         case ProblemKind.NOT_FOUND:
-            sentence = _say(language, "not_found", label=the_label, service=service, since=span)
+            seasons = [str(number) for number in data.get("seasons") or []]
+            key = "not_found"
+            if data.get("partial") and seasons:  # the series has other seasons already
+                key += ".season" if len(seasons) == 1 else ".seasons"
+            sentence = _say(
+                language,
+                key,
+                label=the_label,
+                service=service,
+                since=span,
+                seasons=listing(language, seasons),
+            )
         case ProblemKind.APPROVAL:
             person = data.get("requested_by")
             sentence = (
@@ -183,18 +237,29 @@ def reason(
         case ProblemKind.REQUEST_FAILED:
             sentence = _say(language, "request_failed", label=the_label)
         case ProblemKind.NOT_IN_JELLYFIN:
-            sentence = _say(language, "not_in_jellyfin", label=the_label, since=span)
+            missing = data.get("missing")
+            key = "not_in_jellyfin"
+            if isinstance(missing, int):  # episodes of a series Jellyfin shows in part
+                key += ".episode" if missing == 1 else ".episodes"
+            sentence = _say(language, key, label=the_label, since=span, count=missing)
             add_detail = False
         case ProblemKind.SUBTITLES_MISSING:
             languages = [str(code) for code in data.get("languages") or []]
+            count = data.get("count")
+            key = "subtitles_missing"
+            if isinstance(count, int):  # all titles in one (before 0.6.0: one per title)
+                key += ".one" if count == 1 else ".many"
             sentence = _say(
                 language,
-                "subtitles_missing",
+                key,
+                count=count,
                 label=the_label,
                 since=span,
                 languages=", ".join(languages) or "?",
             )
             add_detail = False
+        case ProblemKind.REPORT:
+            sentence = _report_sentence(language, data, the_label)
         case ProblemKind.SERVICE:
             sentence = _service_sentence(language, data, service)
     if add_detail and detail:
@@ -242,6 +307,20 @@ def healed(
         tries=attempt,
     )
     return _say(language, "end", sentence=sentence)
+
+
+def _report_sentence(language: Lang, data: Mapping[str, Any], the_label: str) -> str:
+    season, episode = data.get("season"), data.get("episode")
+    if season is not None and episode is not None:
+        the_label = _say(
+            language, "report.episode", label=the_label, season=season, episode=episode
+        )
+    elif season is not None:
+        the_label = _say(language, "report.season", label=the_label, season=season)
+    kind = str(data.get("issue_type") or "other")
+    key = f"report.{kind}" if f"report.{kind}" in _TEXTS[language] else "report.other"
+    person = data.get("reporter") or _say(language, "report.nobody")
+    return _say(language, key, person=person, label=the_label)
 
 
 def _service_sentence(language: Lang, data: Mapping[str, Any], service: str) -> str:

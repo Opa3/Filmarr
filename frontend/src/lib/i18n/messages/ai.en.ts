@@ -101,7 +101,10 @@ const messages: Record<keyof typeof de, string> = {
 		'Estimated from the Claude API list prices, for OpenRouter the reported cost. Other providers are not counted, only the token limit applies there. Empty: no limit.',
 	'ai.settings.maxOutputTokens': 'Output tokens per answer at most',
 	'ai.settings.maxOutputTokensHelp':
-		"The model's thinking counts too. Raise it when an answer gets cut off."
+		"The model's thinking counts too. Raise it when an answer gets cut off.",
+
+	'job.ai.advise': 'AI: advice on an intervention',
+	'job.ai.suggest': 'AI: make suggestions'
 };
 
 export default messages;

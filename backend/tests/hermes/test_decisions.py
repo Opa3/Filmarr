@@ -250,8 +250,8 @@ async def test_the_list_shows_each_open_intervention_with_its_options_and_their_
     assert listed["text"].startswith("Ein Eingriff wartet auf eine Entscheidung. Radarr importiert")
     assert decision["text"].endswith(
         "Möglich: die Dateien trotzdem importieren, ein anderes Release laden, den Download "
-        "entfernen, den Import erneut prüfen lassen oder das Release sperren und ein anderes "
-        "suchen lassen."
+        "samt Daten entfernen, den Import erneut prüfen lassen oder das Release sperren, die "
+        "geladenen Daten löschen und ein anderes suchen lassen."
     )
     assert [(o["option"], o["tool"], o["arguments"]) for o in decision["options"]] == [
         ("import", "manual_import", {"decision_id": stuck}),
@@ -396,9 +396,13 @@ async def test_trying_again_and_removing_say_what_happened(
 async def test_importing_by_hand_can_be_looked_at_first(
     app: FastAPI, tools: HermesTools, fakes: FakeServices
 ) -> None:
-    from filmarr.integrations.managers.base import ImportCandidate
+    from filmarr.integrations.managers.base import ImportCandidate, MediaFile
 
     stuck = await stuck_film(app, fakes)
+    present = MediaFile(id=3, size_bytes=4 * GB, quality=QUALITY)
+    fakes.radarr_fake.films[21] = Movie(
+        id=21, title="Anatomy of a Fall", has_file=True, file=present
+    )
     fakes.radarr_fake.candidates = [
         ImportCandidate(
             id=1,
@@ -426,8 +430,11 @@ async def test_importing_by_hand_can_be_looked_at_first(
 
     assert preview["text"] == (
         "Importiert würde: anatomy.mkv (8,0 GB) als Anatomy of a Fall. "
-        "Liegen bliebe: sample.mkv (60 MB) als Anatomy of a Fall."
+        "Liegen bliebe: sample.mkv (60 MB) als Anatomy of a Fall. "
+        f"Ersetzt würde die vorhandene Datei: {QUALITY.name} (4,0 GB)."
     )
+    assert preview["files"][0]["replaces"] == [{"quality": QUALITY.name, "size_bytes": 4 * GB}]
+    assert "replaces" not in preview["files"][1]
     assert (
         started["text"] == "Radarr importiert jetzt 1 Datei von „Anatomy of a Fall“ (Film, 2023)."
     )

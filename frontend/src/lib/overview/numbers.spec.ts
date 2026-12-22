@@ -8,9 +8,12 @@ describe('the numbers of the overview', () => {
 		expect(sumProblems({ problems: { stalled: 2, import_blocked: 1 } })).toBe(3);
 		expect(
 			countThere({
-				titles: { movie: { available: 2, complete: 5, wanted: 1 }, series: { complete: 1 } }
+				titles: {
+					movie: { available: 2, complete: 5, wanted: 1 },
+					series: { complete: 1, partial: 3 }
+				}
 			})
-		).toBe(8);
+		).toBe(11);
 	});
 
 	it('show each title that arrived once, newest first', () => {

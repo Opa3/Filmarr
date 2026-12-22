@@ -101,7 +101,8 @@ def _manager(kind: WebhookEventKind, **fields: int) -> ManagerEvent:
             PortalEvent(type=WebhookEventType.MEDIA_AVAILABLE),
             Nudge(frozenset({"seerr.requests", "jellyfin.recent"})),
         ),
-        (ServiceKind.SEERR, PortalEvent(type=WebhookEventType.ISSUE_CREATED), Nudge()),
+        (ServiceKind.SEERR, PortalEvent(type=WebhookEventType.ISSUE_CREATED), Nudge(reports=True)),
+        (ServiceKind.SEERR, PortalEvent(type=WebhookEventType.ISSUE_RESOLVED), Nudge(reports=True)),
         (
             ServiceKind.JELLYFIN,
             MediaServerEvent(
@@ -129,6 +130,7 @@ def test_a_webhook_names_what_to_look_at(
 def test_an_empty_nudge_is_false() -> None:
     assert not Nudge()
     assert Nudge(frozenset({"seerr.requests"}))
+    assert Nudge(reports=True)
 
 
 # ------------------------------------------------------------------------ the syncer

@@ -95,7 +95,11 @@ describe('nothing', () => {
 	};
 
 	it('says what was checked and why it stays', () => {
-		const found = nothing({ titles: 35, watched_lately: 5, too_new: 30 }, rules, 'movie');
+		const found = nothing(
+			{ titles: 35, watched_lately: 5, too_new: 30, unknown: 0 },
+			rules,
+			'movie'
+		);
 
 		expect(found.title).toBe('cleanup.empty.movie');
 		expect(found.sentences.map((sentence) => sentence.key)).toEqual([
@@ -112,7 +116,7 @@ describe('nothing', () => {
 	});
 
 	it('says when there is nothing to check yet', () => {
-		const found = nothing({ titles: 0, watched_lately: 0, too_new: 0 }, rules, 'all');
+		const found = nothing({ titles: 0, watched_lately: 0, too_new: 0, unknown: 0 }, rules, 'all');
 
 		expect(found.title).toBe('cleanup.empty.title');
 		expect(found.sentences.map((sentence) => sentence.key)).toEqual(['cleanup.empty.noFiles']);

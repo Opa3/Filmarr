@@ -15,7 +15,7 @@ clean refusal instead of a crash.
 """
 
 from collections.abc import Awaitable, Callable, Collection
-from datetime import datetime
+from datetime import datetime, timedelta
 from types import TracebackType
 from typing import Any, ClassVar, Self
 
@@ -63,6 +63,11 @@ from filmarr.integrations.mediaserver.base import (
 )
 from filmarr.integrations.mediaserver.base import Page as MediaPage
 from filmarr.integrations.portal.base import (
+    Issue,
+    IssueComment,
+    IssueFilter,
+    IssueStatus,
+    IssueType,
     MediaRequest,
     MediaStatus,
     MovieDetails,
@@ -501,6 +506,67 @@ class DemoSeerr(DemoAdapter):
 
     async def delete_request(self, request_id: int, *, acting_user_id: int | None = None) -> None:
         self._stories.delete(request_id)
+
+    # one reported problem: Anna hears "Inception" out of sync
+
+    def _issue(self) -> Issue:
+        media, _requests = self._media(TitleKind.MOVIE, 27205)
+        if media is None:  # the film is part of the demo world
+            raise IntegrationResponseError(f"{self.name}: the reported film is gone")
+        reported = self.world.start - timedelta(hours=2)
+        comments = [
+            IssueComment(
+                id=1,
+                message="Der deutsche Ton läuft ab der Mitte nicht mehr synchron.",
+                author=USERS[2],
+                created_at=reported,
+            )
+        ]
+        comments += [
+            IssueComment(id=number, message=text, author=USERS[1], created_at=self.world.now)
+            for number, text in enumerate(self.world.report_answers, start=2)
+        ]
+        return Issue(
+            id=1,
+            type=IssueType.AUDIO,
+            status=IssueStatus.RESOLVED if self.world.report_resolved else IssueStatus.OPEN,
+            media=media,
+            reported_by=USERS[2],
+            comments=tuple(comments),
+            created_at=reported,
+            updated_at=self.world.now,
+        )
+
+    async def list_issues(
+        self,
+        *,
+        only: IssueFilter = IssueFilter.OPEN,
+        sort: RequestSort = RequestSort.ADDED,
+        take: int = 50,
+        skip: int = 0,
+    ) -> PortalPage[Issue]:
+        issue = self._issue()
+        shown = [issue] if only is IssueFilter.ALL or only.value == issue.status.value else []
+        return PortalPage[Issue](
+            items=tuple(shown[skip : skip + take]),
+            total=len(shown),
+            page=skip // take + 1,
+            pages=1,
+            page_size=take,
+        )
+
+    async def get_issue(self, issue_id: int) -> Issue | None:
+        return self._issue() if issue_id == 1 else None
+
+    async def comment_issue(
+        self, issue_id: int, message: str, *, acting_user_id: int | None = None
+    ) -> Issue:
+        self.world.report_answers.append(message)
+        return self._issue()
+
+    async def resolve_issue(self, issue_id: int, *, acting_user_id: int | None = None) -> Issue:
+        self.world.report_resolved = True
+        return self._issue()
 
 
 class DemoJellyfin(DemoAdapter):

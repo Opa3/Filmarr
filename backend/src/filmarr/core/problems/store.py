@@ -48,11 +48,19 @@ _EVENT_FACTS = (
     "requested_by",
     "reason",
     "languages",
+    "count",
+    "missing",
+    "partial",
     "subject",
     "name",
     "state",
     "indexer",
     "path",
+    "issue_type",
+    "reporter",
+    "season",
+    "episode",
+    "media_name",
 )
 """What of ``data`` goes into the events: enough for a sentence in another language."""
 

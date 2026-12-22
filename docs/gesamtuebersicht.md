@@ -57,7 +57,7 @@ Ein Eintrag (`FeedItem`):
 | --- | --- |
 | `id` | eindeutig in der Spalte, etwa `problem:12` |
 | `media` | `book`, `movie`, `series` oder `null` (ein Dienst) |
-| `kind` | Code, den die Seite mit einem kurzen Wort beschriftet: `approval`, `import_blocked`, `download_failed`, `stalled`, `not_found`, `request_failed`, `not_in_jellyfin`, `subtitles_missing`, `service` (Filmarr); `attention`, `failed`, `report`, `pending`, `searching`, `downloading`, `importing`, `converting` (AudioARR). Ein unbekannter Code erscheint, wie er ist. |
+| `kind` | Code, den die Seite mit einem kurzen Wort beschriftet: `approval`, `import_blocked`, `download_failed`, `stalled`, `not_found`, `request_failed`, `not_in_jellyfin`, `subtitles_missing`, `report`, `service` (Filmarr); `attention`, `failed`, `report`, `pending`, `searching`, `downloading`, `importing`, `converting` (AudioARR). Ein unbekannter Code erscheint, wie er ist. |
 | `title`, `subtitle` | Name; Autor eines Buchs oder Jahr eines Films |
 | `text` | ein Satz in der gewünschten Sprache, oder `null` |
 | `progress` | 0 bis 1, solange es lädt |

@@ -161,7 +161,7 @@
 						>
 					{/if}
 					<span class="text-sm text-fg-muted">
-						{t('titles.since')}
+						{t('titles.changed')}
 						<time
 							datetime={title.status_changed_at}
 							title={formatDateTime(title.status_changed_at, i18n.locale)}

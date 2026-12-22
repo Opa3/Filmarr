@@ -18,7 +18,7 @@ from filmarr.core.connections.hooks import IncomingWebhook
 from filmarr.core.sync import FAST_ACTIVE, FAST_IDLE, MEDIUM, SLOW, Syncer
 from filmarr.core.sync.webhooks import nudge_for
 from filmarr.integrations.base import ServiceKind
-from filmarr.jobs.handlers.problems import detect_soon
+from filmarr.jobs.handlers.problems import ask_reports_soon, detect_soon
 from filmarr.jobs.registry import JobContext, JobRegistry, JobResult, RetryLater
 
 logger = logging.getLogger(__name__)
@@ -87,8 +87,11 @@ def register(registry: JobRegistry, context: AppContext) -> None:
         nudge = nudge_for(message)
         if not nudge:
             return
-        get_syncer(context).nudge(nudge.sources, nudge.items)
-        await sync_soon(context)
+        if nudge.reports:
+            await ask_reports_soon(context)
+        if nudge.sources or nudge.items:
+            get_syncer(context).nudge(nudge.sources, nudge.items)
+            await sync_soon(context)
 
     get_connections(context).webhooks.subscribe(
         on_webhook,

@@ -39,7 +39,6 @@ const messages: Record<keyof typeof de, string> = {
 	'subtitles.episodesMissing': 'Episodes with gaps: {count}',
 	'subtitles.season': 'Season {season}: {count}',
 	'subtitles.unknownTitle': 'Filmarr does not know this title, only Bazarr does.',
-	'subtitles.intervention': 'Intervention open',
 	'subtitles.action.search': 'Search missing',
 	'subtitles.action.search.hint': 'Bazarr searches every missing subtitle and loads the best.',
 	'subtitles.action.pick': 'Choose myself',
