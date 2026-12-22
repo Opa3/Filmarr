@@ -446,8 +446,12 @@ async def test_putting_off_and_scanning(
     plain = await tools.call("scan_library", {})
     put_off = await tools.call("put_off_decision", {"decision_id": missing, "hours": 2})
 
-    assert scanned["text"] == plain["text"] == "Jellyfin durchsucht jetzt seine Bibliotheken."
-    assert fakes.jellyfin_fake.scans == 2
+    assert scanned["text"] == "Jellyfin durchsucht jetzt seine Bibliotheken."
+    # A second ask joins the running scan: Jellyfin would stop it and begin again.
+    assert plain["text"] == (
+        "Jellyfin durchsucht seine Bibliotheken bereits, der Scan läuft weiter."
+    )
+    assert fakes.jellyfin_fake.scans == 1
     assert put_off["text"] == (
         "Der Eingriff zu „Past Lives“ (Film, 2023) ist für 2 Std. zurückgestellt. Ist er dann "
         "noch nötig, kommt er wieder."

@@ -70,6 +70,7 @@ benutzt nur diese Schnittstelle.
 | `list_started(user_id, start=, limit=)` | `GET /Items?userId=&filters=IsResumable` | Eine Seite aller Filme und Folgen, die ein Konto angefangen und nicht beendet hat, zuletzt gespielte zuerst. |
 | `activity_log(since, start=, limit=)` | `GET /System/ActivityLog/Entries?minDate=&hasUserId=true` | Eine Seite des Aktivitätsprotokolls ab `since`, neueste zuerst: Zeilen mit Konto, Typ, Eintrag und Zeitpunkt. Anfang und Ende einer Wiedergabe sind als `kind` erkannt. |
 | `scan(library_id=None)` | `POST /Library/Refresh` oder `POST /Items/{id}/Refresh` | Scan aller Bibliotheken oder einer einzelnen. |
+| `scan_state()` | `GET /ScheduledTasks` | Ob der Scan aller Bibliotheken läuft, wie weit er ist, wann und wie der letzte endete. Eine zweite Anfrage an `POST /Library/Refresh` würde einen laufenden Scan abbrechen und neu beginnen. |
 | `refresh_item(item_id)` | `POST /Items/{id}/Refresh` | Einen Eintrag neu ansehen, bei einer Serie mit neuen Folgen. |
 | `item_url(item_id, server_id=)` | keiner | Link, der den Eintrag in der Oberfläche von Jellyfin öffnet. |
 | `parse_webhook(payload)` | keiner | Liest eine Nachricht des Webhook-Plugins. |
@@ -176,8 +177,10 @@ Alles hier lief nur gegen den nachgebauten Server und muss sich an einem echten 
 
 **Bestand**
 
-- Welche Kennungen die Einträge eines echten Servers tragen (TMDB bei Serien, TVDB nur mit dem
-  Plugin).
+- Sammlungen: Jellyfin 12 zeigt einer Liste ohne Konto statt der Filme die Sammlung. Filmarr
+  schickt deshalb bei jeder Liste `collapseBoxSetItems=false`. Geprüft an einem leeren Jellyfin
+  12.4 mit erfundenen Filmen, noch nicht an einem echten Bestand.
+- Welche Kennungen die Einträge bei einer echten Installation tragen (TMDB bei Serien, TVDB nur mit dem Plugin).
   Davon hängt ab, worüber der Abgleich Serien wiederfindet.
 - Ob wirklich keine „fehlenden Folgen“ durchkommen, wenn das TMDB-Plugin sie anlegt.
 - Wie lange das Lesen der ganzen Bibliothek dauert (200 je Seite) und ob die Seitengröße

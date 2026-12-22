@@ -25,6 +25,7 @@
 	} from '#lib/interventions/bulk.ts';
 	import InterventionCard from '#lib/interventions/InterventionCard.svelte';
 	import { interventionCount } from '#lib/interventions/count.svelte.ts';
+	import { SCAN_POLL_MS, scanning } from '#lib/interventions/scan.ts';
 	import {
 		kindLabel,
 		readShowing,
@@ -195,6 +196,17 @@
 		selectedIds = result.failed;
 		await load(showing, filter, items?.length ?? PAGE_SIZE);
 	}
+
+	/** A scan of Jellyfin is on its way: ask again until every card says how it ended. */
+	const scanRuns = $derived(scanning(items ?? []));
+	$effect(() => {
+		if (!scanRuns) return;
+		const timer = setInterval(
+			() => void load(showing, filter, items?.length ?? PAGE_SIZE),
+			SCAN_POLL_MS
+		);
+		return () => clearInterval(timer);
+	});
 
 	async function detect(): Promise<void> {
 		detecting = true;

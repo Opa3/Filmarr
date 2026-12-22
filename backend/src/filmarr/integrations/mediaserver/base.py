@@ -85,6 +85,17 @@ class ActivityKind(StrEnum):
     """Anything else: logins, music, changed settings, finished tasks."""
 
 
+class ScanResult(StrEnum):
+    """How the last scan of all libraries ended, in the words of Jellyfin's scheduled tasks."""
+
+    COMPLETED = "Completed"
+    FAILED = "Failed"
+    CANCELLED = "Cancelled"
+    """Somebody stopped it, or a new one took its place."""
+    ABORTED = "Aborted"
+    """The server was stopped while it ran."""
+
+
 class _Model(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -260,6 +271,20 @@ class MediaServerEvent(_Model):
     """Only when a playback stopped: it was watched to the end."""
 
 
+class LibraryScan(_Model):
+    """Where the scan of all libraries stands: the one of ``scan()``, of the server's own
+    schedule or of its dashboard, there is only one."""
+
+    running: bool
+    progress: float | None = None
+    """0.0 to 1.0 while it runs, ``None`` if the server does not say. The share of folders looked
+    at, not of the time: the last percent can take as long as the first ones."""
+    finished_at: datetime | None = None
+    """When the last scan ended, by the clock of the server. ``None``: there was none yet."""
+    result: ScanResult | None = None
+    """How that last scan ended."""
+
+
 class MediaServer(ServiceAdapter, Protocol):
     """What Filmarr needs from a media server.
 
@@ -371,7 +396,14 @@ class MediaServer(ServiceAdapter, Protocol):
         """Ask the server to look for new and changed files, in one library or in all.
 
         Returns as soon as the server accepted the request; the scan runs in the background.
+        A scan of all libraries that is already running is stopped and begins again from the
+        start: ask ``scan_state`` first.
         """
+        ...
+
+    async def scan_state(self) -> LibraryScan:
+        """Whether the server scans all its libraries right now, how far it is, and how the
+        last scan ended. A scan of a single library (``scan`` with an id) is not in it."""
         ...
 
     async def refresh_item(self, item_id: str) -> None:

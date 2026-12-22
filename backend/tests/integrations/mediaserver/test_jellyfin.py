@@ -30,6 +30,7 @@ from filmarr.integrations.mediaserver.base import (
     MediaServer,
     Page,
     PlayMethod,
+    ScanResult,
     WatchState,
     collect_pages,
 )
@@ -344,6 +345,7 @@ async def test_films_are_read_page_by_page_oldest_arrival_first(
         "recursive": "true",
         "includeItemTypes": "Movie",
         "isMissing": "false",
+        "collapseBoxSetItems": "false",
         "fields": "ProviderIds,DateCreated,Path",
         "enableImages": "false",
         "enableUserData": "false",
@@ -353,6 +355,19 @@ async def test_films_are_read_page_by_page_oldest_arrival_first(
         "startIndex": "4",
         "limit": "4",
     }
+
+
+async def test_films_of_a_collection_are_listed_one_by_one(
+    fake: FakeJellyfin, server: Jellyfin
+) -> None:
+    fake.collections = {"Dune Collection": [MOVIE_DUNE, MOVIE_DUNE_2]}
+
+    listed = await server.list_items(MediaKind.MOVIE)
+    arrived = await server.recently_added()
+
+    assert {MOVIE_DUNE, MOVIE_DUNE_2} <= set(ids(listed))
+    assert {MOVIE_DUNE, MOVIE_DUNE_2} <= {item.id for item in arrived}
+    assert all(item.kind is not MediaKind.OTHER for item in (*listed.items, *arrived))
 
 
 async def test_a_whole_listing_is_collected_page_by_page(
@@ -624,6 +639,7 @@ async def test_a_film_is_found_by_its_tmdb_id_wherever_it_is(
             "recursive": "true",
             "includeItemTypes": "Movie",
             "isMissing": "false",
+            "collapseBoxSetItems": "false",
             "fields": "ProviderIds,DateCreated,Path",
             "enableImages": "false",
             "enableUserData": "false",
@@ -709,6 +725,7 @@ async def test_what_arrived_last_comes_first(fake: FakeJellyfin, server: Jellyfi
             "recursive": "true",
             "includeItemTypes": "Movie,Episode",
             "isMissing": "false",
+            "collapseBoxSetItems": "false",
             "fields": "ProviderIds,DateCreated,Path",
             "enableImages": "false",
             "enableUserData": "false",
@@ -860,6 +877,7 @@ async def test_what_an_account_has_seen_of_a_series(fake: FakeJellyfin, server: 
         "recursive": "true",
         "includeItemTypes": "Episode",
         "isMissing": "false",
+        "collapseBoxSetItems": "false",
         "fields": "ProviderIds,DateCreated,Path",
         "enableImages": "false",
         "enableUserData": "true",
@@ -960,6 +978,7 @@ async def test_everything_an_account_has_finished_last_played_first(
         "recursive": "true",
         "includeItemTypes": "Movie,Episode",
         "isMissing": "false",
+        "collapseBoxSetItems": "false",
         "fields": "ProviderIds,DateCreated,Path",
         "enableImages": "false",
         "enableUserData": "true",
@@ -1517,3 +1536,47 @@ def test_a_page_knows_where_the_next_one_starts() -> None:
     assert Page[MediaItem](items=(), start=0, total=0).next_start is None
     # Something was deleted while the pages were read: an empty page is the end.
     assert Page[MediaItem](items=(), start=4, total=5).next_start is None
+
+
+def _scan_task(**fields: object) -> httpx.Response:
+    others = {"Key": "CleanCache", "State": "Running", "CurrentProgressPercentage": 3}
+    return httpx.Response(200, json=[others, {"Key": "RefreshLibrary"} | fields])
+
+
+async def test_a_running_scan_says_how_far_it_is(fake: FakeJellyfin, server: Jellyfin) -> None:
+    fake.overrides["GET", "/ScheduledTasks"] = _scan_task(
+        State="Running",
+        CurrentProgressPercentage=42.5,
+        LastExecutionResult={"EndTimeUtc": "2026-12-20T18:00:00.1234567Z", "Status": "Cancelled"},
+    )
+
+    scan = await server.scan_state()
+
+    assert (scan.running, scan.progress, scan.result) == (True, 0.425, ScanResult.CANCELLED)
+
+
+async def test_a_finished_scan_says_when_and_how(fake: FakeJellyfin, server: Jellyfin) -> None:
+    fake.overrides["GET", "/ScheduledTasks"] = _scan_task(
+        State="Idle",
+        LastExecutionResult={"EndTimeUtc": "2026-12-20T18:00:00Z", "Status": "Completed"},
+    )
+
+    scan = await server.scan_state()
+
+    assert (scan.running, scan.progress, scan.result) == (False, None, ScanResult.COMPLETED)
+    assert scan.finished_at == datetime(2026, 12, 20, 18, tzinfo=UTC)
+
+
+async def test_a_jellyfin_that_never_scanned(fake: FakeJellyfin, server: Jellyfin) -> None:
+    fake.overrides["GET", "/ScheduledTasks"] = _scan_task(State="Idle")
+
+    scan = await server.scan_state()
+
+    assert (scan.running, scan.finished_at, scan.result) == (False, None, None)
+
+
+async def test_tasks_without_the_library_scan(fake: FakeJellyfin, server: Jellyfin) -> None:
+    fake.overrides["GET", "/ScheduledTasks"] = httpx.Response(200, json=[])
+
+    with pytest.raises(IntegrationResponseError, match="no library scan"):
+        await server.scan_state()
