@@ -64,6 +64,7 @@ from filmarr.integrations.subtitles.base import SubtitleManager
 
 from . import store
 from .options import Option
+from .scan import ScanWatch
 from .store import ProblemError
 
 logger = logging.getLogger(__name__)
@@ -401,6 +402,8 @@ class Actions:
         self._clock = clock
         self._offers = _Offers()
         self._subtitles = SubtitleDesk(services, clock=clock)
+        self.scans = ScanWatch(services, clock=clock)
+        """The scan of Jellyfin that was asked for, and how far it is."""
         self._handlers: dict[Option, _Handler] = {
             Option.IMPORT: self._import,
             Option.RETRY_IMPORT: self._retry_import,
@@ -868,9 +871,11 @@ class Actions:
     async def _scan_library(self, case: _Case, choice: Choice, actor: str, who: str) -> _Done:
         await self._need(ServiceKind.JELLYFIN)
         async with _asking("jellyfin"), self._services.jellyfin() as jellyfin:
-            await jellyfin.scan()
+            joined = await self.scans.start(jellyfin)
         return _Done(
-            "Jellyfin scans its libraries",
+            "Jellyfin was already scanning its libraries"
+            if joined
+            else "Jellyfin scans its libraries",
             LIBRARY_SCANNED,
             f"{who} hat Jellyfin die Bibliotheken durchsuchen lassen, damit {case.label} erscheint",
         )
