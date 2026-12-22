@@ -7,10 +7,15 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from filmarr.db.models.titles import DownloadItem, QueueItem
+from filmarr.integrations.base import IntegrationError
 from filmarr.integrations.download_clients.base import Download, download_key
 
+from .content import holds_only_audio_or_books
 from .run import Run
-from .sources import DownloadSource
+from .sources import DownloadSource, FileSource
+
+CHECKS_PER_RUN = 40
+"""How many torrents are looked into per run (one call each). A big backlog takes a few runs."""
 
 
 def _values(download: Download) -> dict[str, Any]:
@@ -56,6 +61,64 @@ async def queue_titles(session: AsyncSession) -> dict[str, int | None]:
     return found
 
 
+def _verdicts(cursor: dict[str, Any]) -> tuple[set[str], set[str]]:
+    """The torrents looked into earlier: those holding only audio or books, and the others."""
+    files = cursor.get("files") or {}
+    return set(files.get("audio") or ()), set(files.get("other") or ())
+
+
+async def _look_inside(
+    client: DownloadSource,
+    downloads: list[Download],
+    run: Run,
+    categories: Collection[str] | None,
+) -> tuple[set[str], set[str]]:
+    """Which torrents hold only audio or books (audiobooks), which hold something else.
+
+    Only for torrents no film or series is known for: they are the ones Radarr and Sonarr list
+    as unknown. What a torrent holds does not change, so each is looked into once. The result
+    is kept in the cursor, for the queue sync (``foreign.py``) too.
+    """
+    audio, other = _verdicts(run.cursor)
+    listed = {download_key(download.download_id) for download in downloads}
+    audio &= listed
+    other &= listed
+    if not isinstance(client, FileSource):
+        return audio, other
+    async with run.session() as session:
+        queued = await queue_titles(session)
+        titled = set(
+            (
+                await session.scalars(
+                    select(DownloadItem.download_id).where(
+                        DownloadItem.connection_id == run.connection_id,
+                        DownloadItem.title_id.is_not(None),
+                    )
+                )
+            ).all()
+        )
+    todo: list[tuple[str, Download]] = []
+    for download in downloads:
+        key = download_key(download.download_id)
+        if (
+            download.torrent is not None
+            and key not in audio
+            and key not in other
+            and (categories or key in queued)
+            and queued.get(key) is None
+            and key not in titled
+        ):
+            todo.append((key, download))
+    for key, download in todo[:CHECKS_PER_RUN]:
+        try:
+            names = await client.file_names(download.download_id)
+        except IntegrationError:
+            break  # the client is in trouble: the next run tries again
+        if names:
+            (audio if holds_only_audio_or_books(names) else other).add(key)
+    return audio, other
+
+
 async def sync_downloads(
     client: DownloadSource, run: Run, categories: Collection[str] | None
 ) -> dict[str, int]:
@@ -64,18 +127,30 @@ async def sync_downloads(
     Those are the ones in ``categories`` (the connection's option, else the categories Radarr
     and Sonarr entered for the client) and every one a queue of Radarr or Sonarr names. Without
     categories, only the latter: the clients are shared with other applications.
+
+    A torrent with only audio or books in it (an audiobook someone put in a category of Radarr
+    or Sonarr) is no film and no series and is left out, unless a queue matches it to a title.
     """
     downloads = await client.downloads(categories=categories or None)
+    audio, other = await _look_inside(client, downloads, run, categories)
     # The queue sync looks at this: only a client read by category shows which of the downloads
-    # the queues name are in the categories of Radarr and Sonarr (``foreign.py``).
-    run.cursor = {**run.cursor, "scoped": bool(categories)}
+    # the queues name are in the categories of Radarr and Sonarr, and what a torrent holds is
+    # known to it (``foreign.py``).
+    run.cursor = {
+        **run.cursor,
+        "scoped": bool(categories),
+        "files": {"audio": sorted(audio), "other": sorted(other)},
+    }
     async with run.session() as session:
         queued = await queue_titles(session)
-        wanted = {
-            download_key(download.download_id): download
-            for download in downloads
-            if categories or download_key(download.download_id) in queued
-        }
+        wanted: dict[str, Download] = {}
+        for download in downloads:
+            key = download_key(download.download_id)
+            if not categories and key not in queued:
+                continue
+            if key in audio and queued.get(key) is None:
+                continue  # an audiobook: no film, no series
+            wanted[key] = download
         rows = {
             row.download_id: row
             for row in (

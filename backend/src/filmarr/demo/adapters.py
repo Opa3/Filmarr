@@ -704,6 +704,14 @@ class DemoQbittorrent(_Client):
     def _all(self) -> list[Download]:
         return self.world.qbittorrent()
 
+    async def file_names(self, download_id: str) -> list[str] | None:
+        key = download_key(download_id)
+        torrent = next(
+            (download for download in self._all() if download_key(download.download_id) == key),
+            None,
+        )
+        return None if torrent is None else self.world.torrent_files(torrent)
+
 
 class DemoProwlarr(DemoAdapter):
     kind = ServiceKind.PROWLARR

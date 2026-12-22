@@ -81,6 +81,17 @@ Ein Titel ist ein Film oder eine Serie, egal wer ihn meldet (`core/titles/index.
   alt, und nach Kategorien gelesen (`scoped` im Zustand der Quelle). Ohne Kategorien oder bei
   einem Fehler bleibt alles sichtbar. Nach einem Neustart oder einer Pause braucht sie einen
   Takt, bis sie greift.
+- Ein Hörbuch, das jemand in eine Kategorie von Radarr oder Sonarr gelegt hat, besteht diese
+  Regel, denn es liegt ja in der Kategorie. Deshalb sieht der Abgleich in die Dateiliste jedes
+  Torrents, zu dem keine Queue einen Titel kennt (`core/sync/content.py`, qBittorrent
+  `torrents/files`, höchstens 40 Torrents je Lauf, jeder nur einmal). Enthält er Audio- oder
+  Buchdateien (`m4b`, `mp3`, `epub` …) und keine einzige Videodatei, ist er kein Film und keine
+  Serie: Filmarr speichert ihn nicht und zeigt die Queue-Einträge dafür nicht, in welcher
+  Kategorie er auch liegt. Das Ergebnis steht im Zustand von `qbittorrent.downloads`
+  (`files.audio`, `files.other`) und gilt auch ohne sicheren Lauf, denn was ein Torrent enthält,
+  ändert sich nicht. Im Zweifel bleibt der Download sichtbar: bei einer einzigen Videodatei,
+  aber auch bei einem Torrent mit nur Archiven oder Textdateien. Bei SABnzbd sieht Filmarr die Dateien nicht, dort
+  gilt nur die Regel mit den Kategorien.
 
 ## Ereignisse genau einmal
 
