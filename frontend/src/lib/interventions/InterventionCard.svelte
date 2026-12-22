@@ -199,6 +199,13 @@
 		{#if detail}
 			<p class="max-w-3xl text-xs [overflow-wrap:anywhere] text-fg-muted">{detail}</p>
 		{/if}
+		{#if intervention.kind === 'subtitles_missing' && !title}
+			<p>
+				<a href={resolve('/subtitles')} class="text-sm font-semibold underline hover:no-underline"
+					>{t('interventions.subtitles.open')}</a
+				>
+			</p>
+		{/if}
 
 		{#if intervention.progress && active}
 			{@const progress = intervention.progress}

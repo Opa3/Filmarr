@@ -241,9 +241,10 @@ const messages = {
 	'interventions.settings.notInJellyfin': 'Nicht in Jellyfin nach (Minuten)',
 	'interventions.settings.notInJellyfin.hint':
 		'Ein importierter Titel, den Jellyfin nicht zeigt, wird nach dieser Zeit zum Eingriff.',
+	'interventions.subtitles.open': 'Betroffene Titel auf der Seite „Untertitel“',
 	'interventions.settings.subtitles': 'Untertitel fehlen seit (Stunden)',
 	'interventions.settings.subtitles.hint':
-		'Findet Bazarr so lange keinen Untertitel, wird es zum Eingriff.',
+		'Findet Bazarr so lange keine Untertitel, wird es zu einem Eingriff für alle betroffenen Titel zusammen. 0: nie.',
 	'interventions.settings.disk': 'Mindestens frei (GB)',
 	'interventions.settings.disk.hint':
 		'Hat ein Stammordner von Radarr oder Sonarr weniger Platz, wird es zum Eingriff. 0: nie.',

@@ -16,7 +16,7 @@ from filmarr.core.titles.queries import QueueGroup
 from filmarr.db.models.connections import Connection, ConnectionState
 from filmarr.db.models.events import Event
 from filmarr.db.models.problems import Problem, ProblemKind, ProblemState
-from filmarr.db.models.titles import DownloadItem, QueueItem
+from filmarr.db.models.titles import DownloadItem, QueueItem, SubtitleState
 from filmarr.integrations.base import ServiceKind
 from tests.sync.support import START, SyncWorld, sync_world
 
@@ -152,9 +152,8 @@ async def test_causes_that_need_time_are_watched_first(world: SyncWorld) -> None
     await detect(world)
 
     rows = await problems(world)
-    subtitles = by_kind(rows, ProblemKind.SUBTITLES_MISSING)
     stalled = by_kind(rows, ProblemKind.STALLED)
-    assert subtitles and all(row.state is ProblemState.WATCHING for row in subtitles)
+    assert not by_kind(rows, ProblemKind.SUBTITLES_MISSING)  # not late enough yet
     assert stalled and all(row.state is ProblemState.WATCHING for row in stalled)
     # Watched ones are nobody's business yet: not in the history, not in the counts.
     assert {event.data["problem"] for event in await problem_events(world)}.isdisjoint(
@@ -163,6 +162,44 @@ async def test_causes_that_need_time_are_watched_first(world: SyncWorld) -> None
     async with world.session_factory() as session:
         counts = await store.counts(session)
     assert ProblemKind.STALLED not in counts.by_kind
+
+
+async def test_missing_subtitles_are_one_intervention_for_all_titles(world: SyncWorld) -> None:
+    async with world.session_factory() as session:
+        missing = [
+            state
+            for state in (await session.scalars(select(SubtitleState))).all()
+            if state.title_id is not None and state.missing
+        ]
+    titles = len({state.title_id for state in missing})
+    languages = sorted({code for state in missing for code in state.missing})
+    assert titles > 1
+    world.clock.advance(hours=49)
+
+    await detect(world)
+    await detect(world)
+
+    [row] = by_kind(await problems(world), ProblemKind.SUBTITLES_MISSING)
+    assert (row.key, row.title_id, row.state) == ("subtitles:all", None, ProblemState.OPEN)
+    assert (row.data["count"], row.data["languages"]) == (titles, languages)
+    assert store.options(row) == ()
+    [event] = [
+        event
+        for event in await problem_events(world)
+        if event.data["problem"] == "subtitles_missing"
+    ]
+    assert event.data["count"] == titles
+    assert event.message == (
+        f"Für {titles} Titel findet Bazarr keine Untertitel ({', '.join(languages)})."
+    )
+
+
+async def test_missing_subtitles_can_be_left_alone(world: SyncWorld) -> None:
+    world.clock.advance(days=30)
+
+    await detect(world, ProblemSettings(subtitles_after_hours=0))
+
+    assert not by_kind(await problems(world), ProblemKind.SUBTITLES_MISSING)
 
 
 async def test_a_download_without_data_is_opened_after_the_setting(world: SyncWorld) -> None:

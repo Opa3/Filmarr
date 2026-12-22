@@ -48,6 +48,7 @@ _EVENT_FACTS = (
     "requested_by",
     "reason",
     "languages",
+    "count",
     "subject",
     "name",
     "state",

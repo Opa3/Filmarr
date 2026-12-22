@@ -20,8 +20,9 @@ class ProblemSettings(SettingsSection):
     """An approved request without a release waits for a person after this."""
     not_in_jellyfin_after_minutes: int = Field(default=30, ge=5, le=7 * 24 * 60)
     """An imported title that Jellyfin does not show waits for a person after this."""
-    subtitles_after_hours: int = Field(default=48, ge=1, le=90 * 24)
-    """A title Bazarr finds no subtitle for waits for a person after this."""
+    subtitles_after_hours: int = Field(default=48, ge=0, le=90 * 24)
+    """Titles Bazarr finds no subtitle for wait for a person after this, all in one
+    intervention. 0: never."""
     disk_free_min_gb: int = Field(default=50, ge=0, le=100_000)
     """A root folder of Radarr or Sonarr with less free space waits for a person. 0: never."""
     heal_stalled: bool = False

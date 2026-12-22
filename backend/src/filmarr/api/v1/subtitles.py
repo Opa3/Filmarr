@@ -14,7 +14,6 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Path, Query, status
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from filmarr.api.deps import ContextDep, CurrentUserDep, SessionDep
@@ -24,7 +23,6 @@ from filmarr.core.connections.store import UnreadableCredentialsError
 from filmarr.core.subtitles.desk import SubtitleChoice, SubtitleError, Target
 from filmarr.core.subtitles.orders import Search
 from filmarr.core.subtitles.queries import Gap, GapSort, find_gaps, gap_of_title
-from filmarr.db.models.problems import ACTIVE_STATES, Problem, ProblemKind
 from filmarr.db.models.titles import TitleKind
 from filmarr.integrations.base import ServiceKind
 from filmarr.integrations.subtitles.base import SubtitleJobState
@@ -101,8 +99,6 @@ class GapOut(BaseModel):
     seasons: list[SeasonGapOut]
     since: datetime
     """When Filmarr first saw something missing."""
-    problem_id: int | None
-    """The open or put off intervention "subtitles missing" of the title."""
 
 
 class LanguageCount(BaseModel):
@@ -181,17 +177,6 @@ async def title_gap(title_id: int, session: SessionDep, context: ContextDep) -> 
 async def _gaps_out(session: AsyncSession, gaps: Sequence[Gap]) -> list[GapOut]:
     title_ids = {gap.title.id for gap in gaps if gap.title is not None}
     titles = await titles_out_by_id(session, title_ids)
-    problems: dict[int, int] = {}
-    if title_ids:
-        rows = await session.execute(
-            select(Problem.title_id, Problem.id).where(
-                Problem.kind == ProblemKind.SUBTITLES_MISSING,
-                Problem.state.in_(ACTIVE_STATES),
-                Problem.closed_at.is_(None),
-                Problem.title_id.in_(title_ids),
-            )
-        )
-        problems = {title_id: problem_id for title_id, problem_id in rows.all() if title_id}
     return [
         GapOut(
             id=gap.id,
@@ -205,7 +190,6 @@ async def _gaps_out(session: AsyncSession, gaps: Sequence[Gap]) -> list[GapOut]:
                 SeasonGapOut(season=season, episodes=count) for season, count in gap.seasons.items()
             ],
             since=gap.since,
-            problem_id=problems.get(gap.title.id) if gap.title is not None else None,
         )
         for gap in gaps
     ]

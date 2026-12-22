@@ -28,8 +28,12 @@ in `core/problems/downloads.py`. Hängende Downloads ersetzt Filmarr auf Wunsch 
 | `approval` | Anfrage in Seerr wartet | sofort | Freigeben, Ablehnen (mit Grund) |
 | `request_failed` | Seerr konnte die Anfrage nicht weitergeben | sofort | Erneut weitergeben |
 | `not_in_jellyfin` | Titel `imported`, aber nicht in Jellyfin | Einstellung „nicht in Jellyfin nach“ (30 Min.) | Bibliothek scannen |
-| `subtitles_missing` | Bazarr vermisst Untertitel | Einstellung „Untertitel fehlen seit“ (48 Std.) | Erneut suchen; bei Filmen mehr: Von Hand wählen |
+| `subtitles_missing` | Bazarr vermisst Untertitel; **ein** Eingriff für alle Titel zusammen (Zahl und Sprachen), ohne Titel | Einstellung „Untertitel fehlen seit“ (48 Std., 0: nie) | Keine eigenen; der Link führt zur Seite „Untertitel“, dort je Titel suchen oder wählen |
 | `service` | Verbindung `down`/`auth_failed`; Health-Meldung (Warnung, Fehler) von Radarr, Sonarr, Prowlarr, Bazarr; Wurzelordner mit weniger freiem Platz als eingestellt (50 GB); Indexer von Prowlarr gesperrt | sofort | Verbindung: Erneut prüfen; Indexer: Erneut testen; sonst nur der Hinweis |
+
+Fehlende Untertitel sind bewusst ein Eingriff: Je Titel wären es bei einer Mediathek mit
+Lücken hunderte Karten und Meldungen, unter denen echte Fehler untergehen. Die Meldung kommt
+einmal; „Übergehen“ gilt, bis nichts mehr fehlt.
 
 Ein Download, den Radarr oder Sonarr keinem Titel zuordnen kann, ist ein Eingriff ohne Titel.
 Er bietet nur, was ohne Titel geht (Entfernen, Erneut versuchen, Sperren und neu suchen).

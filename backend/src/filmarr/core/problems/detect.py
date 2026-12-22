@@ -129,7 +129,7 @@ async def from_rows(
             titles, settings, known.connections[ServiceKind.JELLYFIN]
         )
     if known.has(ServiceKind.BAZARR):
-        findings.candidates += await _subtitles(session, titles, settings)
+        findings.candidates += await _subtitles(session, titles, settings, now)
     findings.candidates += await _connections(session)
     return findings
 
@@ -376,34 +376,36 @@ def _not_in_jellyfin(
 
 
 async def _subtitles(
-    session: AsyncSession, titles: dict[int, Title], settings: ProblemSettings
+    session: AsyncSession, titles: dict[int, Title], settings: ProblemSettings, now: datetime
 ) -> list[Candidate]:
-    rows = await session.scalars(select(SubtitleState).where(SubtitleState.title_id.is_not(None)))
-    found: list[Candidate] = []
+    """One intervention for all titles Bazarr has found no subtitle for in time, not one per
+    title: a library with gaps would bury everything else under hundreds of cards and
+    messages. Which titles, and searching them again, is on the page "Untertitel"."""
+    if not settings.subtitles_after_hours:
+        return []
     after = timedelta(hours=settings.subtitles_after_hours)
-    for state in rows.all():
-        title = titles.get(state.title_id or 0)
-        if title is None or not state.missing:
-            continue
-        facts = {
-            "service": ServiceKind.BAZARR.value,
-            "item_id": state.service_id,
-            "languages": list(state.missing),
-            "episodes_missing": state.episodes_missing or None,
-            **_title_facts(title),
-        }
-        found.append(
-            Candidate(
-                f"subtitles:{title.id}",
-                ProblemKind.SUBTITLES_MISSING,
-                state.first_seen_at,
-                after=after,
-                title_id=title.id,
-                connection_id=state.connection_id,
-                data={key: value for key, value in facts.items() if value is not None},
-            )
+    rows = await session.scalars(select(SubtitleState).where(SubtitleState.title_id.is_not(None)))
+    late = [
+        state
+        for state in rows.all()
+        if state.missing and state.title_id in titles and now - state.first_seen_at >= after
+    ]
+    if not late:
+        return []
+    facts = {
+        "service": ServiceKind.BAZARR.value,
+        "count": len({state.title_id for state in late}),
+        "languages": sorted({code for state in late for code in state.missing}),
+    }
+    return [
+        Candidate(
+            "subtitles:all",
+            ProblemKind.SUBTITLES_MISSING,
+            min(state.first_seen_at for state in late),
+            connection_id=late[0].connection_id,
+            data=facts,
         )
-    return found
+    ]
 
 
 async def _connections(session: AsyncSession) -> list[Candidate]:

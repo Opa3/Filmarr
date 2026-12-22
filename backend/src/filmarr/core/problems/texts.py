@@ -35,6 +35,8 @@ _TEXTS: dict[str, dict[str, str]] = {
         "request_failed": "Seerr konnte die Anfrage für {label} nicht weitergeben",
         "not_in_jellyfin": "{label} ist importiert, aber seit {since} nicht in Jellyfin",
         "subtitles_missing": "Für {label} fehlen seit {since} Untertitel ({languages})",
+        "subtitles_missing.one": "Für einen Titel findet Bazarr keine Untertitel ({languages})",
+        "subtitles_missing.many": "Für {count} Titel findet Bazarr keine Untertitel ({languages})",
         "service.connection.down": "{service} ist nicht erreichbar",
         "service.connection.auth_failed": "{service} lässt Filmarr nicht herein",
         "service.health": "{service} meldet ein Problem",
@@ -70,6 +72,8 @@ _TEXTS: dict[str, dict[str, str]] = {
         "request_failed": "Seerr could not hand on the request for {label}",
         "not_in_jellyfin": "{label} is imported, but not in Jellyfin for {since}",
         "subtitles_missing": "Subtitles for {label} have been missing for {since} ({languages})",
+        "subtitles_missing.one": "Bazarr finds no subtitles for one title ({languages})",
+        "subtitles_missing.many": "Bazarr finds no subtitles for {count} titles ({languages})",
         "service.connection.down": "{service} is not reachable",
         "service.connection.auth_failed": "{service} does not let Filmarr in",
         "service.health": "{service} reports a problem",
@@ -187,9 +191,14 @@ def reason(
             add_detail = False
         case ProblemKind.SUBTITLES_MISSING:
             languages = [str(code) for code in data.get("languages") or []]
+            count = data.get("count")
+            key = "subtitles_missing"
+            if isinstance(count, int):  # all titles in one (before 0.6.0: one per title)
+                key += ".one" if count == 1 else ".many"
             sentence = _say(
                 language,
-                "subtitles_missing",
+                key,
+                count=count,
                 label=the_label,
                 since=span,
                 languages=", ".join(languages) or "?",
