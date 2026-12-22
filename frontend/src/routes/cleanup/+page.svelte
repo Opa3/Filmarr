@@ -21,7 +21,7 @@
 	import RowList from '#lib/components/RowList.svelte';
 	import Segmented from '#lib/components/Segmented.svelte';
 	import { button, input } from '#lib/components/classes.ts';
-	import { formatBytes } from '#lib/format.ts';
+	import { formatBytes, formatRelative } from '#lib/format.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
 	import { reloadOnLive } from '#lib/live/live.ts';
 	import { noUnwatchedFilters, twoMonths, unwatchedFilterSearch } from '#lib/playback/unwatched.ts';
@@ -46,6 +46,8 @@
 	let passed = $state(0);
 	let rules = $state<CleanupRules | null>(null);
 	let checked = $state<CleanupChecked | null>(null);
+	let paused = $state<'off' | 'stale' | null>(null);
+	let readAt = $state<string | null>(null);
 	let error = $state<ApiError | null>(null);
 	let loadingMore = $state(false);
 	/** Only the newest answer counts when filters change quickly. */
@@ -71,6 +73,8 @@
 			passed = found.dismissed;
 			rules = found.rules;
 			checked = found.checked;
+			paused = found.paused;
+			readAt = found.watched_read_at;
 			error = null;
 		} catch (cause) {
 			if (ticket !== asked) return;
@@ -116,6 +120,13 @@
 
 	const empty = $derived(checked && rules ? nothing(checked, rules, filters.kind) : null);
 	const ruleText = $derived(rules ? rulesSentence(rules, i18n.locale) : null);
+	const pausedText = $derived(
+		paused === 'off'
+			? t('cleanup.paused.off')
+			: readAt
+				? t('cleanup.paused.stale', { time: formatRelative(readAt, i18n.locale) })
+				: t('cleanup.paused.never')
+	);
 	const unwatched = `${resolve('/playback/unwatched')}${unwatchedFilterSearch({ ...noUnwatchedFilters, idle: twoMonths })}`;
 </script>
 
@@ -147,7 +158,15 @@
 		{/if}
 	</div>
 
-	<div class="flex flex-wrap items-end gap-x-4 gap-y-3">
+	{#if paused}
+		<EmptyState icon={BrushCleaning} title={t('cleanup.paused.title')} text={pausedText}>
+			<a href={resolve('/settings/playback')} class={button.secondary}
+				>{t('cleanup.paused.settings')}</a
+			>
+		</EmptyState>
+	{/if}
+
+	<div class={['flex flex-wrap items-end gap-x-4 gap-y-3', paused && 'hidden']}>
 		<div class="w-64 max-w-full">
 			<Segmented
 				label={t('cleanup.view')}
@@ -186,7 +205,9 @@
 		</label>
 	</div>
 
-	{#if error && !items}
+	{#if paused}
+		<!-- nothing to list while the watched states are not current -->
+	{:else if error && !items}
 		<EmptyState icon={SearchX} text={t('cleanup.error')}>
 			<button type="button" class={button.secondary} onclick={() => load(filters)}
 				>{t('common.retry')}</button

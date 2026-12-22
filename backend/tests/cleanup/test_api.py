@@ -1,5 +1,6 @@
 """Cleanup suggestions over the API: ``/api/v1/cleanup``."""
 
+from datetime import timedelta
 from typing import Any
 
 import httpx
@@ -59,6 +60,22 @@ async def test_suggestions_with_reason_size_and_thresholds(
     assert slow["watched"] is True
     assert slow["dismissed_at"] is None
     assert slow["title"]["poster"].startswith("/api/v1/titles/")
+
+
+async def test_nothing_is_suggested_from_old_watched_states(
+    client: httpx.AsyncClient, demo: SyncWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    changed = await client.patch("/api/v1/settings/playback", json={"enabled": False})
+    assert changed.status_code == 200, changed.text
+
+    off = await _get(client)
+    await client.patch("/api/v1/settings/playback", json={"enabled": True})
+    monkeypatch.setattr("filmarr.api.v1.cleanup.utcnow", lambda: START + timedelta(days=3))
+    stale = await _get(client)
+
+    assert (off["paused"], off["items"], off["total"]) == ("off", [], 0)
+    assert (stale["paused"], stale["items"]) == ("stale", [])
+    assert stale["watched_read_at"] is not None
 
 
 async def test_the_settings_change_the_suggestions(

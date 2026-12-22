@@ -4,8 +4,8 @@ Nothing here deletes anything. The page deletes through ``POST /deletions/plan``
 ``POST /deletions`` (FP-14), only after the confirmation that says what goes.
 """
 
-from datetime import datetime
-from typing import Annotated, Any
+from datetime import datetime, timedelta
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
@@ -20,13 +20,20 @@ from filmarr.core.cleanup.suggestions import (
     find_suggestions,
     restore,
 )
+from filmarr.core.playback.watcher import STATES
 from filmarr.core.settings.sections.cleanup import CleanupSettings
+from filmarr.core.settings.sections.playback import PlaybackSettings
 from filmarr.db.base import utcnow
+from filmarr.db.models.sync import SyncState
 from filmarr.db.models.titles import TitleKind
 
 from ._titles import TitleOut, titles_out_by_id
 
 router = APIRouter(prefix="/cleanup", tags=["cleanup"])
+
+STALE_AFTER = timedelta(days=2)
+"""Watched states older than this are no ground for deleting anything (they are read every
+six hours)."""
 
 
 class SuggestionOut(BaseModel):
@@ -86,6 +93,12 @@ class SuggestionPageOut(BaseModel):
     """Matches passed over and unchanged since; listed with ``dismissed=true``."""
     rules: RulesOut
     checked: CheckedOut
+    paused: Literal["off", "stale"] | None = None
+    """Why nothing is suggested: the playbacks are not written down (``off``), or what the
+    accounts have watched was not read for two days (``stale``). Suggesting from old data
+    could offer what was watched yesterday."""
+    watched_read_at: datetime | None = None
+    """When Jellyfin's watched states were read last."""
     limit: int
     offset: int
 
@@ -144,12 +157,41 @@ async def list_suggestions(
     limit: Annotated[int, Query(ge=1, le=500)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> SuggestionPageOut:
-    """What could go, the biggest first, each with its reason and the room it frees."""
+    """What could go, the biggest first, each with its reason and the room it frees. Nothing
+    while the watched states are not current (``paused``)."""
     rules = _rules(store)
+    rules_out = RulesOut(
+        watched_months=rules.watched_months,
+        never_months=rules.never_months,
+        large_bytes=rules.large_bytes,
+        large_months=rules.large_months,
+        seasons=rules.seasons,
+    )
+    now = utcnow()
+    state = await session.get(SyncState, STATES)
+    read_at = state.last_ok_at if state is not None else None
+    paused: Literal["off", "stale"] | None = None
+    if not store.get(PlaybackSettings).enabled:
+        paused = "off"
+    elif read_at is None or now - read_at > STALE_AFTER:
+        paused = "stale"
+    if paused is not None:
+        return SuggestionPageOut(
+            items=[],
+            total=0,
+            total_size_bytes=0,
+            dismissed=0,
+            rules=rules_out,
+            checked=CheckedOut(titles=0, watched_lately=0, too_new=0, unknown=0),
+            paused=paused,
+            watched_read_at=read_at,
+            limit=limit,
+            offset=offset,
+        )
     page = await find_suggestions(
         session,
         rules,
-        now=utcnow(),
+        now=now,
         kind=kind,
         rule=rule,
         dismissed=dismissed,
@@ -162,19 +204,14 @@ async def list_suggestions(
         total=page.total,
         total_size_bytes=page.total_size_bytes,
         dismissed=page.dismissed,
-        rules=RulesOut(
-            watched_months=rules.watched_months,
-            never_months=rules.never_months,
-            large_bytes=rules.large_bytes,
-            large_months=rules.large_months,
-            seasons=rules.seasons,
-        ),
+        rules=rules_out,
         checked=CheckedOut(
             titles=page.checked.titles,
             watched_lately=page.checked.watched_lately,
             too_new=page.checked.too_new,
             unknown=page.checked.unknown,
         ),
+        watched_read_at=read_at,
         limit=limit,
         offset=offset,
     )

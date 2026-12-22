@@ -60,6 +60,15 @@ const messages = {
 	'cleanup.unknown':
 		'Nicht in Jellyfin gefunden: {count}. Ob das angeschaut wurde, weiß Filmarr nicht, deshalb schlägt es nichts davon vor.',
 
+	'cleanup.paused.title': 'Vorschläge pausiert',
+	'cleanup.paused.off':
+		'„Wiedergaben mitschreiben“ ist aus. Filmarr weiß deshalb nicht, was inzwischen angeschaut wurde, und schlägt nichts zum Löschen vor.',
+	'cleanup.paused.stale':
+		'Was in Jellyfin angeschaut wurde, ließ sich zuletzt {time} lesen. Aus so alten Daten schlägt Filmarr nichts zum Löschen vor.',
+	'cleanup.paused.never':
+		'Was in Jellyfin angeschaut wurde, hat Filmarr noch nicht gelesen. Die Vorschläge kommen, sobald das gelingt.',
+	'cleanup.paused.settings': 'Zu den Einstellungen für Wiedergaben',
+
 	'cleanup.empty.title': 'Nichts aufzuräumen',
 	'cleanup.empty.movie': 'Kein Film passt zu den Regeln',
 	'cleanup.empty.series': 'Keine Serie passt zu den Regeln',

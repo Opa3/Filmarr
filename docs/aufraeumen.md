@@ -16,6 +16,11 @@ Die Vorschläge bauen auf „Nicht mehr angeschaut“ auf ([wiedergaben.md](wied
 (angefangen zählt, Wiedergaben aus Filmarr und der letzte Stand aus Jellyfin). Filmarr rechnet
 die Vorschläge bei jedem Aufruf neu aus und speichert nur, was übergangen wurde.
 
+**Nur aus aktuellen Daten.** Ist „Wiedergaben mitschreiben“ aus, oder ließ sich der Stand aus
+Jellyfin zwei Tage lang nicht lesen (sonst alle sechs Stunden), schlägt Filmarr nichts vor und
+sagt auf der Seite warum (`paused`: `off` oder `stale`). Sonst gälte eben Gesehenes als lange
+nicht angeschaut.
+
 Geprüft wird alles mit Dateien, auch was **nur in Jellyfin** liegt (von Hand kopiert, aus der
 Zeit vor Radarr). Größe und Alter nennt dann Jellyfin, die Größe seit dem nächsten vollen
 Abgleich der Mediathek. Solche Vorschläge lassen sich übergehen, aber nicht von hier löschen:
