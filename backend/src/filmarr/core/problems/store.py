@@ -23,6 +23,7 @@ from filmarr.db.models.titles import Title
 from . import texts
 from .detect import Candidate, Findings
 from .options import CHANGES_NOTHING, Option, options_for
+from .scan import Phase, Progress
 
 OPENED = "problem.opened"
 RESOLVED = "problem.resolved"
@@ -33,7 +34,8 @@ REOPENED = "problem.reopened"
 ACTION_GRACE = timedelta(minutes=15)
 """After an option was carried out, the intervention counts as being done for this long: the
 services need a moment (a new sync, a search, an import). If the cause is still there after
-that, the options are offered again."""
+that, the options are offered again. A scan of Jellyfin says itself when it is over
+(``scan.py``)."""
 
 SNOOZE_LONGEST = timedelta(days=30)
 
@@ -328,8 +330,12 @@ def note_action(
     row.action_error = error
 
 
-def working(row: Problem, now: datetime) -> bool:
-    """An option was carried out a moment ago: the services are on it."""
+def working(row: Problem, now: datetime, progress: Progress | None = None) -> bool:
+    """An option was carried out a moment ago: the services are on it. ``progress`` is what the
+    service says about it (``ScanWatch.progress_of``), if it does: then that counts, however
+    long it takes, and not the time since."""
+    if progress is not None:
+        return progress.phase is not Phase.OVER
     return (
         row.action is not None
         and row.action_error is None

@@ -86,7 +86,7 @@ READER_ROUTES: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
         (_READ, r"/api/v1/requests"),
         (_READ, r"/api/v1/calendar"),
         (_READ, r"/api/v1/activity/(queue|history)"),
-        (_READ, r"/api/v1/problems(/summary|/\d+)?"),
+        (_READ, r"/api/v1/problems(/summary|/scan|/\d+)?"),
         (_READ, r"/api/v1/subtitles(/titles/\d+|/series/\d+/episodes|/bazarr)?"),
         (_READ, r"/api/v1/stats/(library|downloads)"),
     )

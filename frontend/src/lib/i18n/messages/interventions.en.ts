@@ -34,6 +34,12 @@ const messages = {
 	'interventions.state.dismissed': 'Left alone',
 	'interventions.since': 'began {time}',
 	'interventions.working': '“{option}” is running, the services are on it.',
+	'interventions.scan.label': 'Progress of the Jellyfin scan',
+	'interventions.scan.starting': 'Jellyfin takes the scan on.',
+	'interventions.scan.running': 'Jellyfin is scanning its libraries.',
+	'interventions.scan.reading': 'The scan is over. Filmarr reads what it brought.',
+	'interventions.scan.missing': 'The scan finished {time}, Jellyfin still lacks the title.',
+	'interventions.scan.stopped': 'The scan was stopped or failed {time}.',
 	'interventions.decidedBy': 'chosen by {person}',
 	'interventions.lastError': '“{option}” did not go through: {error}',
 

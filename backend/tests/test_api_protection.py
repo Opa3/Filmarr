@@ -71,6 +71,7 @@ READER = {
     ("GET", "/api/v1/activity/queue"),
     ("GET", "/api/v1/activity/history"),
     ("GET", "/api/v1/problems"),
+    ("GET", "/api/v1/problems/scan"),
     ("GET", "/api/v1/problems/summary"),
     ("GET", "/api/v1/problems/{problem_id}"),
     ("GET", "/api/v1/subtitles"),
