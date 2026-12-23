@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { addressParams } from '#lib/address.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import {
 		listRequests,
@@ -24,13 +25,12 @@
 	} from '#lib/requests/filters.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import { Inbox, SearchX, X } from '@lucide/svelte';
 
 	const PAGE_SIZE = 50;
 
-	let filters = $state<RequestFilters>(readRequestFilters(page.url.searchParams));
+	let filters = $state<RequestFilters>(readRequestFilters(addressParams()));
 	let items = $state<RequestEntry[] | null>(null);
 	let total = $state(0);
 	let error = $state<ApiError | null>(null);
