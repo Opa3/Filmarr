@@ -65,7 +65,7 @@ der Oberfläche eingetragen.
 
 ```yaml
   filmarr:
-    image: ghcr.io/opa3/filmarr:0.6.0  # feste Version, nie main
+    image: ghcr.io/opa3/filmarr:0.7.0  # feste Version, nie main
     container_name: filmarr
     environment:
       - PUID=${PUID}
