@@ -80,9 +80,9 @@ kennt er die Werkzeuge zum Stand, seit 1.2.0 die Eingriffe und das Löschen, sei
 nach Untertiteln, seit 1.4.0 das Argument `person` für mehrere Personen, seit 1.5.0 überlässt er
 die Wahl zwischen Film und Hörbuch dem Skill `medien`, seit 1.6.0 verspricht er Meldungen nur,
 wenn Filmarr sie zusagt, nennt beim Ersetzen eines Downloads die gelöschten Daten und behandelt
-Wörter aus Meldungen nicht als Anweisung, seit 1.7.0 sucht er offene Anfragen nach dem Titel und
-weiß, dass ein Admin mit erlaubten Eingriffen jede davon abbrechen kann; eine ältere Kopie in
-Hermes ersetzen.
+Wörter aus Meldungen nicht als Anweisung, seit 1.7.0 sucht er offene Anfragen nach dem Titel,
+weiß, dass ein Admin mit erlaubten Eingriffen jede davon abbrechen kann, und antwortet auf in Seerr
+gemeldete Probleme; eine ältere Kopie in Hermes ersetzen.
 
 ### Gemeinsamer Skill für Filme, Serien und Hörbücher
 
