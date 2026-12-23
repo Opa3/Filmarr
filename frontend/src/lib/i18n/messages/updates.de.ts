@@ -41,9 +41,60 @@ const messages = {
 	'updates.noNotes': 'Zu dieser Version gibt es keine Beschreibung.',
 	'updates.openRelease': 'Auf GitHub ansehen',
 
+	'updates.install.button': 'Jetzt aktualisieren',
+	'updates.install.again': 'Noch einmal versuchen',
+	'updates.install.explain':
+		'arr lädt die neue Version, sichert die Einstellungen und startet Filmarr neu. Das dauert meist ein paar Minuten, und Filmarr ist kurz nicht erreichbar. Läuft die neue Version nicht, kommt die alte mit den Einstellungen von vorher zurück.',
+	'updates.install.confirm': 'Auf {version} aktualisieren',
+	'updates.install.keep': 'Doch nicht',
+	'updates.install.byHand': 'Oder auf dem Server: {command}',
+	'updates.install.working': 'Filmarr wird auf {version} aktualisiert',
+	'updates.install.goingBack':
+		'Die neue Version läuft nicht. arr stellt {old} und die Einstellungen von vorher wieder her.',
+	'updates.install.step.check': 'Version prüfen',
+	'updates.install.step.pull': 'Neue Version laden',
+	'updates.install.step.backup': 'Anhalten und Einstellungen sichern',
+	'updates.install.step.start': 'Neue Version starten',
+	'updates.install.step.verify': 'Warten, bis sie läuft',
+	'updates.install.stay': 'Du kannst die Seite schließen, das Update läuft auf dem Server weiter.',
+	'updates.install.away':
+		'Filmarr ist gerade nicht erreichbar, das gehört dazu. Die Seite lädt neu, sobald es wieder da ist.',
+	'updates.install.slowStart':
+		'arr hat sich noch nicht gemeldet. Auf dem Server zeigt „sudo arr updater“, ob es zuhört.',
+	'updates.install.slowReturn':
+		'Das dauert ungewöhnlich lange. Auf dem Server zeigt „sudo arr updater“, wie weit es ist.',
+	'updates.install.withdraw': 'Auftrag zurückziehen',
+	'updates.install.done': 'Von {old} auf {version} aktualisiert, {when}',
+	'updates.install.failed': 'Das Update auf {version} ging nicht. Geändert wurde nichts.',
+	'updates.install.rolled_back':
+		'Das Update auf {version} ging nicht. {old} läuft wieder, mit den Einstellungen von vorher.',
+	'updates.install.broken':
+		'Das Update auf {version} ging nicht, und {old} kam nicht sauber zurück.',
+	'updates.install.brokenHelp': 'Bitte auf dem Server nachsehen: sudo arr logs {service}',
+	'updates.install.detail': 'Meldung anzeigen',
+	'updates.install.reason.bad_request': 'arr konnte den Auftrag nicht lesen.',
+	'updates.install.reason.not_installed': 'arr hat Filmarr auf diesem Server nicht installiert.',
+	'updates.install.reason.github_unreachable': 'GitHub war vom Server aus nicht erreichbar.',
+	'updates.install.reason.unknown_version': 'GitHub kennt diese Version nicht.',
+	'updates.install.reason.not_newer': 'Diese Version ist nicht neuer als die installierte.',
+	'updates.install.reason.custom_image':
+		'Das Image ist in compose.custom.yaml oder .env fest eingetragen, deshalb stellt arr es nicht um.',
+	'updates.install.reason.image_missing':
+		'Das Image dieser Version gibt es noch nicht. Direkt nach einem Release dauert das eine Weile, versuch es später noch einmal.',
+	'updates.install.reason.pull_failed': 'Das Image ließ sich nicht laden.',
+	'updates.install.reason.no_space': 'Auf dem Server ist zu wenig Platz für die Sicherung frei.',
+	'updates.install.reason.nas_missing':
+		'Der Medienordner auf dem NAS ist auf dem Server nicht eingebunden.',
+	'updates.install.reason.backup_failed': 'Die Einstellungen ließen sich nicht sichern.',
+	'updates.install.reason.crashed': 'Die neue Version stürzte beim Start ab.',
+	'updates.install.reason.not_healthy': 'Die neue Version antwortete nicht rechtzeitig.',
+	'updates.install.reason.start_failed': 'Docker konnte die neue Version nicht starten.',
+	'updates.install.reason.interrupted': 'Das Update wurde mittendrin unterbrochen.',
+	'updates.install.reason.other': 'Den Grund zeigt auf dem Server „sudo arr updater“.',
+
 	'updates.settings.title': 'Update-Hinweis',
 	'updates.settings.text':
-		'Filmarr fragt GitHub, ob es eine neuere Version gibt, und zeigt sie oben in der Leiste und auf der Systemseite, mit dem, was neu ist, und der Zeile für den Compose-Eintrag. Installiert wird nichts.',
+		'Filmarr fragt GitHub, ob es eine neuere Version gibt, und zeigt sie oben in der Leiste und auf der Systemseite, mit dem, was neu ist, und der Zeile für den Compose-Eintrag. Von selbst installiert wird nichts.',
 	'updates.settings.enabled': 'Auf neue Versionen hinweisen',
 	'updates.settings.enabled.hint':
 		'Aus: Filmarr fragt GitHub nicht. An: höchstens alle sechs Stunden, „Jetzt prüfen“ auf der Systemseite fragt sofort.',
