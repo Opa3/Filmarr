@@ -57,14 +57,27 @@ def _name(event: Event) -> str | None:
 
 
 def _label(event: Event) -> str:
-    """The title (or release) in an English sentence."""
+    """The title (or release) in an English sentence; a card without one by what it is about."""
     name = _name(event)
     if name is not None:
         year = event.data.get("year")
         kind = event.data.get("kind")
         return texts.label("en", name, kind, year if isinstance(year, int) else None)
-    release = event.data.get("release")
-    return f"“{release}”" if isinstance(release, str) and release else "a download"
+    # media_name: a title Filmarr does not know, named by Seerr (reports).
+    for key in ("release", "media_name"):
+        shown = event.data.get(key)
+        if isinstance(shown, str) and shown:
+            return f"“{shown}”"
+    match _kind(event):
+        case ProblemKind.SUBTITLES_MISSING:  # one card for all of them
+            return "missing subtitles"
+        case ProblemKind.SERVICE:
+            return _service(event)
+        case ProblemKind.APPROVAL | ProblemKind.REQUEST_FAILED | ProblemKind.NOT_FOUND:
+            return "a request"
+        case ProblemKind.NOT_IN_JELLYFIN | ProblemKind.REPORT:
+            return "a title"
+    return "a download"
 
 
 def _opened(event: Event, language: Language) -> Description | None:

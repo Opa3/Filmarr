@@ -391,6 +391,7 @@ async def test_the_queue_puts_what_moves_first(tools: HermesTools) -> None:
 
     first = await tools.call("queue", {"limit": 1})
     assert len(first["downloads"]) == 1
+    assert first["text"].startswith("Downloads: 7. Davon hier aufgeführt: 1. „Dune: Part Two“")
 
 
 # ------------------------------------------------------------------------------- whats_new

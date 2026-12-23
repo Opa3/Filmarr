@@ -109,7 +109,7 @@ const messages: Record<keyof typeof de, string> = {
 	'notifications.rules.choose': '{group} over {channel}',
 	'notifications.rules.off': 'off',
 	'notifications.group.available': 'Available',
-	'notifications.group.available.hint': 'A film or season has arrived in Jellyfin',
+	'notifications.group.available.hint': 'A film, a season or new episodes have arrived in Jellyfin',
 	'notifications.group.approval': 'Approval',
 	'notifications.group.approval.hint': 'A request in Seerr waits for approval',
 	'notifications.group.attention': 'Needs attention',

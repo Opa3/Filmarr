@@ -22,6 +22,9 @@ SESSION_LIFETIME_SECONDS = 30 * 24 * 3600
 """A session ends after 30 days without any request."""
 SESSION_RENEW_AFTER_SECONDS = 24 * 3600
 """A session cookie older than this is replaced by a fresh one on the next request."""
+OIDC_SESSION_MAX_SECONDS = 7 * 24 * 3600
+"""A login via Keycloak ends this long after it, however much it is used. Filmarr reads the
+groups only at the login, so this is how long an account removed in Keycloak can stay."""
 OIDC_FLOW_LIFETIME_SECONDS = 10 * 60
 
 _SESSION_METHODS = frozenset({AuthMethod.LOCAL, AuthMethod.OIDC})
@@ -32,6 +35,8 @@ class Session:
     principal: Principal
     csrf_token: str
     issued_at: int
+    signed_in_at: int
+    """When the person logged in. A renewal keeps it."""
 
     def needs_renewal(self, now: float) -> bool:
         return now - self.issued_at >= SESSION_RENEW_AFTER_SECONDS
@@ -54,13 +59,21 @@ class TokenCodec:
     def generate_key() -> str:
         return Fernet.generate_key().decode("ascii")
 
-    def issue_session(self, principal: Principal, *, csrf_token: str | None = None) -> Session:
+    def issue_session(
+        self,
+        principal: Principal,
+        *,
+        csrf_token: str | None = None,
+        signed_in_at: int | None = None,
+    ) -> Session:
         if principal.method not in _SESSION_METHODS:
             raise ValueError(f"no sessions for {principal.method}")
+        now = int(self._clock())
         return Session(
             principal=principal,
             csrf_token=csrf_token or secrets.token_urlsafe(32),
-            issued_at=int(self._clock()),
+            issued_at=now,
+            signed_in_at=now if signed_in_at is None else signed_in_at,
         )
 
     def encode_session(self, session: Session) -> str:
@@ -72,6 +85,7 @@ class TokenCodec:
             "r": principal.role.value,
             "csrf": session.csrf_token,
             "iat": session.issued_at,
+            "sat": session.signed_in_at,
         }
         if principal.groups is not None:
             payload["g"] = list(principal.groups)
@@ -87,6 +101,12 @@ class TokenCodec:
             method = AuthMethod(data["m"])
             if method not in _SESSION_METHODS:
                 return None
+            # A cookie from before this field: count from its last renewal.
+            signed_in_at = int(data.get("sat", data["iat"]))
+            if method is AuthMethod.OIDC and self._clock() - signed_in_at >= (
+                OIDC_SESSION_MAX_SECONDS
+            ):
+                return None
             return Session(
                 principal=Principal(
                     name=str(data["sub"]),
@@ -97,6 +117,7 @@ class TokenCodec:
                 ),
                 csrf_token=str(data["csrf"]),
                 issued_at=int(data["iat"]),
+                signed_in_at=signed_in_at,
             )
         except (KeyError, TypeError, ValueError):
             return None

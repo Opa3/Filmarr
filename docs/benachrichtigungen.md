@@ -90,7 +90,7 @@ Je Kanal wählt der Admin die Gruppen, über die dort Bescheid gegeben wird:
 
 | Gruppe | Beispiele | Vorgabe |
 | --- | --- | --- |
-| `available` | Film oder Staffel ist in Jellyfin angekommen | an |
+| `available` | Film, Staffel oder neue Folgen sind in Jellyfin angekommen | an |
 | `approval` | Eine Anfrage in Seerr wartet auf Freigabe | an |
 | `attention` | Ein Eingriff ist nötig (Import hängt, Download fehlgeschlagen) | an |
 | `service` | Ein Dienst ist ausgefallen oder wieder da | an |

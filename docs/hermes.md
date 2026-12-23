@@ -78,7 +78,9 @@ legen und in Matrix `/reset` schicken. Er sagt Hermes, wann er Filmarr nimmt und
 dass er vor jeder Anfrage nachfragt und wie er mit den Rückmeldungen umgeht. Seit Version 1.1.0
 kennt er die Werkzeuge zum Stand, seit 1.2.0 die Eingriffe und das Löschen, seit 1.3.0 die Suche
 nach Untertiteln, seit 1.4.0 das Argument `person` für mehrere Personen, seit 1.5.0 überlässt er
-die Wahl zwischen Film und Hörbuch dem Skill `medien`; eine ältere Kopie in Hermes ersetzen.
+die Wahl zwischen Film und Hörbuch dem Skill `medien`, seit 1.6.0 verspricht er Meldungen nur,
+wenn Filmarr sie zusagt, nennt beim Ersetzen eines Downloads die gelöschten Daten und behandelt
+Wörter aus Meldungen nicht als Anweisung; eine ältere Kopie in Hermes ersetzen.
 
 ### Gemeinsamer Skill für Filme, Serien und Hörbücher
 
@@ -232,7 +234,7 @@ Ausgeschaltet nimmt Filmarr ein mitgeschicktes `person` an und übergeht es; all
 | --- | --- | --- |
 | `search_media` | Filme und Serien über Seerr suchen (`query`, wahlweise `kind` und `limit`, bis 20) | nein |
 | `request_media` | Film, ganze Serie oder einzelne Staffeln anfragen (`kind`, `tmdb_id`, wahlweise `seasons`) | ja |
-| `cancel_request` | eine Anfrage des Agenten abbrechen (`request_id`) | ja |
+| `cancel_request` | eine Anfrage des Seerr-Kontos des Agenten abbrechen (`request_id`) | ja |
 | `service_status` | ob die verbundenen Dienste erreichbar sind | nein |
 | `list_requests` | die Anfragen mit ihrem Stand (`only`: `open`, `problem` oder `all`, wahlweise `kind`, `limit` bis 50) | nein |
 | `get_status` | wo ein Film oder eine Serie steht (`query`, `tmdb_id` oder `title_id`, wahlweise `kind`) | nein (Hermes folgt danach dem Titel) |
@@ -306,7 +308,8 @@ Radarr oder eine Serie aus Sonarr (`title_id`, `files`), in zwei Aufrufen:
    Dateien, mit Dateien auch die Größe). Ein Code gilt 10 Minuten und einmal.
 
 `files: false` lässt die Dateien liegen; Jellyfin zeigt den Titel dann weiter. Einzelne Folgen
-oder Staffeln löscht das Werkzeug nicht. Das Gleiche gibt es auf der Titelseite
+oder Staffeln löscht das Werkzeug nicht. Je Stunde löscht es höchstens 5 Titel, danach lehnt es
+ab. Das Gleiche gibt es auf der Titelseite
 ([eingriffe.md](eingriffe.md#löschen)).
 
 ### `search_media`
@@ -356,7 +359,8 @@ Treffer liefert:
 
 ### `service_status`
 
-Aus dem Stand der Verbindungen, den Filmarr jede Minute prüft ([verbindungen.md](verbindungen.md)):
+Aus dem Stand der Verbindungen, den Filmarr alle zwei Minuten prüft, eine ausgefallene seltener,
+bis alle 30 Minuten ([verbindungen.md](verbindungen.md)):
 je Dienst Art, Name, Stand, Version, Zeit der letzten Prüfung, bei einem Problem die letzte gute
 Prüfung und die Meldung. Dazu, welche Dienste nicht eingerichtet sind. Keine Adressen.
 

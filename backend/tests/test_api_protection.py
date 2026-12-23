@@ -24,6 +24,7 @@ from filmarr.api.security import (
     SECURITY_HEADERS,
     is_api_path,
     is_protected,
+    needs_sign_in,
     reader_may,
 )
 from filmarr.core.auth import AuthMethod, AuthService, Principal, Role
@@ -103,6 +104,27 @@ def _routes(app: FastAPI) -> list[tuple[str, str]]:
     return found
 
 
+SIGNED_IN = {
+    # Backups hold every stored secret, the sign-in settings decide who is an admin: the API
+    # key (which scripts, Prometheus and AudioARR hold) does not open them.
+    ("GET", "/api/v1/auth/settings"),
+    ("PATCH", "/api/v1/auth/oidc"),
+    ("POST", "/api/v1/auth/oidc/test"),
+    ("PUT", "/api/v1/auth/roles"),
+    ("POST", "/api/v1/auth/password"),
+    ("POST", "/api/v1/auth/sessions/revoke"),
+    ("POST", "/api/v1/auth/api-key"),
+    ("DELETE", "/api/v1/auth/api-key"),
+    ("GET", "/api/v1/system/backups"),
+    ("POST", "/api/v1/system/backups"),
+    ("POST", "/api/v1/system/backups/upload"),
+    ("GET", "/api/v1/system/backups/{name}"),
+    ("DELETE", "/api/v1/system/backups/{name}"),
+    ("POST", "/api/v1/system/backups/{name}/restore"),
+    ("DELETE", "/api/v1/system/restore"),
+}
+
+
 def _example(path: str) -> str:
     """The path with every parameter filled in."""
     return re.sub(r"\{[^}]+\}", "1", path)
@@ -139,6 +161,23 @@ async def test_every_other_api_route_refuses_callers_without_a_login(
     }
 
     assert {route: status for route, status in answers.items() if status != 401} == {}
+
+
+def test_the_api_key_does_not_open_exactly_the_listed_routes(app: FastAPI) -> None:
+    closed = {(method, path) for method, path in _routes(app) if needs_sign_in(_example(path))}
+
+    assert closed == SIGNED_IN
+
+
+async def test_the_api_key_is_refused_where_a_sign_in_is_needed(
+    client: httpx.AsyncClient,
+) -> None:
+    answers = {
+        (method, path): (await client.request(method, _example(path))).status_code
+        for method, path in SIGNED_IN
+    }
+
+    assert {route: status for route, status in answers.items() if status != 403} == {}
 
 
 async def test_paths_nobody_serves_are_refused_too(anonymous_client: httpx.AsyncClient) -> None:

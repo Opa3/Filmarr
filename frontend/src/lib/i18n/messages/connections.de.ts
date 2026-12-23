@@ -126,7 +126,7 @@ const messages = {
 	'connections.webhook.manual.manager':
 		'Von Hand: in {name} unter Settings → Connect → Webhook mit Methode POST, Benutzername und Passwort von oben.',
 	'connections.webhook.manual.jellyfin':
-		'Im Webhook-Plugin von Jellyfin eine „Generic Destination“ mit dieser Adresse anlegen und unter „Headers“ die Kopfzeile Authorization mit dem Wert oben eintragen.',
+		'Im Webhook-Plugin von Jellyfin eine „Generic Destination“ mit dieser Adresse anlegen und unter „Headers“ die Kopfzeile Authorization mit dem Wert oben eintragen. Dann „Item Added“, „Playback Start“ und „Playback Stop“ sowie „Movies“ und „Episodes“ ankreuzen, dazu „Send All Properties (ignores template)“, und speichern.',
 	'connections.webhook.renew': 'Neues Geheimnis',
 	'connections.webhook.renewConfirm': 'Ja, neues Geheimnis',
 	'connections.webhook.renewHint':

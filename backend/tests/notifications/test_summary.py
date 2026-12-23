@@ -233,6 +233,30 @@ async def test_the_summary_in_english(session_factory: async_sessionmaker[AsyncS
     assert "Radarr is not reachable." in text
 
 
+async def test_a_waiting_intervention_is_as_old_as_its_cause(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    async with session_factory() as session:
+        world = await World.make(session)
+        dune = await world.title("Dune")
+        session.add(
+            Problem(
+                key="not_found:1",
+                kind=ProblemKind.NOT_FOUND,
+                state=ProblemState.OPEN,
+                title_id=dune.id,
+                data={"service": "radarr"},
+                since=NOW - timedelta(days=10),
+                opened_at=NOW - timedelta(days=3),  # shown only after a week of searching
+                seen_at=NOW,
+            )
+        )
+        await session.commit()
+        summary = await build_summary(session, now=NOW)
+
+    assert "seit 10 Tagen" in render(summary, language=Language.DE)
+
+
 async def test_long_lists_show_eight_and_count_the_rest(
     session_factory: async_sessionmaker[AsyncSession],
 ) -> None:

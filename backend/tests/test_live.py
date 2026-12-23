@@ -171,6 +171,27 @@ async def test_a_reconnect_after_too_much_gets_a_reset(
     await stream.aclose()
 
 
+async def test_a_reader_gets_the_titles_and_only_hints_of_problems(
+    feed: LiveFeed, session_factory: Sessions
+) -> None:
+    stream = stream_live(feed, reader=True, keepalive=5)
+    await _next(stream)  # retry
+    waiting = asyncio.create_task(_next(stream))
+    await asyncio.sleep(0)
+    await _record(session_factory, "connection.changed")
+    await _record(session_factory, "system.backup")
+    problem = await _record(session_factory, "problem.opened")
+    title = await _record(session_factory, "title.imported")
+    await feed.poll()
+
+    hint = _data(await waiting)
+    assert (hint["id"], hint["event_type"]) == (problem, "problem.opened")
+    assert (hint["message"], hint["actor"], hint["data"]) == (None, "", {})
+    full = _data(await _next(stream))
+    assert (full["id"], full["message"]) == (title, "title.imported message")
+    await stream.aclose()
+
+
 async def test_the_stream_needs_a_login(anonymous_client: httpx.AsyncClient) -> None:
     response = await anonymous_client.get("/api/v1/live")
     assert response.status_code == 401

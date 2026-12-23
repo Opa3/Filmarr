@@ -138,7 +138,7 @@ Alle Filter lassen sich kombinieren und stehen in der Adresse:
 | Nie angeschaut | `never=1` | Nur, was nie jemand angefangen hat; ohne „Nicht in Jellyfin gefunden“ |
 | Person | `by=<Kennung>` | Nur die Wiedergaben dieses Kontos zählen („hat Anna seit zwei Monaten nicht geschaut“); ohne: jede Wiedergabe |
 | Art | `kind=movie`, `kind=series` | Nur Filme oder nur Serien |
-| Hinzugefügt vor mehr als | `added=6m` | Länger als so lange da (bei Filmen seit die Datei da ist, laut Radarr oder früher laut Jellyfin; bei Serien seit sie in Sonarr ist) |
+| Hinzugefügt vor mehr als | `added=6m` | Länger als so lange da (bei Filmen seit die Datei da ist, laut Radarr oder früher laut Jellyfin; bei Serien seit der ältesten vorhandenen Folgendatei) |
 | Mindestens (GB) | `size=10` | Belegt mindestens so viel |
 | Gewünscht von | `requested=Anna` | In Seerr von dieser Person gewünscht |
 | Staffeln einzeln | `seasons=1` | Serien als eine Zeile je Staffel mit Dateien, sonst eine Zeile für die ganze Serie |

@@ -4,13 +4,39 @@ Per client address and in total: after ``max_failures`` failed attempts within `
 seconds, further attempts are refused until the oldest failure is older than the window. A
 correct password does not get through while blocked, otherwise guessing could simply go on.
 A restart forgets everything, which is fine for this purpose.
+
+The total does not apply to the home network: anyone on the internet can use it up, and the
+local admin login has to work when Keycloak does not. An IPv6 client counts with its whole
+/64, which usually is all its own.
 """
 
+import ipaddress
 import time
 from collections import OrderedDict, deque
 from collections.abc import Callable
 
 _TOTAL = "*"
+_HOME_NETWORKS = tuple(
+    ipaddress.ip_network(network)
+    for network in (
+        *("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"),
+        *("::1/128", "fc00::/7", "fe80::/10"),
+    )
+)
+
+
+def _who(client: str) -> tuple[str, bool]:
+    """What the failures of ``client`` count under, and whether it is in the home network."""
+    try:
+        address = ipaddress.ip_address(client)
+    except ValueError:
+        return client, False
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+        address = address.ipv4_mapped
+    home = any(address in network for network in _HOME_NETWORKS)
+    if isinstance(address, ipaddress.IPv6Address):
+        return f"{int(address) >> 64:x}/64", home
+    return str(address), home
 
 
 class LoginThrottle:
@@ -33,16 +59,17 @@ class LoginThrottle:
     def retry_after(self, client: str) -> int | None:
         """Seconds until ``client`` may try again, ``None`` if it may try now."""
         now = self._clock()
-        waits = [
-            self._wait(key, limit, now)
-            for key, limit in ((client, self._max_failures), (_TOTAL, self._max_total))
-        ]
+        key, home = _who(client)
+        limits = [(key, self._max_failures)]
+        if not home:
+            limits.append((_TOTAL, self._max_total))
+        waits = [self._wait(name, limit, now) for name, limit in limits]
         longest = max((wait for wait in waits if wait is not None), default=None)
         return None if longest is None else max(1, round(longest))
 
     def record_failure(self, client: str) -> None:
         now = self._clock()
-        for key in (client, _TOTAL):
+        for key in (_who(client)[0], _TOTAL):
             failures = self._failures.setdefault(key, deque())
             failures.append(now)
             self._failures.move_to_end(key)
@@ -50,7 +77,7 @@ class LoginThrottle:
             self._failures.popitem(last=False)
 
     def record_success(self, client: str) -> None:
-        self._failures.pop(client, None)
+        self._failures.pop(_who(client)[0], None)
 
     def _wait(self, key: str, limit: int, now: float) -> float | None:
         failures = self._failures.get(key)

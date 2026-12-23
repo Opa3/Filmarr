@@ -216,6 +216,22 @@ async def test_a_film_is_requested_for_the_account_and_approved_at_once(
     assert follow.data["reason"] == "requested"
 
 
+async def test_a_request_says_that_filmarr_will_report_only_with_reports_on(
+    app: FastAPI, tools: HermesTools, seerr: FakeSeerr
+) -> None:
+    await app.state.settings_store.update("hermes_reports", {"enabled": True})
+    seerr.on("GET", f"/movie/{WUESTENPLANET}", fixture("movie_unknown_to_seerr"))
+    seerr.on("POST", "/request", created(45))
+    seerr.on("GET", "/request/45", request("request_movie", 45, by=ACCOUNT, status=2))
+
+    answer = await tools.call("request_media", {"kind": "movie", "tmdb_id": WUESTENPLANET})
+
+    # With reports off (the test above) the sentence is missing.
+    assert answer["text"].endswith(
+        "Radarr sucht jetzt danach. Filmarr meldet sich, sobald es da ist."
+    )
+
+
 async def test_a_request_seerr_lets_wait_is_approved_by_filmarr(
     app: FastAPI, tools: HermesTools, seerr: FakeSeerr
 ) -> None:
@@ -463,14 +479,18 @@ async def test_without_radarr_the_answer_says_it_goes_on_there(
 @pytest.mark.parametrize(
     ("by", "status", "media", "error"),
     [
-        (OTHER, 2, 3, "Die Anfrage 44 kam nicht über den Agenten, die bricht er nicht ab."),
+        (
+            OTHER,
+            2,
+            3,
+            "Die Anfrage 44 gehört nicht zum Seerr-Konto des Agenten, die bricht er nicht ab.",
+        ),
         (ACCOUNT, 3, 1, "Die Anfrage 44 wurde abgelehnt, es gibt nichts abzubrechen."),
         (
             ACCOUNT,
             5,
             5,
-            "„Dune: Part Two“ (Film, 2024) ist schon da. Was da ist, löscht der Agent nicht, "
-            "das geht nur in Filmarr.",
+            "„Dune: Part Two“ (Film, 2024) ist schon da, abbrechen geht dann nicht mehr.",
         ),
     ],
 )

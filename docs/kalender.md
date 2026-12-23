@@ -36,7 +36,7 @@ wo jeder Eintrag steht: erscheint noch, lädt, ist da. Code: `backend/src/filmar
 | Stand | Wort | Punkt | Wann |
 | --- | --- | --- | --- |
 | `upcoming` | Erscheint | grau | noch nicht erschienen |
-| `cinema` | Im Kino | grau | Kinostart war, digital noch nicht da; es gibt nichts zu laden |
+| `cinema` | Im Kino | grau | Kinostart war, weder digital noch auf Disc erschienen; es gibt nichts zu laden |
 | `missing` | Fehlt | gelb | erschienen (digital, Disc, Folge gelaufen), weder da noch im Download |
 | `loading` | Lädt | blau | in der Queue von Radarr oder Sonarr; hängt der Download, steht das Problem des Titels statt „Lädt“ |
 | `there` | Da | grün | die Datei ist da |

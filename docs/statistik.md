@@ -48,8 +48,8 @@ seinen Verlauf (`events`), den der Abgleich aus dem Verlauf von Radarr und Sonar
   Monat), jeweils mit dem laufenden. Die Wahl steht in der Adresse (`?period=days`, ohne Angabe
   12 Wochen).
 - Tage, Wochen und Monate zählen in der Zeitzone des Browsers; die Seite schickt sie mit.
-- Zwei Diagramme: Zahl der Downloads und geladene Größe je Tag, Woche oder Monat, Usenet und
-  Torrent übereinander. Nennt Radarr oder Sonarr kein Protokoll, kommt eine dritte Reihe
+- Zwei Diagramme: Zahl der Downloads und Größe der gestarteten Downloads je Tag, Woche oder
+  Monat (auch der fehlgeschlagenen), Usenet und Torrent übereinander. Nennt Radarr oder Sonarr kein Protokoll, kommt eine dritte Reihe
   „Unbekannt“ dazu. Die höchste Säule trägt ihre Summe, Zeiger und Tastatur zeigen jede Säule
   einzeln, „Als Tabelle“ alle Zahlen.
 - **Ab wann gezählt wird:** Der Verlauf beginnt, wenn Filmarrs Abgleich zum ersten Mal läuft;

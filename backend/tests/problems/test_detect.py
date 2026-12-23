@@ -204,6 +204,53 @@ async def test_missing_subtitles_are_one_intervention_for_all_titles(world: Sync
     )
 
 
+async def test_left_alone_subtitles_are_asked_again_when_another_title_joins(
+    world: SyncWorld,
+) -> None:
+    world.clock.advance(hours=49)
+    await detect(world)
+    [row] = by_kind(await problems(world), ProblemKind.SUBTITLES_MISSING)
+    async with world.session_factory() as session:
+        await store.dismiss(session, row.id, actor="user:alex", now=world.clock())
+        # Left before Filmarr kept what a card covers: it takes what it covers now.
+        old = await session.get(Problem, row.id)
+        assert old is not None
+        old.data = {key: value for key, value in old.data.items() if key != "covers"}
+        await session.commit()
+
+    await detect(world)
+    await detect(world)
+    [row] = by_kind(await problems(world), ProblemKind.SUBTITLES_MISSING)
+    assert (row.state, row.closed_at) == (ProblemState.DISMISSED, None)
+
+    async with world.session_factory() as session:
+        states = (await session.scalars(select(SubtitleState))).all()
+        taken = [state.title_id for state in states if state.title_id is not None]
+        other = (await session.scalars(select(Title).where(Title.id.not_in(taken)))).all()[0]
+        session.add(
+            SubtitleState(
+                title_id=other.id,
+                connection_id=states[0].connection_id,
+                kind=other.kind,
+                service_id=9999,
+                name=other.name,
+                missing=["de"],
+                first_seen_at=world.clock(),
+            )
+        )
+        await session.commit()
+    await detect(world)  # not late enough yet
+    [row] = by_kind(await problems(world), ProblemKind.SUBTITLES_MISSING)
+    assert row.state is ProblemState.DISMISSED
+
+    world.clock.advance(hours=49)
+    await detect(world)
+
+    left, asked = by_kind(await problems(world), ProblemKind.SUBTITLES_MISSING)
+    assert (left.state, left.closed_at) == (ProblemState.DISMISSED, world.clock())
+    assert (asked.state, asked.data["count"]) == (ProblemState.OPEN, len(set(taken)) + 1)
+
+
 async def test_missing_subtitles_can_be_left_alone(world: SyncWorld) -> None:
     world.clock.advance(days=30)
 
@@ -235,8 +282,8 @@ async def test_not_found_waits_from_when_the_film_can_be_searched(world: SyncWor
     assert (row.kind, row.state) == (ProblemKind.NOT_FOUND, ProblemState.WATCHING)
 
 
-async def test_a_requested_season_without_any_file_is_not_found(world: SyncWorld) -> None:
-    """Season 1 is there, season 2 was asked for, has aired and nothing turned up."""
+async def _series_with_an_empty_season(world: SyncWorld) -> int:
+    """Season 1 is there, season 2 was asked for five days ago and has aired."""
     now = world.clock()
     seasons = [
         {
@@ -288,16 +335,66 @@ async def test_a_requested_season_without_any_file_is_not_found(world: SyncWorld
             )
         )
         await session.commit()
+        return title.id
+
+
+async def _ask_for_season_three(world: SyncWorld, title_id: int) -> None:
+    async with world.session_factory() as session:
+        [instance] = (
+            await session.scalars(select(TitleInstance).where(TitleInstance.title_id == title_id))
+        ).all()
+        instance.seasons = [*instance.seasons, {**instance.seasons[1], "season": 3}]
+        [first] = (
+            await session.scalars(select(TitleRequest).where(TitleRequest.title_id == title_id))
+        ).all()
+        session.add(
+            TitleRequest(
+                title_id=title_id,
+                connection_id=first.connection_id,
+                service_id=1000,
+                status="approved",
+                seasons=[3],
+                requested_at=world.clock(),
+                changed_at=world.clock(),
+            )
+        )
+        await session.commit()
+
+
+async def test_a_requested_season_without_any_file_is_not_found(world: SyncWorld) -> None:
+    """Season 1 is there, season 2 was asked for, has aired and nothing turned up."""
+    title_id = await _series_with_an_empty_season(world)
 
     await detect(world)
 
-    [row] = [row for row in await problems(world) if row.title_id == title.id]
+    [row] = [row for row in await problems(world) if row.title_id == title_id]
     assert (row.kind, row.state) == (ProblemKind.NOT_FOUND, ProblemState.OPEN)
     assert (row.data["seasons"], row.data["partial"]) == ([2], True)
-    [event] = [e for e in await problem_events(world) if e.title_id == title.id]
+    [event] = [e for e in await problem_events(world) if e.title_id == title_id]
     assert event.message == (
         "Für Staffel 2 von „Die Serie“ (Serie) hat Sonarr seit 3 Tagen nichts gefunden."
     )
+
+
+async def test_a_left_alone_season_does_not_hide_one_asked_for_later(world: SyncWorld) -> None:
+    title_id = await _series_with_an_empty_season(world)
+    await detect(world)
+    [row] = [row for row in await problems(world) if row.title_id == title_id]
+    async with world.session_factory() as session:
+        await store.dismiss(session, row.id, actor="user:alex", now=world.clock())
+        await session.commit()
+
+    await _ask_for_season_three(world, title_id)
+    await detect(world)  # season 3 is searched for only since now
+    [row] = [row for row in await problems(world) if row.title_id == title_id]
+    assert (row.state, row.closed_at) == (ProblemState.DISMISSED, None)
+
+    world.clock.advance(hours=SETTINGS.not_found_after_hours + 1)
+    await detect(world)
+
+    left, asked = [row for row in await problems(world) if row.title_id == title_id]
+    assert left.closed_at is not None
+    assert (asked.state, asked.data["seasons"]) == (ProblemState.OPEN, [2, 3])
 
 
 async def in_jellyfin(world: SyncWorld, name: str, seasons: dict[str, int]) -> None:

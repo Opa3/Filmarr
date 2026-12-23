@@ -65,7 +65,20 @@ def backup_database(database_path: Path, backup_dir: Path, label: str) -> Path:
         closing(sqlite3.connect(target)) as destination,
     ):
         source.backup(destination)
+    _owner_only(target)
     return target
+
+
+def _owner_only(*paths: Path) -> None:
+    """Database files hold the password hash, addresses and what people watched: only the
+    user Filmarr runs as reads them. SQLite gives its -wal and -shm the mode of the database."""
+    for path in paths:
+        try:
+            path.chmod(0o600)
+        except FileNotFoundError:
+            pass
+        except OSError as error:  # some network shares refuse to change modes
+            logger.warning("Could not restrict access to %s: %s", path, error)
 
 
 def known_revision(revision: str) -> bool:
@@ -96,6 +109,11 @@ def upgrade_database(database_path: Path, backup_dir: Path) -> MigrationResult:
     if previous != head:
         logger.info("Migrating database from %s to %s", previous or "empty", head)
         command.upgrade(alembic_config(database_path), "head")
+    _owner_only(
+        database_path,
+        database_path.with_name(f"{database_path.name}-wal"),
+        database_path.with_name(f"{database_path.name}-shm"),
+    )
 
     return MigrationResult(
         previous_revision=previous, current_revision=head, backup_path=backup_path

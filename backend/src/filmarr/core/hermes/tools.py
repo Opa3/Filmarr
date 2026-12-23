@@ -52,7 +52,11 @@ from filmarr.core.hermes.status import STATUS_TOOLS, StatusTools
 from filmarr.core.hermes.subtitles import SUBTITLE_TOOLS, SubtitleTools
 from filmarr.core.hermes.texts import listing, say
 from filmarr.core.settings import SettingsStore
-from filmarr.core.settings.sections.hermes import HermesLanguage, HermesSettings
+from filmarr.core.settings.sections.hermes import (
+    HermesLanguage,
+    HermesReportSettings,
+    HermesSettings,
+)
 from filmarr.db.base import utcnow
 from filmarr.db.models.connections import Connection, ConnectionState
 from filmarr.db.models.people import HermesAccess
@@ -144,10 +148,12 @@ TOOLS: tuple[ToolSpec, ...] = (
         name="request_media",
         title="Request a film or series",
         description=(
-            "Request a film, a whole series or some seasons of it in Seerr. It is approved at "
-            "once and Radarr or Sonarr starts looking for it, which can take minutes or days. "
-            "If the title is in Jellyfin or requested already, nothing new is made and the "
-            "answer says so. Only call it after the person said yes to the hit."
+            "Request a film, a whole series or some seasons of it in Seerr. An admin's request "
+            "is approved at once; one of a person who may only request can wait for approval "
+            "(request.status pending). Once approved Radarr or Sonarr looks for it, which can "
+            "take minutes or days. If the title is in Jellyfin or requested already, nothing "
+            "new is made and the answer says so. Only call it after the person said yes to the "
+            "hit."
         ),
         arguments=RequestArgs,
         read_only=False,
@@ -156,7 +162,8 @@ TOOLS: tuple[ToolSpec, ...] = (
         name="cancel_request",
         title="Cancel a request",
         description=(
-            "Cancel a request that was made through this agent and has not arrived yet: it is "
+            "Cancel a request that has not arrived yet: one of this agent's Seerr account (also "
+            "made directly in Seerr with it), with `person` also the sender's own. It is "
             "removed from Seerr, and Radarr or Sonarr stops looking for the title (a download "
             "that is running already finishes). Requests of other people and titles that are "
             "there already are not touched. Only call it when the person asks for it."
@@ -309,6 +316,9 @@ class HermesTools:
     def _language(self) -> HermesLanguage:
         return self._hermes.language
 
+    def _reports(self) -> bool:
+        return self._store.get(HermesReportSettings).enabled
+
     def _say(self, key: str, **params: Any) -> str:
         return say(self._language, key, **params)
 
@@ -400,6 +410,9 @@ class HermesTools:
                 )
                 await session.commit()
             answer["followed"] = True
+            # A report comes only with reports switched on: the answer says so, or nothing.
+            if answer["result"] != "nothing_to_request" and self._reports():
+                answer["text"] = f"{answer['text']} {self._say('title.follow')}"
         return answer
 
     async def _request(self, args: RequestArgs) -> dict[str, Any]:

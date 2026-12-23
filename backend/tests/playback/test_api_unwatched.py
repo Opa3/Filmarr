@@ -60,6 +60,22 @@ async def test_not_watched_for_two_months_over_the_api(
     assert "Anna" in requested
 
 
+async def test_the_list_says_when_what_was_watched_is_old(
+    client: httpx.AsyncClient, demo: SyncWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("filmarr.api.v1.unwatched.utcnow", lambda: START + timedelta(days=1))
+    current = await _get(client, f"{PLAYBACK}/unwatched")
+    monkeypatch.setattr("filmarr.api.v1.unwatched.utcnow", lambda: START + timedelta(days=3))
+    stale = await _get(client, f"{PLAYBACK}/unwatched")
+    changed = await client.patch("/api/v1/settings/playback", json={"enabled": False})
+    assert changed.status_code == 200, changed.text
+    off = await _get(client, f"{PLAYBACK}/unwatched")
+
+    assert [page["outdated"] for page in (current, stale, off)] == [None, "stale", "off"]
+    assert stale["watched_read_at"] is not None
+    assert off["items"], "the list stays, only with the hint"
+
+
 async def test_a_wrong_filter_is_refused(client: httpx.AsyncClient, demo: SyncWorld) -> None:
     response = await client.get(f"{PLAYBACK}/unwatched", params={"sort": "name"})
 

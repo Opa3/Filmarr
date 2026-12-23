@@ -5,7 +5,7 @@ const messages: Record<keyof typeof de, string> = {
 	'cleanup.title': 'Clean up',
 	'cleanup.note': 'Suggestions: {total} · {size} in all',
 	'cleanup.hint':
-		'Filmarr suggests what nobody has watched for a long time. Only what you confirm one by one is deleted.',
+		'Filmarr suggests what nobody has watched for a long time. Only what you confirm one by one is deleted. Seeding torrents keep their space until they are removed.',
 	'cleanup.rules':
 		'Suggested is what somebody watched, but not for {watched} months; what has been there for {never} months and was never watched; and what takes {size} or more and nobody watched for {large} months. Seasons somebody watched also one by one.',
 	'cleanup.rules.noSeasons':

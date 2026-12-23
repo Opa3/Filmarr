@@ -19,6 +19,13 @@ ADMINS = {"source": "group", "value": "filmarr-admins", "role": "admin"}
 
 
 @pytest.fixture
+def client(client: httpx.AsyncClient, signed_in: httpx.AsyncClient) -> httpx.AsyncClient:
+    """The sign-in settings take a signed-in admin; the API key (made by the plain ``client``)
+    does not open them."""
+    return signed_in
+
+
+@pytest.fixture
 def keycloak(app: FastAPI) -> FakeKeycloak:
     fake = FakeKeycloak()
     auth: AuthService = app.state.auth

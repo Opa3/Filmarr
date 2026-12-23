@@ -222,7 +222,10 @@ class AuthService:
             if not self.setup_required:
                 raise SetupDoneError
             expected = self._setup_code or ""
-            if not expected or not hmac.compare_digest(_normalize_code(code), expected):
+            # As bytes: letters like "Ä" in a mistyped code are no code, not an error.
+            if not expected or not hmac.compare_digest(
+                _normalize_code(code).encode(), expected.encode()
+            ):
                 self._throttle.record_failure(client)
                 raise InvalidSetupCodeError
             password_hash = await asyncio.to_thread(hash_password, password)
@@ -314,11 +317,13 @@ class AuthService:
 
     # ------------------------------------------------------------------------- sessions
 
-    def issue_session(self, principal: Principal) -> Session:
-        return self.codec.issue_session(principal)
+    def issue_session(self, principal: Principal, *, signed_in_at: int | None = None) -> Session:
+        return self.codec.issue_session(principal, signed_in_at=signed_in_at)
 
     def renew_session(self, session: Session) -> Session:
-        return self.codec.issue_session(session.principal, csrf_token=session.csrf_token)
+        return self.codec.issue_session(
+            session.principal, csrf_token=session.csrf_token, signed_in_at=session.signed_in_at
+        )
 
     def encode_session(self, session: Session) -> str:
         return self.codec.encode_session(session)

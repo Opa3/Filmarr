@@ -104,12 +104,9 @@ async def apply(session: AsyncSession, findings: Findings, *, now: datetime) -> 
     titles = await _titles(session, {c.title_id for c in findings.candidates if c.title_id})
     for candidate in findings.candidates:
         row = current.pop(candidate.key, None)
-        if (
-            row is not None
-            and candidate.marker is not None
-            and row.data.get("marker") != candidate.marker
-        ):
-            # Something moved: the standstill starts again from now.
+        if row is not None and (_moved(row, candidate) or _joined(row, candidate)):
+            # Something moved, so the standstill starts again from now; or what was left alone
+            # got something new, so it is asked again.
             if row.state is ProblemState.WATCHING:
                 await session.delete(row)
             else:
@@ -141,10 +138,32 @@ async def apply(session: AsyncSession, findings: Findings, *, now: datetime) -> 
     return changes
 
 
-def _new(candidate: Candidate, now: datetime) -> Problem:
+def _moved(row: Problem, candidate: Candidate) -> bool:
+    return candidate.marker is not None and row.data.get("marker") != candidate.marker
+
+
+def _joined(row: Problem, candidate: Candidate) -> bool:
+    """A cause a person left alone now covers something they did not leave. A row without
+    ``covers`` (left before Filmarr kept it) takes what it covers now."""
+    left = row.data.get("covers")
+    return (
+        row.state is ProblemState.DISMISSED
+        and left is not None
+        and candidate.covers is not None
+        and not set(candidate.covers) <= set(left)
+    )
+
+
+def _data(candidate: Candidate) -> dict[str, Any]:
     data = dict(candidate.data)
     if candidate.marker is not None:
         data["marker"] = candidate.marker
+    if candidate.covers is not None:
+        data["covers"] = list(candidate.covers)
+    return data
+
+
+def _new(candidate: Candidate, now: datetime) -> Problem:
     return Problem(
         key=candidate.key,
         kind=candidate.kind,
@@ -154,16 +173,14 @@ def _new(candidate: Candidate, now: datetime) -> Problem:
         download_id=candidate.download_id,
         request_id=candidate.request_id,
         detail=candidate.detail,
-        data=data,
+        data=_data(candidate),
         since=min(candidate.since, now),
         seen_at=now,
     )
 
 
 def _update(row: Problem, candidate: Candidate, now: datetime) -> None:
-    data = dict(candidate.data)
-    if candidate.marker is not None:
-        data["marker"] = candidate.marker
+    data = _data(candidate)
     row.title_id = candidate.title_id
     row.connection_id = candidate.connection_id
     row.download_id = candidate.download_id

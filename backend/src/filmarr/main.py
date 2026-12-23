@@ -16,8 +16,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from filmarr import __version__
+from filmarr.api.docs import mount_docs
 from filmarr.api.health import router as health_router
 from filmarr.api.hooks import router as hooks_router
+from filmarr.api.limits import BodyLimitMiddleware
 from filmarr.api.mcp import mount_mcp
 from filmarr.api.metrics import router as metrics_router
 from filmarr.api.security import AuthMiddleware, SecurityHeadersMiddleware
@@ -188,15 +190,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="Filmarr",
         version=__version__,
         lifespan=lifespan,
-        docs_url="/api/docs",
+        # Filmarr's own page, with Swagger UI at a fixed version (api/docs.py).
+        docs_url=None,
         redoc_url=None,
         openapi_url="/api/openapi.json",
-        # Swagger's helper page for OAuth2 would sit outside /api, open to everyone, and
-        # Filmarr's API has no OAuth2 for it to serve.
-        swagger_ui_oauth2_redirect_url=None,
     )
     # Added last, called first: X-Forwarded-For from FORWARDED_ALLOW_IPS is applied before the
     # login looks at the address of the browser and at http or https.
+    app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(AuthMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=settings.forwarded_allow_ips)
@@ -209,5 +210,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Tools for the chat agent, outside /api: it proves itself with a token of its own
     # (api/mcp.py, docs/hermes.md).
     mount_mcp(app)
+    mount_docs(app)
     mount_spa(app, settings.static_dir)
     return app

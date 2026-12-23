@@ -38,8 +38,9 @@ router = APIRouter(prefix="/problems", tags=["problems"])
 
 type Language = Literal["de", "en"]
 
-_HIDDEN_DATA = {"marker", "queue_ids"}
-"""What stays inside: the marker of a standstill and the queue entries of the service."""
+_HIDDEN_DATA = {"marker", "queue_ids", "covers"}
+"""What stays inside: the marker of a standstill, the queue entries of the service and what a
+cause about several things covers."""
 
 
 class ProgressOut(BaseModel):

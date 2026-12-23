@@ -146,6 +146,7 @@ async def test_requests_and_watching_of_the_demo_world(
     assert watching.status_code == 200, watching.text
     body = watching.json()
     assert body["zone"] == "UTC"
+    assert body["outdated"] == "stale", "the demo world has read no watched states"
     assert set(body["in_library"]) == {"movie", "series"}
     assert body["in_library"]["movie"] > 0
     # No names of accounts, only how many.

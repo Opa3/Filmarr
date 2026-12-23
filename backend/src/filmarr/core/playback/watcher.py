@@ -22,7 +22,7 @@ from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Any, Protocol, cast
+from typing import Any, Literal, Protocol, cast
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -78,12 +78,29 @@ STATES = "playback.states"
 SESSIONS_EVERY = timedelta(seconds=30)
 ACTIVITY_EVERY = timedelta(minutes=5)
 STATES_EVERY = timedelta(hours=6)
+STALE_AFTER = timedelta(days=2)
+"""Watched states older than this are no ground for saying something was not watched, and for
+deleting anything."""
 FIRST_ACTIVITY = timedelta(days=400)
 """How far back the first run reads the activity log: all Jellyfin still has."""
 ACTIVITY_OVERLAP = timedelta(minutes=5)
 """Each run reads a little of what the last one read: lines with the same second."""
 MAX_LOOKUPS = 100
 """Entries of the activity log looked up at Jellyfin per run. The rest waits for the next."""
+
+
+async def watched_outdated(
+    session: AsyncSession, *, enabled: bool, now: datetime
+) -> tuple[Literal["off", "stale"] | None, datetime | None]:
+    """Why what the accounts have watched is not current (``off``: the playbacks are not
+    written down; ``stale``: not read for two days), and when it was read last."""
+    state = await session.get(SyncState, STATES)
+    read_at = state.last_ok_at if state is not None else None
+    if not enabled:
+        return "off", read_at
+    if read_at is None or now - read_at > STALE_AFTER:
+        return "stale", read_at
+    return None, read_at
 
 
 class PlaybackServer(Protocol):

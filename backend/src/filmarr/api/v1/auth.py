@@ -236,6 +236,16 @@ async def _remember(
     await session.commit()
 
 
+def _keep_session(response: Response, auth: AuthService, user: Principal, request: Request) -> None:
+    """A new cookie for the caller after all sessions ended. The login is not new, so its
+    age stays: a session cannot be made younger this way."""
+    current = getattr(request.state, "session", None)
+    session = auth.issue_session(
+        user, signed_in_at=None if current is None else current.signed_in_at
+    )
+    set_session_cookies(response, auth, session, secure=is_secure(request))
+
+
 def _login_error_redirect(code: str, *, secure: bool) -> RedirectResponse:
     response = RedirectResponse(f"{LOGIN_PAGE}?error=oidc_{code}", status.HTTP_303_SEE_OTHER)
     clear_oidc_flow_cookie(response, secure=secure)
@@ -397,7 +407,7 @@ async def change_password(
     except AuthError as exc:
         raise _http_error(exc) from None
     if user.method is not AuthMethod.API_KEY:
-        set_session_cookies(response, auth, auth.issue_session(user), secure=is_secure(request))
+        _keep_session(response, auth, user, request)
 
 
 @router.post("/sessions/revoke", status_code=status.HTTP_204_NO_CONTENT)
@@ -407,7 +417,7 @@ async def revoke_sessions(
     """Log out everywhere, except the session making this request."""
     await auth.revoke_sessions()
     if user.method is not AuthMethod.API_KEY:
-        set_session_cookies(response, auth, auth.issue_session(user), secure=is_secure(request))
+        _keep_session(response, auth, user, request)
 
 
 @router.post("/api-key", status_code=status.HTTP_201_CREATED)

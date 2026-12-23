@@ -262,8 +262,8 @@ async def _candidates(session: AsyncSession, kind: TitleKind | None) -> dict[int
         candidate = found.setdefault(title.id, _Candidate(title))
         candidate.size = (candidate.size or 0) + instance.size_bytes
         candidate.episodes += instance.episode_file_count
-        # The file's day, not the day Radarr first heard of the film: one wished for long ago
-        # and downloaded yesterday is new. A series has no file date of its own.
+        # The file's day, not the day Radarr or Sonarr first heard of it: one wished for long
+        # ago and downloaded yesterday is new. A series has the day of its oldest file.
         candidate.came(instance.file_added_at or instance.added_at)
         for season in instance.seasons or ():
             number = season.get("season")

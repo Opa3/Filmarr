@@ -2,18 +2,21 @@
 with the room they take. Nothing here deletes anything; the cleanup (FP-21) builds on it."""
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
-from filmarr.api.deps import SessionDep
+from filmarr.api.deps import SessionDep, SettingsStoreDep
 from filmarr.core.playback.unwatched import (
     UnwatchedQuery,
     UnwatchedSort,
     find_unwatched,
     requesters,
 )
+from filmarr.core.playback.watcher import watched_outdated
+from filmarr.core.settings.sections.playback import PlaybackSettings
+from filmarr.db.base import utcnow
 from filmarr.db.models.titles import TitleKind
 
 from ._titles import TitleOut, titles_out_by_id
@@ -49,6 +52,11 @@ class UnwatchedPageOut(BaseModel):
     total: int
     total_size_bytes: int
     """The room all matches take, not only this page."""
+    outdated: Literal["off", "stale"] | None
+    """Why what was watched may be missing: the playbacks are not written down (``off``), or
+    what the accounts have watched was not read for two days (``stale``)."""
+    watched_read_at: datetime | None
+    """When Jellyfin's watched states were read last."""
     limit: int
     offset: int
 
@@ -56,6 +64,7 @@ class UnwatchedPageOut(BaseModel):
 @router.get("")
 async def list_unwatched(
     session: SessionDep,
+    store: SettingsStoreDep,
     not_since: Annotated[
         datetime | None, Query(description="Not watched at or after this moment, or never.")
     ] = None,
@@ -98,6 +107,9 @@ async def list_unwatched(
         ),
     )
     titles = await titles_out_by_id(session, {row.title.id for row in page.items})
+    outdated, read_at = await watched_outdated(
+        session, enabled=store.get(PlaybackSettings).enabled, now=utcnow()
+    )
     return UnwatchedPageOut(
         items=[
             UnwatchedOut(
@@ -117,6 +129,8 @@ async def list_unwatched(
         ],
         total=page.total,
         total_size_bytes=page.total_size_bytes,
+        outdated=outdated,
+        watched_read_at=read_at,
         limit=limit,
         offset=offset,
     )

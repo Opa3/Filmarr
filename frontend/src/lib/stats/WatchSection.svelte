@@ -2,6 +2,7 @@
 	import type { UnwatchedTitle, WatchStats, WatchedTitle } from '#lib/api/stats.ts';
 	import { formatDate } from '#lib/format.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
+	import OutdatedHint from '#lib/playback/OutdatedHint.svelte';
 	import BarList from './BarList.svelte';
 	import StatTile from './StatTile.svelte';
 	import { formatCount, type BarRow } from './figures.ts';
@@ -55,6 +56,7 @@
 		<h2 id="stats-watching" class="font-semibold">{t('stats.watching.title')}</h2>
 		<p class="mt-0.5 text-sm text-fg-muted">{t('stats.watching.text')}</p>
 	</div>
+	<OutdatedHint outdated={numbers.outdated} readAt={numbers.watched_read_at} />
 	<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
 		<StatTile
 			label={t('stats.watching.plays')}
