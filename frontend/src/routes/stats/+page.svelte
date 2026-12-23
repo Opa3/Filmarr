@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { addressParams } from '#lib/address.ts';
 	import {
 		getDownloadStats,
 		getLibraryStats,
@@ -42,7 +43,6 @@
 	} from '#lib/stats/figures.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import ChartColumn from '@lucide/svelte/icons/chart-column';
 
 	/** Quality rows shown before the rest is folded into one. */
@@ -62,7 +62,7 @@
 		months: 'stats.chart.size.months'
 	};
 
-	let period = $state<StatsPeriod>(readPeriod(page.url.searchParams));
+	let period = $state<StatsPeriod>(readPeriod(addressParams()));
 	let library = $state<LibraryStats | null>(null);
 	let downloads = $state<DownloadStats | null>(null);
 	let requests = $state<RequestStats | null>(null);

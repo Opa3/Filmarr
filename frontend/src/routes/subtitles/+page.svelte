@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { addressParams } from '#lib/address.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import { listGaps, type GapPage, type SubtitleGap } from '#lib/api/subtitles.ts';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -22,7 +23,6 @@
 	import { languageText } from '#lib/subtitles/words.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import { CircleCheck, RefreshCw, SearchX, Unplug } from '@lucide/svelte';
 
@@ -43,7 +43,7 @@
 		'action.subtitle_providers_reset'
 	];
 
-	let filters = $state<GapFilters>(readGapFilters(page.url.searchParams));
+	let filters = $state<GapFilters>(readGapFilters(addressParams()));
 	let found = $state<GapPage | null>(null);
 	let items = $state<SubtitleGap[] | null>(null);
 	let error = $state<ApiError | null>(null);

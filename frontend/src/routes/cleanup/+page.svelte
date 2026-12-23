@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { addressParams } from '#lib/address.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import {
 		cleanupRules,
@@ -27,7 +28,6 @@
 	import { noUnwatchedFilters, twoMonths, unwatchedFilterSearch } from '#lib/playback/unwatched.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { Archive, BrushCleaning, SearchX } from '@lucide/svelte';
 
 	/**
@@ -39,7 +39,7 @@
 	/** Runs that bring new playbacks, or new files and sizes. */
 	const SOURCES = ['playback.activity', 'playback.states', 'radarr.titles', 'sonarr.titles'];
 
-	let filters = $state<CleanupFilters>(readCleanup(page.url.searchParams));
+	let filters = $state<CleanupFilters>(readCleanup(addressParams()));
 	let items = $state<Suggestion[] | null>(null);
 	let total = $state(0);
 	let totalSize = $state(0);
