@@ -716,12 +716,13 @@ async def test_a_run_goes_through_a_job_and_ends_as_a_task(
 ) -> None:
     await app.state.settings_store.update("suggestions", {"enabled": True, "count": 2})
     play(ai, answer(pick("Sicario", 2015, reason="Spannend.")))
-    await app.state.job_worker.start()
 
+    # Both ask before the worker runs: started first, it may finish the job in between.
     queued = await client.post(
         "/api/v1/suggestions", json={"scope": "new", "wish": "Etwas Spannendes"}
     )
     again = await client.post("/api/v1/suggestions", json={"wish": "Etwas Spannendes"})
+    await app.state.job_worker.start()
     task = queued.json()
     async with asyncio.timeout(10):
         while task["ok"] is None:
@@ -729,7 +730,7 @@ async def test_a_run_goes_through_a_job_and_ends_as_a_task(
             task = (await client.get(f"/api/v1/ai/tasks/{task['id']}")).json()
 
     assert queued.status_code == 202
-    assert again.json()["id"] == queued.json()["id"], "asking again while it runs: the same task"
+    assert again.json()["id"] == queued.json()["id"], "asking again while it waits: the same task"
     assert task["kind"] == "ai.suggest"
     assert task["ok"] is True
     assert task["value"]["items"][0]["title"] == "Sicario"

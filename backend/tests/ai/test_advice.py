@@ -314,15 +314,16 @@ async def test_the_advice_goes_through_a_job_and_changes_nothing(
     await app.state.settings_store.update("advice", {"enabled": True})
     problem_id = await add(session_factory)
     play(ai, verdict("import", reason="Die Dateien passen zum Film."))
-    await worker.start()
     before = (await client.get(f"{PROBLEMS}/{problem_id}")).json()
 
+    # Both ask before the worker runs: started first, it may finish the job in between.
     queued = await client.post(f"{PROBLEMS}/{problem_id}/advice")
     again = await client.post(f"{PROBLEMS}/{problem_id}/advice")
+    await worker.start()
     task = await finished(client, queued.json())
 
     assert queued.status_code == 202
-    assert again.json()["id"] == queued.json()["id"], "asking again while it runs: the same task"
+    assert again.json()["id"] == queued.json()["id"], "asking again while it waits: the same task"
     assert task["kind"] == "ai.advise" and task["ok"] is True
     assert task["value"] == {
         "problem_id": problem_id,
