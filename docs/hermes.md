@@ -280,6 +280,8 @@ denselben Kern wie die Seite „Eingriffe“ (`core/problems/actions.py`,
 | `retry` | eine Möglichkeit, die es noch einmal versucht (`decision_id`, `option`: `retry_import`, `blocklist_search`, `search`, `retry_request`, `search_subtitles`, `check_service`, `test_indexer`) | ja |
 | `remove_download` | den Download eines Eingriffs samt Dateien im Download-Programm entfernen (`decision_id`) | ja, entfernt etwas |
 | `scan_library` | Jellyfin die Bibliotheken einlesen lassen (wahlweise `decision_id`) | ja |
+| `answer_report` | auf ein in Seerr gemeldetes Problem antworten (`decision_id`, `text`) | ja, schreibt nach Seerr |
+| `resolve_report` | ein in Seerr gemeldetes Problem als erledigt melden (`decision_id`) | ja, schreibt nach Seerr |
 | `put_off_decision` | einen Eingriff zurückstellen (`decision_id`, `hours` 1 bis 720, Standard 24) | ja |
 | `pause_downloads` | alle Downloads der Filme und Serien in SABnzbd und qBittorrent anhalten | ja |
 | `resume_downloads` | sie wieder fortsetzen | ja |

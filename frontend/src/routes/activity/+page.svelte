@@ -6,11 +6,14 @@
 		readHistoryShow,
 		type HistoryShow
 	} from '#lib/activity/history.ts';
+	import BlockedReleases from '#lib/activity/BlockedReleases.svelte';
 	import QueueRow from '#lib/activity/QueueRow.svelte';
 	import { totalSpeed } from '#lib/activity/speed.ts';
+	import { addressParams } from '#lib/address.ts';
 	import { listHistory, listQueue, type QueueEntry } from '#lib/api/activity.ts';
 	import { getOverview } from '#lib/api/overview.ts';
 	import type { HistoryEntry } from '#lib/api/titles.ts';
+	import { access } from '#lib/auth/access.svelte.ts';
 	import Card from '#lib/components/Card.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import RowList from '#lib/components/RowList.svelte';
@@ -21,7 +24,6 @@
 	import Timeline from '#lib/titles/Timeline.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 
 	const PAGE_SIZE = 50;
@@ -31,7 +33,7 @@
 	/** Downloads in SABnzbd or qBittorrent that belong to no title. */
 	let unmatched = $state(0);
 
-	let show = $state<HistoryShow>(readHistoryShow(page.url.searchParams));
+	let show = $state<HistoryShow>(readHistoryShow(addressParams()));
 	let history = $state<HistoryEntry[] | null>(null);
 	let historyFailed = $state(false);
 	/** The last page was full: there may be more. */
@@ -173,6 +175,10 @@
 			</p>
 		{/if}
 	</Card>
+
+	{#if !access.readOnly}
+		<BlockedReleases />
+	{/if}
 
 	<Card title={t('activity.history.title')} text={t('activity.history.text')}>
 		<label class="grid w-56 max-w-full gap-1.5">

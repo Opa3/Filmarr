@@ -163,6 +163,11 @@ Filmarr." only gets passed on with its link: the decision is made on the page.
   know which files go in; then without.
 - `mcp_filmarr_remove_download` removes the download and its files in the download client.
   Say that before, and do it only on an explicit yes.
+- A problem somebody reported in Seerr (`kind` `report`): `mcp_filmarr_answer_report` posts an
+  answer there. Send the words the person gave you, or show your draft and wait for a yes: the
+  one who reported it reads it. `mcp_filmarr_resolve_report` closes the report in Seerr, only
+  when the person says it is settled. "Delete and search again" deletes a file and is chosen on
+  the page.
 - After an option, pass on `text`. The services take a while; Filmarr reports when it is done or
   if it still hangs. Do not call the tool again to check.
 - "Halte die Downloads an" / "mach weiter": `mcp_filmarr_pause_downloads` /

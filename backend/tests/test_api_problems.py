@@ -19,7 +19,14 @@ from filmarr.db.models.jobs import Job
 from filmarr.db.models.problems import Problem, ProblemKind, ProblemState
 from filmarr.db.models.titles import Title, TitleKind, TitleRequest, TitleStatus
 from filmarr.integrations.base import ServiceKind
-from filmarr.integrations.managers.base import QueueItem, Release
+from filmarr.integrations.managers.base import (
+    HistoryEvent,
+    HistoryRecord,
+    MediaFile,
+    Movie,
+    QueueItem,
+    Release,
+)
 from tests.integrations.portal.fake_seerr import API_KEY, FakeSeerr, fixture
 from tests.problems.fakes import FakeServices
 
@@ -421,3 +428,65 @@ async def test_what_cannot_be_applied_to_many_is_refused(
     )
     assert nothing.status_code == 422
     assert too_many.status_code == 422
+
+
+async def test_deleting_the_file_of_a_report_after_a_look(
+    stopped: FastAPI, client: httpx.AsyncClient, services: FakeServices
+) -> None:
+    problem_id = await add(
+        stopped,
+        ProblemKind.REPORT,
+        {
+            "service": "radarr",
+            "item_id": 21,
+            "issue": 1,
+            "issue_type": "audio",
+            "title_kind": "movie",
+            "has_file": True,
+        },
+    )
+    file = MediaFile(id=40, relative_path="film.mkv", size_bytes=9_000)
+    services.radarr_fake.films = {21: Movie(id=21, title="Film", has_file=True, file=file)}
+    services.radarr_fake.past = [
+        HistoryRecord(
+            id=number,
+            event=event,
+            date=utcnow() - timedelta(days=9 - number),
+            movie_id=21,
+            download_id="ABC",
+            source_title="Film.2023-BAD",
+            file_id=40 if event is HistoryEvent.IMPORTED else None,
+        )
+        for number, event in ((1, HistoryEvent.GRABBED), (2, HistoryEvent.IMPORTED))
+    ]
+
+    looked = await client.get(f"{PROBLEMS}/{problem_id}/replace")
+    assert looked.json() == {
+        "file": {
+            "id": 40,
+            "name": "film.mkv",
+            "quality": None,
+            "size_bytes": 9_000,
+            "episodes": [],
+        },
+        "release": "Film.2023-BAD",
+        "blocks": True,
+    }
+
+    blind = await client.post(f"{PROBLEMS}/{problem_id}/actions/replace_file")
+    assert (blind.status_code, blind.json()["detail"]["code"]) == (409, "changed")
+    assert services.radarr_fake.calls == []
+
+    services.radarr_fake.refuse = {"mark_failed"}
+    half = await client.post(f"{PROBLEMS}/{problem_id}/actions/replace_file", json={"file_id": 40})
+    assert half.status_code == 409
+    assert (half.json()["detail"]["code"], half.json()["detail"]["done"]) == (
+        "refused",
+        "file_deleted",
+    )
+
+    services.radarr_fake.refuse = set()
+    done = await client.post(f"{PROBLEMS}/{problem_id}/actions/replace_file", json={"file_id": 40})
+    assert done.status_code == 200, done.text
+    assert done.json()["problem"]["working"] is True
+    assert {"sync.now", "problems.detect"} <= await queued(stopped)

@@ -9,7 +9,8 @@ on the page "Eingriffe":
   (``decide_request``), look at the hits of the interactive search and load one, also in place
   of a download that still sits in the queue (``find_releases``, ``grab_release``), import by
   hand (``manual_import``), try again (``retry``), remove the download (``remove_download``),
-  have Jellyfin scan (``scan_library``), put it off (``put_off_decision``),
+  have Jellyfin scan (``scan_library``), answer a problem somebody reported in Seerr or mark
+  it as resolved (``answer_report``, ``resolve_report``), put it off (``put_off_decision``),
 - stop and start every download of films and series at once (``pause_downloads``,
   ``resume_downloads``).
 
@@ -40,6 +41,7 @@ from filmarr.core.hermes.texts import TEXTS, duration, label, listing, say, seas
 from filmarr.core.problems import store
 from filmarr.core.problems import texts as problem_texts
 from filmarr.core.problems.actions import (
+    COMMENT_LENGTH,
     LIBRARY_SCANNED,
     ActionError,
     Actions,
@@ -76,6 +78,8 @@ IMPORT_TOOL = "manual_import"
 RETRY_TOOL = "retry"
 REMOVE_TOOL = "remove_download"
 SCAN_TOOL = "scan_library"
+ANSWER_TOOL = "answer_report"
+RESOLVE_TOOL = "resolve_report"
 PUT_OFF_TOOL = "put_off_decision"
 PAUSE_TOOL = "pause_downloads"
 RESUME_TOOL = "resume_downloads"
@@ -214,6 +218,15 @@ class ScanArgs(Args):
         default=None,
         ge=1,
         description="The intervention it answers (not_in_jellyfin). Leave out for a plain scan.",
+    )
+
+
+class AnswerArgs(DecisionArgs):
+    text: str = Field(
+        min_length=1,
+        max_length=COMMENT_LENGTH,
+        description="The answer, in the words of the person you talk to. Whoever reported the "
+        "problem reads it in Seerr.",
     )
 
 
@@ -367,6 +380,29 @@ DECISION_TOOLS: tuple[ToolSpec, ...] = (
         switch="decisions",
     ),
     ToolSpec(
+        name=ANSWER_TOOL,
+        title="Answer a report",
+        description=(
+            "Answer a problem somebody reported in Seerr (intervention of kind report, option "
+            "comment). The text is sent to that person: only what the person you talk to told "
+            "you to say, never an answer of your own. The report stays open."
+        ),
+        arguments=AnswerArgs,
+        read_only=False,
+        switch="decisions",
+    ),
+    ToolSpec(
+        name=RESOLVE_TOOL,
+        title="Mark a report as resolved",
+        description=(
+            "Mark a problem somebody reported in Seerr as resolved (option resolve_issue). It "
+            "changes nothing about the film or series. Only after the person said it is solved."
+        ),
+        arguments=DecisionArgs,
+        read_only=False,
+        switch="decisions",
+    ),
+    ToolSpec(
         name=PUT_OFF_TOOL,
         title="Put off",
         description=(
@@ -437,8 +473,9 @@ _TOOL_OF: dict[Option, tuple[str | None, dict[str, Any]]] = {
     Option.PICK_SUBTITLES: (None, {}),
     Option.CHECK_SERVICE: (RETRY_TOOL, {"option": "check_service"}),
     Option.TEST_INDEXER: (RETRY_TOOL, {"option": "test_indexer"}),
-    Option.RESOLVE_ISSUE: (None, {}),
-    Option.COMMENT: (None, {}),
+    Option.RESOLVE_ISSUE: (RESOLVE_TOOL, {}),
+    Option.COMMENT: (ANSWER_TOOL, {}),
+    Option.REPLACE_FILE: (None, {}),
 }
 """The tool and arguments of each option. ``None``: only on the page."""
 _THEN = {Option.OTHER_RELEASE: GRAB_TOOL, Option.PICK_RELEASE: GRAB_TOOL}
@@ -704,6 +741,8 @@ class DecisionTools:
             RETRY_TOOL: (RetryArgs, self.retry),
             REMOVE_TOOL: (DecisionArgs, self.remove_download),
             SCAN_TOOL: (ScanArgs, self.scan_library),
+            ANSWER_TOOL: (AnswerArgs, self.answer_report),
+            RESOLVE_TOOL: (DecisionArgs, self.resolve_report),
             PUT_OFF_TOOL: (PutOffArgs, self.put_off),
             PAUSE_TOOL: (NoArgs, self.pause_downloads),
             RESUME_TOOL: (NoArgs, self.resume_downloads),
@@ -723,8 +762,9 @@ class DecisionTools:
 
     def _label(self, title: Title | None, row: Problem | None = None) -> str:
         if title is None:
-            release = row.data.get("release") if row is not None else None
-            return f"„{release}“" if isinstance(release, str) and release else "?"
+            data = row.data if row is not None else {}
+            name = data.get("release") or data.get("media_name")
+            return f"„{name}“" if isinstance(name, str) and name else "?"
         return label(self._language, display_name(title), title.kind.value, title.year)
 
     # --- reading ---------------------------------------------------------------------------
@@ -1094,6 +1134,23 @@ class DecisionTools:
             "result": "scanning",
             "text": self._say("done.scan_joined" if joined else "done.scan_library"),
         }
+
+    async def answer_report(self, args: AnswerArgs) -> dict[str, Any]:
+        row, title = await self._open(args.decision_id)
+        self._offered(row, Option.COMMENT)
+        words = args.text.strip()
+        if not words:
+            raise ToolError(self._say("error.answer_empty"))
+        await self._run(row, Option.COMMENT, Choice(comment=words))
+        text = self._say("done.comment", title=self._label(title, row))
+        return {"result": "answered", "text": text, "decision_id": row.id}
+
+    async def resolve_report(self, args: DecisionArgs) -> dict[str, Any]:
+        row, title = await self._open(args.decision_id)
+        self._offered(row, Option.RESOLVE_ISSUE)
+        await self._run(row, Option.RESOLVE_ISSUE)
+        text = self._say("done.resolve_issue", title=self._label(title, row))
+        return {"result": "resolved", "text": text, "decision_id": row.id}
 
     async def put_off(self, args: PutOffArgs) -> dict[str, Any]:
         row, title = await self._open(args.decision_id)

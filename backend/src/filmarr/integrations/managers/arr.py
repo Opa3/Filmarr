@@ -409,6 +409,7 @@ def parse_history_record(
         message=text(data.get("message")),
         dropped_path=text(data.get("droppedpath")),
         imported_path=text(data.get("importedpath")),
+        file_id=_count(data.get("fileid")),
         **title,
     )
 
@@ -1184,6 +1185,9 @@ class ArrAdapter:
                 **self.dialect.entry_parameters,
             },
         )
+
+    async def mark_failed(self, grab_id: int) -> None:
+        await self._call("POST", f"/history/failed/{grab_id}", slow=True)
 
     # ----------------------------------------------------------------------- commands
 

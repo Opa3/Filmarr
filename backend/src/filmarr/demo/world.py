@@ -185,6 +185,8 @@ class DemoWorld:
     report_resolved: bool = field(default=False, init=False)
     report_answers: list[str] = field(default_factory=list, init=False)
     """What was answered to the one reported problem of the demo."""
+    unblocked: set[tuple[bool, int]] = field(default_factory=set, init=False)
+    """Entries that were taken off the blocklists: whether it was Sonarr's, and the ID there."""
 
     def __post_init__(self) -> None:
         self.stories = Stories(clock=lambda: self.now, users=USERS)
@@ -389,6 +391,7 @@ class DemoWorld:
             file = (
                 MediaFile(
                     id=spec.radarr_id or 0,
+                    relative_path=f"{spec.title} ({spec.year}).mkv".replace(":", ""),
                     size_bytes=spec.size,
                     quality=spec.quality,
                     added_at=self.ago(days=20) if spec.radarr_id != 4 else self.after(minutes=7),

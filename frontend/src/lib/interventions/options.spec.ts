@@ -1,7 +1,7 @@
 import { ApiError } from '#lib/api/client.ts';
 import { failureOf, type Intervention } from '#lib/api/interventions.ts';
 import { dictionaries } from '#lib/i18n/translate.ts';
-import { interventionKinds, interventionOptions } from '#lib/api/interventions.ts';
+import { failureCodes, interventionKinds, interventionOptions } from '#lib/api/interventions.ts';
 import { describe, expect, it } from 'vitest';
 import {
 	confirmLabel,
@@ -78,6 +78,7 @@ describe('splitOptions', () => {
 describe('isLead', () => {
 	it('never makes removing a download the main button', () => {
 		expect(isLead('remove')).toBe(false);
+		expect(isLead('replace_file')).toBe(false);
 		expect(isLead('blocklist_search')).toBe(true);
 		expect(isLead('import')).toBe(true);
 	});
@@ -88,6 +89,7 @@ describe('stepOf', () => {
 		expect(stepOf('other_release')).toBe('releases');
 		expect(stepOf('pick_release')).toBe('releases');
 		expect(stepOf('import')).toBe('import');
+		expect(stepOf('replace_file')).toBe('replace');
 		expect(stepOf('pick_subtitles')).toBe('subtitles');
 		expect(stepOf('decline')).toBe('reason');
 		expect(stepOf('remove')).toBe('confirm');
@@ -150,9 +152,17 @@ describe('failureText', () => {
 		expect(failureText(failure({ code: 'unreachable', message: 'x', done: 'removed' }))).toEqual({
 			key: 'interventions.failure.removed'
 		});
+		expect(failureText(failure({ code: 'refused', message: 'x', done: 'file_deleted' })).key).toBe(
+			'interventions.failure.fileDeleted'
+		);
 	});
 
 	it('has words for every code, and for a request decided by somebody else', () => {
+		for (const code of failureCodes) {
+			const { key } = failureText(failure({ code, message: 'x' }));
+			expect(dictionaries.de[key], code).toBeTruthy();
+			expect(dictionaries.en[key], code).toBeTruthy();
+		}
 		expect(failureText(failure({ code: 'expired', message: 'x' })).key).toBe(
 			'interventions.failure.expired'
 		);

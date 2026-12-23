@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { addressParams } from '#lib/address.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import { listTitles, type Title } from '#lib/api/titles.ts';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -22,7 +23,6 @@
 	import TitleRow from '#lib/titles/TitleRow.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { Film, SearchX } from '@lucide/svelte';
 
 	/** A row of tiles is four to eight wide; 48 fills whole rows at most widths. */
@@ -31,7 +31,7 @@
 
 	type View = 'tiles' | 'list';
 
-	const initial = readFilters(page.url.searchParams);
+	const initial = readFilters(addressParams());
 	let filters = $state<TitleFilters>(initial);
 	let view = $state<View>(readStored(VIEW_KEY) === 'list' ? 'list' : 'tiles');
 	/** What the search field shows; the address follows after a short pause. */

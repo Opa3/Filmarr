@@ -29,16 +29,18 @@ in `core/problems/downloads.py`. Hängende Downloads ersetzt Filmarr auf Wunsch 
 | `request_failed` | Seerr konnte die Anfrage nicht weitergeben | sofort | Erneut weitergeben |
 | `not_in_jellyfin` | Titel `imported`, aber nicht in Jellyfin. Serie, die Jellyfin kennt: es zeigt weniger Folgen, als Sonarr Dateien hat (ohne Specials) | Einstellung „nicht in Jellyfin nach“ (30 Min.) | Bibliothek scannen |
 | `subtitles_missing` | Bazarr vermisst Untertitel; **ein** Eingriff für alle Titel zusammen (Zahl und Sprachen), ohne Titel | Einstellung „Untertitel fehlen seit“ (48 Std., 0: nie) | Keine eigenen; der Link führt zur Seite „Untertitel“, dort je Titel suchen oder wählen |
-| `report` | In Seerr ist eine Problemmeldung zu einem Film oder einer Serie offen (Bild, Ton, Untertitel, Sonstiges) | sofort, ohne Webhook nach höchstens 10 Minuten | Anderes Release ansehen und laden, Als erledigt melden, Antworten; mehr: Neu suchen. Bei Untertiteln stattdessen: Untertitel neu suchen, Selbst wählen (nur Film), Als erledigt melden; mehr: Antworten |
+| `report` | In Seerr ist eine Problemmeldung zu einem Film oder einer Serie offen (Bild, Ton, Untertitel, Sonstiges) | sofort, ohne Webhook nach höchstens 10 Minuten | Bei einem Film mit Datei oder einer einzelnen Folge: Löschen und neu suchen, Anderes Release ansehen und laden, Als erledigt melden; mehr: Antworten. Ohne Datei oder bei einer ganzen Staffel oder Serie: Anderes Release ansehen und laden, Als erledigt melden, Antworten; mehr: Neu suchen. Bei Untertiteln stattdessen: Untertitel neu suchen, Selbst wählen (nur Film), Als erledigt melden; mehr: Antworten |
 | `service` | Verbindung `down`/`auth_failed`; Health-Meldung (Warnung, Fehler) von Radarr, Sonarr, Prowlarr, Bazarr; Wurzelordner mit weniger freiem Platz als eingestellt (50 GB); Indexer von Prowlarr gesperrt | sofort | Verbindung: Erneut prüfen; Indexer: Erneut testen; sonst nur der Hinweis |
 
 Eine Problemmeldung aus Seerr („Problem melden“) steht mit dem Text der Meldung und der letzten
 Antwort auf der Karte und erledigt sich, sobald sie in Seerr erledigt ist. „Antworten“ und „Als
 erledigt melden“ schreiben nach Seerr; die Karte bleibt nach einer Antwort offen. Ist die Datei
-selbst kaputt, ist „Treffer ansehen“ der Weg: ein anderes Release laden. Kommt der Import dann
+selbst kaputt, gibt es zwei Wege: „Löschen und neu suchen“ ([unten](#löschen-und-neu-suchen))
+oder „Treffer ansehen“, also ein anderes Release selbst wählen. Kommt der Import dann
 nicht von selbst zustande, steht dort, welche Datei er ersetzen würde. Bei einer ganzen Serie
 ohne Staffel gibt es keine Treffer zu wählen (die Suche läuft je Staffel). Hermes zeigt die
-Meldungen, beantwortet und erledigt sie aber nicht.
+Meldungen und kann sie mit dem Schalter für Eingriffe auch beantworten (`answer_report`) und
+erledigen (`resolve_report`); Dateien löscht er dafür nicht.
 
 Bei Serien, die Jellyfin nur zum Teil zeigt, zählen allein Staffeln, für die Filmarr einen
 Import mitbekommen hat, und nur, wenn Jellyfin auch insgesamt weniger Folgen hat als Sonarr
@@ -111,6 +113,7 @@ Möglichkeiten wieder angeboten. Was schiefging, steht in `action_error`.
 | `remove` (Entfernen) | Download aus Queue und Client entfernen, nichts sperren, nicht suchen |
 | `wait` (Eine Stunde warten) | Stellt den Eingriff eine Stunde zurück |
 | `search` (Erneut suchen) | Radarr: Suche nach dem Film; Sonarr: je Staffel des Eingriffs, ohne Staffeln die ganze Serie |
+| `replace_file` (Löschen und neu suchen) | Die Datei löschen, das Release, aus dem sie stammt, sperren, nach einem anderen suchen ([unten](#löschen-und-neu-suchen)) |
 | `pick_release` (Treffer ansehen) | Wie „Anderes Release laden“, aus der interaktiven Suche, abgelehnte Treffer mit Grund |
 | `approve`, `decline`, `retry_request` | Wie auf der Seite „Anfragen“ (`core/requests/decide.py`) |
 | `scan_library` | Jellyfin durchsucht seine Bibliotheken; läuft der Scan schon, läuft er weiter (siehe „Fortschritt eines Scans“) |
@@ -128,6 +131,26 @@ verlassen den Server nie, auch nicht im Verlauf.
 
 Schlägt bei „Anderes Release laden“ das Laden fehl, nachdem der alte Download schon entfernt
 ist, sagt der Fehler das (`done: "removed"`), und der Verlauf hat `action.download_removed`.
+
+### Löschen und neu suchen
+
+Solange die Datei da ist, bringt eine Suche nichts: Radarr und Sonarr halten sie für gut und
+laden kein gleichwertiges Release. `replace_file` (`core/problems/replace.py`) macht deshalb
+drei Schritte in dieser Reihenfolge:
+
+1. **Datei löschen.** Hat Radarr oder Sonarr einen Papierkorb eingestellt, landet sie dort.
+   Stecken mehrere Folgen in einer Datei, gehen alle.
+2. **Release sperren.** Im Verlauf des Dienstes steht, aus welchem Download die Datei kam.
+   Dessen Eintrag „geladen“ (`grabbed`) wird als fehlgeschlagen markiert, und der Dienst setzt
+   das Release auf seine Sperrliste. Kennt der Verlauf den Download nicht mehr, entfällt das.
+3. **Neu suchen**, bei einer Serie genau die Folgen, die in der Datei steckten.
+
+`GET /problems/{id}/replace` sagt vorher, welche Datei geht und welches Release gesperrt wird;
+die Seite zeigt das vor dem roten Knopf. `file_id` im Aufruf muss die gezeigte Datei nennen,
+sonst geschieht nichts (`changed`). Schlägt nach dem Löschen etwas fehl, sagt der Fehler das
+(`done: "file_deleted"`), und der Verlauf hat `action.file_replaced` mit `error`; ein zweiter
+Versuch holt nach, was fehlt. Hermes hat diese Möglichkeit nur als Link auf die Seite, und
+für mehrere Eingriffe auf einmal gibt es sie nicht.
 
 ## Hängende Downloads selbst ersetzen
 
@@ -243,15 +266,36 @@ Suche findet für jeden Titel fünf Treffer (zwei passende, zwei abgelehnte, ein
 der hängende Import von „The Zone of Interest“ hält Film und Sample
 (`backend/src/filmarr/demo/troubles.py`). „Download steht“ und „Untertitel fehlen“ erscheinen
 erst nach ihren Zeiten (60 Minuten, 48 Stunden). Entscheiden ändert in der Demo-Welt nichts:
-Laden, Importieren und Entfernen lehnt sie ab („not part of the demo world“).
+Laden, Importieren, Löschen und Entfernen lehnt sie ab („not part of the demo world“). Nur
+die Sperrliste (drei Releases) ändert sich mit „Freigeben“, bis Filmarr neu startet.
+
+## Sperrliste
+
+Die Karte „Sperrliste“ auf der Seite „Aktivität“ zeigt Admins, welche Releases Radarr und
+Sonarr nicht mehr laden: Release, Titel, Grund, Dienst, Indexer, Qualität und Zeit, das Neueste
+zuerst. Filmarr speichert davon nichts, beide Listen kommen beim Öffnen aus den Diensten
+(`core/problems/blocklist.py`), je Dienst höchstens die neuesten 1000 Einträge. Steht dasselbe
+Release mehrfach auf der Liste, ist es hier eine Zeile. Antwortet ein Dienst nicht, sagt die
+Karte das und zeigt den anderen.
+
+„Freigeben“ nimmt das Release mit allen seinen Einträgen von der Liste. Der Dienst darf es
+dann wieder laden, wenn es ihm bei einer Suche begegnet; gesucht wird dabei nicht. Im Verlauf
+steht `action.release_unblocked`.
+
+| Aufruf | Zweck |
+| --- | --- |
+| `GET /api/v1/blocklist` | `items` (`service`, `id`, `release`, `title`, `blocked_at`, `message`, `indexer`, `protocol`, `quality`), `failed` (Dienste, die nicht antworten, mit `code`), `more` (Dienste mit mehr Einträgen, als hier stehen) |
+| `DELETE /api/v1/blocklist/{service}/{id}` | Freigeben, 204; 404 `unknown_entry`, 409 `no_connection`, 502 `auth`, `unreachable` |
+
+Beides ist nur für Admins.
 
 ## Über Hermes
 
 Mit **„Eingriffe über den Agenten erlauben“** (Einstellungen → Hermes, nach der Installation
 aus) entscheidet Hermes wie die Seite, mit `hermes` als Auslöser. Seine Werkzeuge
 (`list_decisions`, `get_decision`, `decide_request`, `find_releases`, `grab_release`,
-`manual_import`, `retry`, `remove_download`, `scan_library`, `put_off_decision`,
-`pause_downloads`, `resume_downloads`) stehen in [hermes.md](hermes.md#werkzeuge-für-eingriffe).
+`manual_import`, `retry`, `remove_download`, `scan_library`, `answer_report`,
+`resolve_report`, `put_off_decision`, `pause_downloads`, `resume_downloads`) stehen in [hermes.md](hermes.md#werkzeuge-für-eingriffe).
 Ausgeschaltet zeigt `/mcp` sie nicht und lehnt sie ab.
 
 - Jeder Eingriff hat für Hermes einen Satz und die Möglichkeiten, jede mit dem Werkzeug und den
@@ -303,7 +347,7 @@ Code wie bei einer einzelnen Karte und hält die anderen nicht auf.
 | `blocklist_search`, `remove` | Wie dort, nehmen aber Downloads samt Dateien weg: nur mit `"confirm": true`, sonst 422 `confirm_required` und nichts geschieht |
 
 Was eine eigene Wahl braucht, geht nicht für viele: `import` (vorher die Dateien ansehen),
-`other_release`, `pick_release`, `pick_subtitles`, `decline` (Grund) bleiben bei der einzelnen
+`replace_file` (vorher sehen, was gelöscht wird), `other_release`, `pick_release`, `pick_subtitles`, `decline` (Grund) bleiben bei der einzelnen
 Karte (422 `invalid`).
 
 ## Löschen
@@ -356,6 +400,8 @@ Sonarr haben den Titel nicht), 409 `confirm` (kein gültiger Code), `changed`, `
 | `problem.snoozed`, `problem.dismissed`, `problem.reopened` | Zurückgestellt (`until`), übergangen, wieder offen | wie oben |
 | `problem.healed` | Filmarr hat einen hängenden Download von selbst entfernt und gesperrt ([oben](#hängende-downloads-selbst-ersetzen)); `message` ist der Satz | `problem_id`, `problem` (`stalled`), Titel, `service`, `release`, `quality`, `seasons`, `reason`, `progress` (Prozent), `hours` (so lange stand er), `tries`, `max_tries`; Auslöser `system` |
 | `action.import_started`, `action.import_retried`, `action.release_grabbed` (`replaced`, `rejections`), `action.download_removed` (`releases`, `blocklisted`, `search`), `action.search_started`, `action.library_scanned`, `action.subtitles_searched`, `action.subtitle_downloaded` (`language`, `provider`), `action.indexer_tested` (`ok`, `messages`) | Eine Möglichkeit wurde ausgeführt | `problem_id`, `problem`, Titel, `service` |
+| `action.file_replaced` | Datei gelöscht, Release gesperrt, neu gesucht ([oben](#löschen-und-neu-suchen)) | `problem_id`, `problem`, Titel, `service`, `release`, `blocklisted`, `deleted`, `quality`, `size_bytes`, `episodes`, `search`, `error` (nur, wenn nach dem Löschen etwas fehlschlug) |
+| `action.release_unblocked` | Ein Release von der [Sperrliste](#sperrliste) genommen | Titel, `service`, `release`, `indexer` |
 | `action.title_deleted` | Film oder Serie gelöscht | Titel, `service`, `item_id`, `files`, `file_count`, `size_bytes`, `path` |
 | `action.downloads_paused`, `action.downloads_resumed` | Downloads angehalten, fortgesetzt (Hermes) | `clients` (Zahl je Programm), `count` |
 
@@ -378,15 +424,16 @@ Alles unter `/api/v1/problems`, nur mit Anmeldung. `lang=de|en` wählt die Sprac
 | `POST /problems/{id}/dismiss`, `…/reopen` | Übergehen, wieder öffnen |
 | `GET /problems/{id}/releases` | Interaktive Suche (dauert), mit `replaces`; Serien `season=` |
 | `GET /problems/{id}/import` | Die Dateien des Downloads und welche „Importieren“ nimmt |
+| `GET /problems/{id}/replace` | Was „Löschen und neu suchen“ täte: `file` (`id`, `name`, `quality`, `size_bytes`, `episodes`), `release`, `blocks` |
 | `GET /problems/{id}/subtitles` | Was die Untertitel-Anbieter für den Film haben |
-| `POST /problems/{id}/actions/{option}` | Eine Möglichkeit ausführen; Body `release_id`, `subtitle_id` oder `reason` |
+| `POST /problems/{id}/actions/{option}` | Eine Möglichkeit ausführen; Body `release_id`, `subtitle_id`, `reason`, `comment` oder `file_id` |
 | `POST /problems/bulk` | Eine Antwort für mehrere Eingriffe: `{"ids": [...], "action": "…", "hours": 6, "confirm": true}`, siehe [Mehrere auf einmal](#mehrere-auf-einmal) |
 | `POST /problems/detect` | Jetzt suchen (202) |
 
 Fehler kommen als `{"detail": {"code", "message", "done", "reason"}}`: 404 `unknown_problem`,
 422 `invalid` (Treffer oder Staffel fehlt, eine Antwort, die nicht für viele gilt), 422
 `confirm_required` (Downloads wegnehmen ohne Bestätigung), 502 `unreachable`, `auth`, `csrf`, sonst 409
-(`closed`, `not_offered`, `expired`, `not_allowed`, `no_connection`, `gone`,
+(`closed`, `not_offered`, `expired`, `changed`, `not_allowed`, `no_connection`, `gone`,
 `nothing_to_import`, `refused` mit den Worten des Dienstes).
 
 ## Von Claude gewählt
@@ -403,6 +450,10 @@ Fehler kommen als `{"detail": {"code", "message", "done", "reason"}}`: 404 `unkn
 - „Importieren“ nimmt je Film oder Folge nur die größte Datei, damit kein Sample mitkommt.
 - „Anderes Release laden“ entfernt bei Filmen jeden Download des Films in der Queue (ein Film
   hat Platz für einen), bei Serien nur den Download des Eingriffs (andere Folgen laden weiter).
+- „Löschen und neu suchen“ ist nie der hervorgehobene Knopf und braucht einen Blick auf die
+  Datei. Es gilt für genau eine Datei; für ganze Staffeln und Serien gibt es das nicht.
+- Die Sperrliste steht unter „Aktivität“, nicht unter „Eingriffe“: Dort wartet nichts auf eine
+  Antwort.
 - „Erneut versuchen“ ist das Kommando `RefreshMonitoredDownloads`, dafür hat der Adapter
   `refresh_downloads()` bekommen.
 - Health-Meldungen von Prowlarr über ausgefallene Indexer (`IndexerStatusCheck`,

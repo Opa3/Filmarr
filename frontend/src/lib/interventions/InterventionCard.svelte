@@ -28,6 +28,7 @@
 	import { interventionCount } from './count.svelte.ts';
 	import ImportPreview from './ImportPreview.svelte';
 	import ReleasePicker from './ReleasePicker.svelte';
+	import ReplacePreview from './ReplacePreview.svelte';
 	import { scanMessage } from './scan.ts';
 	import SubtitlePicker from './SubtitlePicker.svelte';
 	import {
@@ -124,7 +125,10 @@
 			onchange(result.intervention);
 			void interventionCount.refresh();
 		} catch (error) {
-			problem = failureText(failureOf(error));
+			const failure = failureOf(error);
+			problem = failureText(failure);
+			// What the panel shows is no longer there: the next click looks again.
+			if (failure.done === 'file_deleted' || failure.code === 'changed') opened = null;
 		} finally {
 			busy = false;
 		}
@@ -392,6 +396,14 @@
 						interventionId={intervention.id}
 						{busy}
 						onimport={() => run(option)}
+						oncancel={() => (opened = null)}
+					/>
+				{:else if opened.step === 'replace'}
+					<ReplacePreview
+						interventionId={intervention.id}
+						service={serviceOf(intervention) ?? 'Radarr/Sonarr'}
+						{busy}
+						onreplace={(fileId) => run(option, { file_id: fileId })}
 						oncancel={() => (opened = null)}
 					/>
 				{:else if opened.step === 'subtitles'}

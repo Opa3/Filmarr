@@ -241,8 +241,11 @@ _DE: dict[str, str] = {
     "option.pick_subtitles": "Untertitel von Hand wählen (nur in Filmarr)",
     "option.check_service": "die Verbindung erneut prüfen",
     "option.test_indexer": "den Indexer erneut testen lassen",
-    "option.resolve_issue": "die Meldung als erledigt markieren (nur in Filmarr)",
-    "option.comment": "auf die Meldung antworten (nur in Filmarr)",
+    "option.replace_file": (
+        "die Datei löschen, ihr Release sperren und ein anderes suchen lassen (nur in Filmarr)"
+    ),
+    "option.resolve_issue": "die Meldung als erledigt markieren",
+    "option.comment": "auf die Meldung antworten",
     "releases.none": "{service} hat für {title}{scope} kein Release gefunden.",
     "releases.found": (
         "{service} hat für {title}{scope} {count} Releases gefunden, {approved} davon würde es "
@@ -288,6 +291,8 @@ _DE: dict[str, str] = {
     "done.scan_library": "Jellyfin durchsucht jetzt seine Bibliotheken.",
     "done.scan_joined": "Jellyfin durchsucht seine Bibliotheken bereits, der Scan läuft weiter.",
     "done.search_subtitles": "Bazarr sucht die fehlenden Untertitel für {title} erneut.",
+    "done.comment": "Die Antwort auf die Meldung zu {title} steht in Seerr.",
+    "done.resolve_issue": "Die Meldung zu {title} ist in Seerr als erledigt markiert.",
     "done.check_service.ok": "{service} ist wieder erreichbar.",
     "done.check_service.failed": "{service} ist weiterhin nicht erreichbar.",
     "done.test_indexer.ok": "Der Indexer „{indexer}“ hat den Test bestanden.",
@@ -335,6 +340,7 @@ _DE: dict[str, str] = {
     "error.not_offered": "Das bietet dieser Eingriff nicht an. Möglich: {options}.",
     "error.not_request": "Der Eingriff {decision_id} ist keine Anfrage, die auf Freigabe wartet.",
     "error.reason_with_approve": "Einen Grund gibt es nur beim Ablehnen.",
+    "error.answer_empty": "Die Antwort ist leer.",
     "error.no_jellyfin": "Jellyfin ist in Filmarr nicht verbunden.",
     "error.not_managed": (
         "{title} ist weder in Radarr noch in Sonarr, da gibt es nichts zu löschen."
@@ -362,8 +368,8 @@ _DE: dict[str, str] = {
     "error.action.not_allowed": "{service} lädt dieses Release grundsätzlich nicht.",
     "error.action.no_connection": "{service} ist in Filmarr nicht verbunden.",
     "error.action.gone": (
-        "Der Download oder die Anfrage ist bei {service} nicht mehr da; vermutlich hat es sich "
-        "erledigt."
+        "Der Download, die Anfrage oder die Meldung ist bei {service} nicht mehr da; vermutlich "
+        "hat es sich erledigt."
     ),
     "error.action.nothing_to_import": (
         "{service} findet in dem Download keine Datei, die sich importieren lässt."
@@ -614,8 +620,11 @@ _EN: dict[str, str] = {
     "option.pick_subtitles": "pick subtitles by hand (only in Filmarr)",
     "option.check_service": "check the connection again",
     "option.test_indexer": "have the indexer tested again",
-    "option.resolve_issue": "mark the report as resolved (only in Filmarr)",
-    "option.comment": "answer the report (only in Filmarr)",
+    "option.replace_file": (
+        "delete the file, block its release and search another (only in Filmarr)"
+    ),
+    "option.resolve_issue": "mark the report as resolved",
+    "option.comment": "answer the report",
     "releases.none": "{service} found no release for {title}{scope}.",
     "releases.found": (
         "{service} found {count} releases for {title}{scope}, it would take {approved} of them "
@@ -661,6 +670,8 @@ _EN: dict[str, str] = {
     "done.scan_library": "Jellyfin is scanning its libraries now.",
     "done.scan_joined": "Jellyfin is already scanning its libraries, that scan goes on.",
     "done.search_subtitles": "Bazarr searches the missing subtitles for {title} again.",
+    "done.comment": "The answer to the report about {title} is in Seerr.",
+    "done.resolve_issue": "The report about {title} is marked as resolved in Seerr.",
     "done.check_service.ok": "{service} is reachable again.",
     "done.check_service.failed": "{service} is still not reachable.",
     "done.test_indexer.ok": "The indexer “{indexer}” passed the test.",
@@ -705,6 +716,7 @@ _EN: dict[str, str] = {
     "error.not_offered": "This intervention does not offer that. Possible: {options}.",
     "error.not_request": "Intervention {decision_id} is no request waiting for approval.",
     "error.reason_with_approve": "A reason goes only with declining.",
+    "error.answer_empty": "The answer is empty.",
     "error.no_jellyfin": "Jellyfin is not connected to Filmarr.",
     "error.not_managed": "{title} is neither in Radarr nor in Sonarr, there is nothing to delete.",
     "error.delete_confirm": (
@@ -727,7 +739,7 @@ _EN: dict[str, str] = {
     "error.action.not_allowed": "{service} does not load this release at all.",
     "error.action.no_connection": "{service} is not connected to Filmarr.",
     "error.action.gone": (
-        "The download or request is no longer there in {service}; it has probably resolved."
+        "The download, request or report is no longer there in {service}; it has probably resolved."
     ),
     "error.action.nothing_to_import": "{service} finds no file in the download it could import.",
     "error.action.refused": "{service} refuses: {error}",

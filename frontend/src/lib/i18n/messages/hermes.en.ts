@@ -116,6 +116,9 @@ const messages: Record<keyof typeof de, string> = {
 	'hermes.tool.remove_download':
 		'Removes the download of an intervention with its files in the download client.',
 	'hermes.tool.scan_library': 'Has Jellyfin scan its libraries again.',
+	'hermes.tool.answer_report':
+		'Answers a problem somebody reported in Seerr, in the words from the chat.',
+	'hermes.tool.resolve_report': 'Marks a reported problem in Seerr as resolved.',
 	'hermes.tool.put_off_decision': 'Puts an intervention off for some hours.',
 	'hermes.tool.pause_downloads':
 		'Pauses the downloads of films and series in SABnzbd and qBittorrent.',

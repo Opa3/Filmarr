@@ -255,6 +255,9 @@ class Radarr(ArrAdapter):
             },
         )
 
+    async def delete_movie_file(self, file_id: int) -> None:
+        await self._call("DELETE", f"/moviefile/{file_id}", slow=True)
+
     # ------------------------------------------------------------------ manual import
 
     def _import_candidate(self, raw: Json) -> ImportCandidate:

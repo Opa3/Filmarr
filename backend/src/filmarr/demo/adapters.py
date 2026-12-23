@@ -14,7 +14,7 @@ clean refusal instead of a crash.
 ``FILMARR_DEMO=1`` Filmarr builds every adapter here (see ``filmarr.demo``).
 """
 
-from collections.abc import Awaitable, Callable, Collection
+from collections.abc import Awaitable, Callable, Collection, Sequence
 from datetime import datetime, timedelta
 from types import TracebackType
 from typing import Any, ClassVar, Self
@@ -36,6 +36,7 @@ from filmarr.integrations.download_clients.base import (
 from filmarr.integrations.indexers.base import HealthMessage as IndexerHealthMessage
 from filmarr.integrations.indexers.base import IndexerInfo
 from filmarr.integrations.managers.base import (
+    BlocklistEntry,
     DiskSpace,
     Episode,
     EpisodeFile,
@@ -220,6 +221,14 @@ class _Manager(DemoAdapter):
     async def import_candidates(self, download_id: str) -> list[ImportCandidate]:
         return troubles.import_candidates(self.world, download_id)
 
+    async def blocklist(self, *, page: int = 1, page_size: int = 50) -> ManagerPage[BlocklistEntry]:
+        series = self.kind is ServiceKind.SONARR
+        return _page(troubles.blocklist(self.world, series=series), page, page_size)
+
+    async def remove_from_blocklist(self, entry_ids: Sequence[int]) -> None:
+        series = self.kind is ServiceKind.SONARR
+        self.world.unblocked |= {(series, entry_id) for entry_id in entry_ids}
+
 
 class DemoRadarr(_Manager):
     kind = ServiceKind.RADARR
@@ -241,6 +250,15 @@ class DemoRadarr(_Manager):
             if movie.id == movie_id:
                 return movie
         raise IntegrationResponseError(f"{self.name}: no film {movie_id}", status_code=404)
+
+    async def history_for_movie(
+        self, movie_id: int, *, event: HistoryEvent | None = None
+    ) -> list[HistoryRecord]:
+        return [
+            record
+            for record in self._history() + troubles.old_history(self.world)
+            if record.movie_id == movie_id and (event is None or record.event is event)
+        ]
 
     async def releases(self, movie_id: int) -> list[Release]:
         movie = await self.movie(movie_id)

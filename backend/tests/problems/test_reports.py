@@ -67,11 +67,12 @@ async def test_a_reported_problem_becomes_an_intervention(world: SyncWorld) -> N
     assert row.data["issue"] == 1
     assert row.data["item_id"] == 8
     assert row.data["reporter"] == "Anna"
+    assert row.data["has_file"] is True
     assert store.options(row) == (
+        Option.REPLACE_FILE,
         Option.PICK_RELEASE,
         Option.RESOLVE_ISSUE,
         Option.COMMENT,
-        Option.SEARCH,
     )
     sentence = texts.reason(
         "de",
@@ -162,6 +163,45 @@ async def test_nothing_changes_while_seerr_is_away(world: SyncWorld) -> None:
         (
             {"item_id": 3, "issue_type": "video", "title_kind": "series"},
             (Option.RESOLVE_ISSUE, Option.COMMENT, Option.SEARCH),
+        ),
+        (
+            {"item_id": 3, "issue_type": "audio", "title_kind": "movie", "has_file": True},
+            (
+                Option.REPLACE_FILE,
+                Option.PICK_RELEASE,
+                Option.RESOLVE_ISSUE,
+                Option.COMMENT,
+            ),
+        ),
+        (
+            {"item_id": 3, "issue_type": "audio", "title_kind": "movie", "has_file": False},
+            (Option.PICK_RELEASE, Option.RESOLVE_ISSUE, Option.COMMENT, Option.SEARCH),
+        ),
+        (
+            {
+                "item_id": 3,
+                "issue_type": "video",
+                "title_kind": "series",
+                "season": 2,
+                "seasons": [2],
+            },
+            (Option.PICK_RELEASE, Option.RESOLVE_ISSUE, Option.COMMENT, Option.SEARCH),
+        ),
+        (
+            {
+                "item_id": 3,
+                "issue_type": "video",
+                "title_kind": "series",
+                "season": 2,
+                "seasons": [2],
+                "episode": 5,
+            },
+            (
+                Option.REPLACE_FILE,
+                Option.PICK_RELEASE,
+                Option.RESOLVE_ISSUE,
+                Option.COMMENT,
+            ),
         ),
         (
             {"issue_type": "other", "title_kind": "movie"},
