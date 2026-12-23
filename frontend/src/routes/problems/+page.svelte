@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { addressParams } from '#lib/address.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import {
 		detectInterventions,
@@ -37,7 +38,6 @@
 	import { reloadOnLive } from '#lib/live/live.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { untrack } from 'svelte';
 	import { CircleCheck, RefreshCw, SearchX } from '@lucide/svelte';
 
@@ -54,8 +54,8 @@
 	/** How many cards a click on "select all" fetches at once (the most the API gives). */
 	const ALL_AT_ONCE = 200;
 
-	let showing = $state<Showing>(readShowing(page.url.searchParams));
-	let filter = $state<Filter>(readFilter(page.url.searchParams));
+	let showing = $state<Showing>(readShowing(addressParams()));
+	let filter = $state<Filter>(readFilter(addressParams()));
 	/** The ticked cards, by id. */
 	let selectedIds = $state<number[]>([]);
 	let loadingAll = $state(false);

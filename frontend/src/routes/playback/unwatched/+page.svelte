@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { addressParams } from '#lib/address.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import { listPeople, type Person } from '#lib/api/playback.ts';
 	import { listRequesters, listUnwatched, type UnwatchedEntry } from '#lib/api/unwatched.ts';
@@ -25,7 +26,6 @@
 	} from '#lib/playback/unwatched.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { HardDrive, SearchX } from '@lucide/svelte';
 
 	/**
@@ -37,7 +37,7 @@
 	/** Runs that bring new playbacks, or new files and sizes. */
 	const SOURCES = ['playback.activity', 'playback.states', 'radarr.titles', 'sonarr.titles'];
 
-	let filters = $state<UnwatchedFilters>(readUnwatched(page.url.searchParams));
+	let filters = $state<UnwatchedFilters>(readUnwatched(addressParams()));
 	let items = $state<UnwatchedEntry[] | null>(null);
 	let total = $state(0);
 	let totalSize = $state(0);

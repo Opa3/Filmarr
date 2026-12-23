@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { addressParams } from '#lib/address.ts';
 	import { getCalendar, type Calendar } from '#lib/api/calendar.ts';
 	import {
 		byDay,
@@ -22,11 +23,10 @@
 	import { queueSources, reloadOnLive, titleEvents } from '#lib/live/live.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { CalendarDays, CalendarX, ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import { tick } from 'svelte';
 
-	let filters = $state<CalendarFilters>(readFilters(page.url.searchParams));
+	let filters = $state<CalendarFilters>(readFilters(addressParams()));
 	let calendar = $state<Calendar | null>(null);
 	/** Month and kind the shown calendar belongs to, so another month does not show the old one. */
 	let shownMonth = $state<string | null>(null);
