@@ -253,6 +253,8 @@ async def test_the_tools_for_interventions_come_only_with_their_switches(
         "retry",
         "remove_download",
         "scan_library",
+        "answer_report",
+        "resolve_report",
         "put_off_decision",
         "pause_downloads",
         "resume_downloads",

@@ -5,7 +5,7 @@ Reading: the list (open and put off ones by default), one intervention, the coun
 sidebar. Deciding: put off, leave, open again, and the options of the intervention
 (``POST /problems/{id}/actions/{option}``). What an option is about to do can be looked at
 first: the hits of the interactive search (with what they replace), the files a manual import
-takes, the subtitles of the providers.
+takes, the file that "delete and search again" deletes, the subtitles of the providers.
 """
 
 from datetime import datetime, timedelta
@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from filmarr.api.deps import ContextDep, CurrentUserDep, SessionDep
 from filmarr.core.ai.advice import advisable
 from filmarr.core.problems import bulk, store, texts
-from filmarr.core.problems.actions import ActionError, Choice
+from filmarr.core.problems.actions import COMMENT_LENGTH, ActionError, Choice
 from filmarr.core.problems.options import PRIMARY, Option
 from filmarr.core.problems.scan import Phase, ScanWatch
 from filmarr.core.problems.store import ProblemError, ProblemQuery
@@ -122,14 +122,15 @@ class ProblemFailure(BaseModel):
     """Why a decision did not go through, as ``detail`` of the error."""
 
     code: str
-    """``unknown_problem``, ``closed``, ``not_offered``, ``invalid``, ``expired``,
+    """``unknown_problem``, ``closed``, ``not_offered``, ``invalid``, ``expired``, ``changed``,
     ``not_allowed``, ``no_connection``, ``gone``, ``nothing_to_import``, ``refused``, ``csrf``,
     ``auth``, ``unreachable``, ``confirm_required``. The page says it in its own words."""
     message: str
     """What the service or Filmarr said, in English, for the logs."""
     done: str | None = None
-    """``removed``: the old download is already removed and blocked, the new release did not
-    come."""
+    """What had been done before it failed. ``removed``: the old download is already removed and
+    blocked, the new release did not come. ``file_deleted``: the file is gone, but its release
+    was not blocked or no other one searched."""
     reason: str | None = None
     """Seerr's reason for a refusal."""
 
@@ -603,6 +604,50 @@ async def import_preview(problem_id: int, context: ContextDep) -> list[ImportFil
     ]
 
 
+class CurrentFileOut(BaseModel):
+    id: int
+    """For ``file_id``."""
+    name: str | None
+    quality: str | None
+    size_bytes: int
+    episodes: list[str]
+    """Every episode in the file (``S01E02``); empty for a film."""
+
+
+class ReplacementOut(BaseModel):
+    file: CurrentFileOut | None
+    """Deleted from disk by ``replace_file``. ``None``: there is no file, only the search is
+    left."""
+    release: str | None
+    """The release the file came from. ``None``: the service does not know it any more."""
+    blocks: bool
+    """The release goes on the blocklist of the service. ``False`` with a ``release``: it is on
+    it already."""
+
+
+@router.get("/{problem_id}/replace", responses=_ERRORS)
+async def replacement(problem_id: int, context: ContextDep) -> ReplacementOut:
+    """What "delete and search again" would delete and block now. Changes nothing."""
+    try:
+        found = await get_actions(context).replacement(problem_id)
+    except ActionError as exc:
+        raise _error(exc) from exc
+    file = found.file
+    return ReplacementOut(
+        file=CurrentFileOut(
+            id=file.id,
+            name=file.name,
+            quality=file.quality,
+            size_bytes=file.size_bytes,
+            episodes=list(file.episodes),
+        )
+        if file is not None
+        else None,
+        release=found.release,
+        blocks=found.grab_id is not None,
+    )
+
+
 class SubtitleOut(BaseModel):
     id: str
     """For ``subtitle_id``: valid for 30 minutes."""
@@ -640,9 +685,6 @@ async def subtitles(problem_id: int, context: ContextDep) -> list[SubtitleOut]:
 # --------------------------------------------------------------------------- deciding
 
 
-COMMENT_LENGTH = 1000
-
-
 class ActionIn(BaseModel):
     release_id: Annotated[str | None, Field(max_length=64)] = None
     """``other_release``, ``pick_release``: an ``id`` of ``GET …/releases``."""
@@ -652,6 +694,9 @@ class ActionIn(BaseModel):
     """``decline``: why, for Filmarr's history."""
     comment: Annotated[str | None, Field(max_length=COMMENT_LENGTH)] = None
     """``comment``: the answer to the report, sent to Seerr."""
+    file_id: int | None = None
+    """``replace_file``: ``file.id`` of ``GET …/replace``. Left out only when that named no
+    file. If the title has another file by now, nothing happens (``changed``)."""
 
 
 class ActionOut(BaseModel):
@@ -686,6 +731,7 @@ async def act(
                 subtitle_id=body.subtitle_id,
                 reason=(body.reason or "").strip() or None,
                 comment=(body.comment or "").strip() or None,
+                file_id=body.file_id,
             ),
         )
     except ActionError as exc:

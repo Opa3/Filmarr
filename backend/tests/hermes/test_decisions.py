@@ -574,6 +574,94 @@ def test_the_words_of_a_report_reach_the_agent_as_a_quote() -> None:
     )
 
 
+async def reported(app: FastAPI, **data: Any) -> int:
+    return await add_problem(
+        app,
+        ProblemKind.REPORT,
+        {
+            "service": "radarr",
+            "item_id": 21,
+            "issue": 7,
+            "issue_type": "audio",
+            "title_kind": "movie",
+            "has_file": True,
+            "reporter": "Mara",
+            **data,
+        },
+        title_id=None if "media_name" in data else await add_title(app, "Inception"),
+        detail="Kein Ton.",
+    )
+
+
+async def test_a_report_is_answered_and_resolved(
+    app: FastAPI, tools: HermesTools, fakes: FakeServices, followed: Followed
+) -> None:
+    problem = await reported(app)
+
+    shown = await tools.call("get_decision", {"decision_id": problem})
+    options = {option["option"]: option for option in shown["options"]}
+    assert options["comment"]["tool"] == "answer_report"
+    assert options["resolve_issue"]["tool"] == "resolve_report"
+    # Deleting a file is not for the agent.
+    assert options["replace_file"]["page_only"] is True
+    assert "tool" not in options["replace_file"]
+
+    answered = await tools.call(
+        "answer_report", {"decision_id": problem, "text": "  Kommt heute neu. "}
+    )
+    resolved = await tools.call("resolve_report", {"decision_id": problem})
+
+    assert fakes.seerr_fake.calls == [
+        ("comment_issue", (7, "Kommt heute neu.")),
+        ("resolve_issue", 7),
+    ]
+    assert answered["text"] == (
+        "Die Antwort auf die Meldung zu „Inception“ (Film, 2023) steht in Seerr."
+    )
+    assert resolved["text"] == (
+        "Die Meldung zu „Inception“ (Film, 2023) ist in Seerr als erledigt markiert."
+    )
+    assert [event.event_type for event in await hermes_events(app)] == [
+        "action.issue_commented",
+        "action.issue_resolved",
+    ]
+    assert [outcome.ask_reports for outcome in followed.seen] == [True, True]
+
+
+async def test_a_report_about_a_title_filmarr_does_not_know(
+    app: FastAPI, tools: HermesTools
+) -> None:
+    problem = await reported(app, media_name="Solaris", item_id=None)
+
+    resolved = await tools.call("resolve_report", {"decision_id": problem})
+
+    assert resolved["text"] == "Die Meldung zu „Solaris“ ist in Seerr als erledigt markiert."
+    (event,) = await hermes_events(app)
+    assert event.message == ("Hermes hat die Meldung zu „Solaris“ in Seerr als erledigt markiert")
+
+
+async def test_what_is_no_report_cannot_be_answered(
+    app: FastAPI, tools: HermesTools, fakes: FakeServices
+) -> None:
+    stuck = await stuck_film(app, fakes)
+    problem = await reported(app)
+
+    for name, arguments in (
+        ("answer_report", {"decision_id": stuck, "text": "Hallo"}),
+        ("resolve_report", {"decision_id": stuck}),
+        ("answer_report", {"decision_id": problem, "text": "   "}),
+        ("answer_report", {"decision_id": problem, "text": ""}),
+    ):
+        with pytest.raises(ToolError):
+            await tools.call(name, arguments)
+    assert fakes.seerr_fake.calls == []
+
+    fakes.seerr_fake.gone = True
+    with pytest.raises(ToolError) as gone:
+        await tools.call("resolve_report", {"decision_id": problem})
+    assert "bei Seerr nicht mehr da" in str(gone.value)
+
+
 # ------------------------------------------------------------------- approving in Seerr
 
 

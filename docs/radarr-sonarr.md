@@ -44,7 +44,7 @@ Beide Dienste (`MediaManager`):
 | ---------------- | ------------------------------------------------------------------------ |
 | Instanz          | `status`, `health`, `disk_space`, `root_folders`, `quality_profiles`, `tags`, `download_clients` |
 | Queue            | `queue` (seitenweise), `remove_from_queue`                               |
-| Verlauf          | `history` (seitenweise, nach Ereignis und `download_id`), `history_since` |
+| Verlauf          | `history` (seitenweise, nach Ereignis und `download_id`), `history_since`, `mark_failed` |
 | Suche            | `search_missing`, `search_cutoff_unmet`, `refresh_downloads`, `command` (Stand eines Kommandos) |
 | Treffer          | `releases` (interaktive Suche), `grab`                                   |
 | Manueller Import | `import_candidates`, `manual_import`                                     |
@@ -54,7 +54,7 @@ Beide Dienste (`MediaManager`):
 
 Nur Radarr (`MovieManager`): `movies`, `movie`, `movie_by_tmdb`, `history_for_movie`,
 `missing`, `cutoff_unmet`, `calendar`, `search_movies`, `lookup`, `add_movie`, `set_monitored`,
-`set_quality_profile`, `delete_movie`.
+`set_quality_profile`, `delete_movie`, `delete_movie_file`.
 
 Nur Sonarr (`SeriesManager`): `all_series`, `series`, `series_by_tvdb`, `episodes`,
 `history_for_series`, `missing`, `cutoff_unmet`, `calendar`, `search_series`, `search_season`,
@@ -114,6 +114,12 @@ Eintrag (`episode`), die Serie nicht: Sie steht über `series_id` in `all_series
   ändert sie. Der Import läuft als Kommando; `command(id)` zeigt, wie es ausging.
 - **Suchen** (`search_movies`, `search_episodes`, …) starten ebenfalls ein Kommando und kehren
   sofort zurück. Ob etwas gefunden wurde, zeigen danach Queue und Verlauf.
+- **`mark_failed(grab_id)`** („Als fehlgeschlagen markieren“ im Verlauf) sperrt das Release eines
+  früheren Downloads, auch wenn es längst importiert ist. Gemeint ist der Eintrag „geladen“
+  (`grabbed`): Bei jedem anderen Eintrag antworten die Dienste auch mit 200, sperren aber
+  nichts. Ist in den Einstellungen „Fehlgeschlagene erneut herunterladen“ an, sucht der Dienst
+  danach von selbst; eine zweite gleiche Suche nimmt er nicht an.
+- **`remove_from_blocklist(ids)`** antwortet auch für Nummern mit 200, die es nicht (mehr) gibt.
 - **`refresh_downloads()`** (Kommando `RefreshMonitoredDownloads`, wie „Aktualisieren“ in der
   Queue) lässt den Dienst die Downloads in den Clients neu ansehen und Fertiges importieren,
   wenn nichts mehr im Weg steht. Die Eingriffe nutzen es für „Erneut versuchen“

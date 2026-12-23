@@ -64,8 +64,9 @@ from filmarr.integrations.mediaserver.base import MediaServer
 from filmarr.integrations.portal.base import PortalNotFoundError, RequestPortal
 from filmarr.integrations.subtitles.base import SubtitleManager
 
-from . import store
+from . import replace, store
 from .options import Option
+from .replace import Replacement
 from .scan import ScanWatch
 from .store import ProblemError
 
@@ -76,12 +77,17 @@ REMEMBER = timedelta(minutes=30)
 minutes as well. Subtitles: ``core.subtitles.desk.REMEMBER``, the same."""
 WAIT_FOR = timedelta(hours=1)
 """What "wait" puts the intervention off by."""
+COMMENT_LENGTH = 1000
+"""The longest answer to a report."""
 
 IMPORT_STARTED = "action.import_started"
 IMPORT_RETRIED = "action.import_retried"
 RELEASE_GRABBED = "action.release_grabbed"
 DOWNLOAD_REMOVED = "action.download_removed"
 SEARCH_STARTED = "action.search_started"
+FILE_REPLACED = "action.file_replaced"
+"""The file was deleted, its release blocked and another one searched. ``error`` in its data:
+the file is gone, but a later step failed."""
 LIBRARY_SCANNED = "action.library_scanned"
 SUBTITLES_SEARCHED = "action.subtitles_searched"
 SUBTITLE_DOWNLOADED = "action.subtitle_downloaded"
@@ -105,13 +111,15 @@ class ActionError(Exception):
     ``code`` for the API: ``unknown_problem``, ``closed`` (no longer open), ``not_offered``
     (not an option of this intervention), ``invalid`` (something is missing, a release or a
     season), ``expired`` (the release or subtitle offered is no longer known: search again),
+    ``changed`` (the file is not the one that was looked at: look again),
     ``not_allowed`` (the service refuses to load that release at all), ``no_connection``,
     ``gone`` (the download or request is no longer there), ``nothing_to_import``, ``refused``
     (the service said no, its words in the message), ``csrf``, ``auth``, ``unreachable``.
 
-    ``done``: what had been done before it failed, ``removed`` when the old download is already
-    removed and blocked but the new release could not be loaded. The message is English, for
-    the logs, and never carries credentials or download links.
+    ``done``: what had been done before it failed. ``removed``: the old download is already
+    removed and blocked but the new release could not be loaded. ``file_deleted``: the file is
+    gone, but its release could not be blocked or no other one searched. The message is English,
+    for the logs, and never carries credentials or download links.
     """
 
     def __init__(
@@ -162,6 +170,8 @@ class Choice:
     """``decline``: why, for Filmarr's history."""
     comment: str | None = None
     """``comment``: the answer to the report, sent to Seerr."""
+    file_id: int | None = None
+    """``replace_file``: the file ``Actions.replacement`` named. Another one is not deleted."""
 
 
 @dataclass(frozen=True)
@@ -289,12 +299,10 @@ class _Case:
 
     @property
     def label(self) -> str:
-        """The title in a German sentence: „Name“, the release, or "den Titel"."""
-        if self.name:
-            return f"„{self.name}“"
-        if self.release:
-            return f"„{self.release}“"
-        return "den Titel"
+        """The title in a German sentence: „Name“, the release, what Seerr calls a title Filmarr
+        does not know, or "den Titel"."""
+        name = self.name or self.release or self.data.get("media_name")
+        return f"„{name}“" if name else "den Titel"
 
     @property
     def service_name(self) -> str:
@@ -445,6 +453,7 @@ class Actions:
             Option.REMOVE: self._remove,
             Option.WAIT: self._wait,
             Option.SEARCH: self._search,
+            Option.REPLACE_FILE: self._replace_file,
             Option.APPROVE: self._approve,
             Option.DECLINE: self._decline,
             Option.RETRY_REQUEST: self._retry_request,
@@ -709,6 +718,32 @@ class Actions:
                 found[id(candidate)] = tuple(_replaced_file(file) for file in files.values())
         return found
 
+    async def replacement(self, problem_id: int) -> Replacement:
+        """What "delete and search again" would delete and block now."""
+        case = await self._case(problem_id)
+        self._offered(case, Option.REPLACE_FILE)
+        return await self._replacement(case)
+
+    async def _replacement(self, case: _Case) -> Replacement:
+        if case.item_id is None:
+            raise ActionError("invalid", f"intervention {case.id} has no title in the service")
+        if case.service == "radarr":
+            async with self._radarr() as radarr:
+                film = await radarr.movie(case.item_id)
+                return replace.of_movie(film, await radarr.history_for_movie(case.item_id))
+        season, episode = case.data.get("season"), case.data.get("episode")
+        if not isinstance(season, int) or not isinstance(episode, int):
+            raise ActionError("invalid", f"intervention {case.id} names no episode")
+        async with self._sonarr() as sonarr:
+            found = replace.of_episode(
+                await sonarr.episodes(case.item_id, season_number=season, include_files=True),
+                episode,
+                await sonarr.history_for_series(case.item_id, season_number=season),
+            )
+        if found is None:
+            raise ActionError("gone", f"Sonarr has no episode {episode} in season {season}")
+        return found
+
     async def subtitles(self, problem_id: int) -> list[SubtitleChoice]:
         """Ask the providers what they have for the film of an intervention. Takes a while."""
         case = await self._case(problem_id)
@@ -898,6 +933,85 @@ class Actions:
             f"{who} hat {case.service_name} erneut nach {case.label} suchen lassen",
             {"seasons": list(case.seasons)},
             sources=self._queue_sources(case),
+        )
+
+    async def _replace_file(self, case: _Case, choice: Choice, actor: str, who: str) -> _Done:
+        """See ``core/problems/replace.py`` for the order of the steps."""
+        found = await self._replacement(case)
+        file = found.file
+        if choice.file_id != (file.id if file else None):
+            raise ActionError("changed", "the file is not the one that was looked at")
+        deleted = blocked = False
+        try:
+            if case.service == "radarr":
+                async with self._radarr() as radarr:
+                    if file is not None:
+                        await radarr.delete_movie_file(file.id)
+                        deleted = True
+                    if found.grab_id is not None:
+                        await radarr.mark_failed(found.grab_id)
+                        blocked = True
+                    await radarr.search_movies([case.item_id or 0])
+            else:
+                async with self._sonarr() as sonarr:
+                    if file is not None:
+                        await sonarr.delete_episode_files([file.id])
+                        deleted = True
+                    if found.grab_id is not None:
+                        await sonarr.mark_failed(found.grab_id)
+                        blocked = True
+                    await sonarr.search_episodes(found.episode_ids)
+        except ActionError as exc:
+            if not deleted:
+                raise
+            # The file is gone already: say so, and what did not come after it.
+            done = self._file_replaced(case, found, who, blocked=blocked, searched=False)
+            async with self._session_factory() as session:
+                facts = {**done.data, "error": exc.code}
+                self._record(session, case, FILE_REPLACED, done.sentence or "", actor, facts)
+                await session.commit()
+            raise ActionError(exc.code, str(exc), done="file_deleted") from exc
+        return self._file_replaced(case, found, who, blocked=blocked, searched=True)
+
+    def _file_replaced(
+        self, case: _Case, found: Replacement, who: str, *, blocked: bool, searched: bool
+    ) -> _Done:
+        file = found.file
+        steps: list[str] = []
+        if file is not None:
+            episodes = f" ({', '.join(file.episodes)})" if file.episodes else ""
+            steps.append(f"die Datei von {case.label}{episodes} gelöscht")
+        if blocked:
+            steps.append(f"das Release „{found.release}“ gesperrt")
+        if searched:
+            what = "nach einem anderen" if steps else f"erneut nach {case.label}"
+            steps.append(f"{case.service_name} {what} suchen lassen")
+        sentence = f"{who} hat " + " und ".join(
+            [", ".join(steps[:-1]), steps[-1]] if len(steps) > 1 else steps
+        )
+        if not searched:
+            sentence += "; " + (
+                "die neue Suche schlug fehl"
+                if blocked or found.grab_id is None
+                else "das Release ließ sich nicht sperren, gesucht wurde nicht"
+            )
+        return _Done(
+            "file deleted, release blocked, searching another"
+            if file is not None and blocked
+            else "searching another release",
+            FILE_REPLACED,
+            sentence,
+            {
+                "release": found.release,
+                "blocklisted": blocked,
+                "deleted": file is not None,
+                "quality": file.quality if file else None,
+                "size_bytes": file.size_bytes if file else None,
+                "episodes": list(file.episodes) if file else [],
+                "search": searched,
+            },
+            sources=self._queue_sources(case),
+            items=self._sync_items(case),
         )
 
     async def _approve(self, case: _Case, choice: Choice, actor: str, who: str) -> _Done:

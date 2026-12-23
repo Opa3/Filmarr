@@ -51,6 +51,7 @@ const messages = {
 	'interventions.option.remove': 'Remove the download',
 	'interventions.option.wait': 'Wait an hour',
 	'interventions.option.search': 'Search again',
+	'interventions.option.replace_file': 'Delete and search again',
 	'interventions.option.pick_release': 'See the hits',
 	'interventions.option.approve': 'Approve',
 	'interventions.option.decline': 'Decline',
@@ -74,6 +75,8 @@ const messages = {
 		'Takes the download out of the queue and the download client, nothing else.',
 	'interventions.hint.wait': 'Puts the intervention off for an hour.',
 	'interventions.hint.search': 'Radarr or Sonarr search once more now.',
+	'interventions.hint.replace_file':
+		'Deletes the file, blocks its release and has Radarr or Sonarr search another. You see what is deleted first.',
 	'interventions.hint.pick_release':
 		'Shows every hit, rejected ones too, with the reason. You can load one anyway.',
 	'interventions.hint.approve': 'Seerr approves the request and hands it on.',
@@ -144,6 +147,21 @@ const messages = {
 	'interventions.import.replace': 'Replace and import',
 	'interventions.import.run': 'Import these files',
 
+	'interventions.replace.file': 'Will be deleted',
+	'interventions.replace.fileUnnamed': 'The file that is there',
+	'interventions.replace.noFile': 'Nothing, there is no file any more.',
+	'interventions.replace.release': 'Will be blocked',
+	'interventions.replace.alreadyBlocked': 'Is on the blocklist already.',
+	'interventions.replace.unknownRelease':
+		'Nothing: {service} no longer knows which release the file came from. It might load the same one again.',
+	'interventions.replace.text':
+		'{service} then searches another release. Until it is there, the title is missing in Jellyfin.',
+	'interventions.replace.textEpisodes':
+		'{service} then searches another release. Until it is there, these episodes are missing in Jellyfin.',
+	'interventions.replace.textNoFile': '{service} searches another release now.',
+	'interventions.replace.now': 'Delete the file and search again',
+	'interventions.replace.searchNow': 'Search now',
+
 	'interventions.subtitles.title': 'Subtitles of the providers',
 	'interventions.subtitles.searching': 'Asking the providers, this takes a moment …',
 	'interventions.subtitles.none': 'The providers have nothing.',
@@ -158,6 +176,7 @@ const messages = {
 	'interventions.failure.not_offered': 'This option is no longer offered here.',
 	'interventions.failure.invalid': 'A choice or a detail is missing for this.',
 	'interventions.failure.expired': 'The list of hits has expired. Please search again.',
+	'interventions.failure.changed': 'There is another file by now. Look again, nothing was deleted.',
 	'interventions.failure.not_allowed': 'The service does not load this hit at all.',
 	'interventions.failure.no_connection': 'No connection to this service is set up.',
 	'interventions.failure.gone':
@@ -172,6 +191,8 @@ const messages = {
 	'interventions.failure.unreachable': 'The service cannot be reached right now.',
 	'interventions.failure.removed':
 		'The old download is removed with its data and blocked, but the new release did not arrive. Choose another one or search again.',
+	'interventions.failure.fileDeleted':
+		'The file is deleted, but the rest did not go through. Try again to start the search.',
 	'interventions.failure.other': 'That did not go through. Try again in a moment.',
 
 	'interventions.failure.confirm_required': 'Removing downloads has to be confirmed.',
@@ -218,6 +239,10 @@ const messages = {
 	'interventions.event.action.release_grabbed': 'Release chosen by hand',
 	'interventions.event.action.download_removed': 'Download removed',
 	'interventions.event.action.search_started': 'Search started',
+	'interventions.event.action.file_replaced': 'File deleted, searching another release',
+	'interventions.event.action.file_replaced.failed':
+		'File deleted, searching another release failed',
+	'interventions.event.action.release_unblocked': 'Release unblocked',
 	'interventions.event.action.library_scanned': 'Jellyfin scans the library',
 	'interventions.event.action.subtitles_searched': 'Subtitles searched again',
 	'interventions.event.action.subtitle_downloaded': 'Subtitle loaded by hand',

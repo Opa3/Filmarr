@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 
+from filmarr.core.problems import replace
 from filmarr.core.problems.detect import from_services
 from filmarr.core.settings.sections.problems import ProblemSettings
 from filmarr.db.models.problems import ProblemKind
@@ -76,3 +77,24 @@ async def test_a_decision_changes_nothing_in_the_demo() -> None:
 
     with pytest.raises(IntegrationResponseError, match="not part of the demo world"):
         await radarr.grab("demo-release-1", 1)
+
+
+async def test_the_reported_film_names_its_file_and_its_release() -> None:
+    radarr = DemoRadarr(DemoWorld.at(START))
+
+    found = replace.of_movie(await radarr.movie(8), await radarr.history_for_movie(8))
+
+    assert found.file is not None and found.file.name == "Inception (2010).mkv"
+    assert found.release == "Inception.2010.German.DL.1080p.BluRay.x264-DEMO"
+    assert found.grab_id is not None
+
+
+async def test_a_release_that_is_lifted_leaves_the_blocklist() -> None:
+    world = DemoWorld.at(START)
+    radarr, sonarr = DemoRadarr(world), DemoSonarr(world)
+
+    assert [entry.id for entry in (await radarr.blocklist()).items] == [3, 2]
+    await radarr.remove_from_blocklist([3])
+
+    assert [entry.id for entry in (await radarr.blocklist()).items] == [2]
+    assert (await sonarr.blocklist()).total == 1
