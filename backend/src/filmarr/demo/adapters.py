@@ -38,6 +38,7 @@ from filmarr.integrations.indexers.base import IndexerInfo
 from filmarr.integrations.managers.base import (
     DiskSpace,
     Episode,
+    EpisodeFile,
     HealthMessage,
     HistoryEvent,
     HistoryRecord,
@@ -284,6 +285,19 @@ class DemoSonarr(_Manager):
             if series.id == series_id:
                 return series
         raise IntegrationResponseError(f"{self.name}: no series {series_id}", status_code=404)
+
+    async def episode_files(self, series_id: int) -> list[EpisodeFile]:
+        series = await self.series(series_id)
+        return [
+            EpisodeFile(
+                id=series_id * 100 + season.season_number,
+                series_id=series_id,
+                season_number=season.season_number,
+                added_at=series.added_at,
+            )
+            for season in series.seasons
+            if season.episode_file_count
+        ]
 
     async def episodes(
         self, series_id: int, *, season_number: int | None = None, include_files: bool = False

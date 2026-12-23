@@ -29,6 +29,14 @@ const messages = {
 		'Filmarr schreibt mit, sobald Jellyfin verbunden ist. Beim ersten Lauf übernimmt es, was die Konten schon gesehen haben.',
 	'playback.empty.settings': 'Einstellungen',
 
+	'playback.outdated.off':
+		'„Wiedergaben mitschreiben“ ist aus. Was inzwischen angeschaut wurde, fehlt hier.',
+	'playback.outdated.stale':
+		'Was in Jellyfin angeschaut wurde, ließ sich zuletzt {time} lesen. Was seitdem lief, kann hier fehlen.',
+	'playback.outdated.never':
+		'Was in Jellyfin angeschaut wurde, hat Filmarr noch nicht gelesen. Geschautes kann hier als nie angeschaut stehen.',
+	'playback.outdated.settings': 'Einstellungen für Wiedergaben',
+
 	'playback.state.running': 'Läuft',
 	'playback.state.paused': 'Pausiert',
 	'playback.state.completed': 'Zu Ende geschaut',

@@ -13,6 +13,7 @@ from typing import Protocol, runtime_checkable
 from filmarr.integrations.base import ConnectionConfig, ServiceKind
 from filmarr.integrations.download_clients.base import Download
 from filmarr.integrations.managers.base import (
+    EpisodeFile,
     HistoryEvent,
     HistoryRecord,
     ManagerDownloadClient,
@@ -63,6 +64,8 @@ class SeriesSource(ManagerSource, Protocol):
     async def all_series(self) -> list[Series]: ...
 
     async def series(self, series_id: int) -> Series: ...
+
+    async def episode_files(self, series_id: int) -> list[EpisodeFile]: ...
 
 
 class RequestSource(Protocol):

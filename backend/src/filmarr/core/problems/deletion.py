@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Protocol
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from filmarr.core.connections.store import UnreadableCredentialsError
@@ -37,6 +37,7 @@ from filmarr.core.events import record
 from filmarr.core.titles.events import display_name, title_data
 from filmarr.db.base import utcnow
 from filmarr.db.models.connections import Connection
+from filmarr.db.models.events import Event
 from filmarr.db.models.titles import Title, TitleInstance, TitleKind
 from filmarr.integrations.base import (
     ConnectionConfig,
@@ -188,6 +189,16 @@ class Deletions:
         )
         self._plans[plan.confirm] = plan
         return plan
+
+    async def deleted_by(self, actor: str, *, within: timedelta) -> int:
+        """How many titles ``actor`` deleted in this span, as the history has it."""
+        query = select(func.count(Event.id)).where(
+            Event.event_type == TITLE_DELETED,
+            Event.actor == actor,
+            Event.occurred_at > self._clock() - within,
+        )
+        async with self._session_factory() as session:
+            return await session.scalar(query) or 0
 
     async def delete(
         self,

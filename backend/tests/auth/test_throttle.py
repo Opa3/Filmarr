@@ -42,6 +42,25 @@ def test_total_limit_stops_guessing_from_many_addresses() -> None:
     assert throttle.retry_after("e") is not None
 
 
+def test_the_total_does_not_lock_the_home_network_out() -> None:
+    throttle = LoginThrottle(max_failures=5, max_total_failures=4, window=60, clock=Clock())
+    for client in ("203.0.113.1", "203.0.113.2", "203.0.113.3", "203.0.113.4"):
+        throttle.record_failure(client)
+
+    assert throttle.retry_after("203.0.113.9") is not None
+    for home in ("192.168.1.20", "10.0.0.7", "::ffff:172.20.0.2", "fd00::7", "::1"):
+        assert throttle.retry_after(home) is None, home
+
+
+def test_an_ipv6_network_counts_as_one_client() -> None:
+    throttle = LoginThrottle(max_failures=2, window=60, clock=Clock())
+    throttle.record_failure("2001:db8:1:2::1")
+    throttle.record_failure("2001:db8:1:2:ffff::9")
+
+    assert throttle.retry_after("2001:db8:1:2::abcd") is not None
+    assert throttle.retry_after("2001:db8:1:3::1") is None
+
+
 def test_memory_stays_bounded() -> None:
     throttle = LoginThrottle(max_clients=10, clock=Clock())
     for number in range(100):

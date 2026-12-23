@@ -47,7 +47,8 @@ sobald die Lücke auffällt.
 
 Fehlende Untertitel sind bewusst ein Eingriff: Je Titel wären es bei einer Mediathek mit
 Lücken hunderte Karten und Meldungen, unter denen echte Fehler untergehen. Die Meldung kommt
-einmal; „Übergehen“ gilt, bis nichts mehr fehlt.
+einmal; „Übergehen“ gilt für die Titel, denen dann etwas fehlt. Kommt ein weiterer dazu, fragt
+Filmarr neu.
 
 Ein Download, den Radarr oder Sonarr keinem Titel zuordnen kann, ist ein Eingriff ohne Titel.
 Er bietet nur, was ohne Titel geht (Entfernen, Erneut versuchen, Sperren und neu suchen).
@@ -64,7 +65,7 @@ jedem Eingriff und zählen nicht als Möglichkeit.
 | `open` | Wartet auf eine Entscheidung |
 | `snoozed` | Zurückgestellt bis `snoozed_until` (höchstens 30 Tage). Ist die Ursache dann noch da, wird er wieder `open` (`problem.reopened`) |
 | `resolved` | Erledigt: die Ursache ist weg (mit `closed_at`) |
-| `dismissed` | Übergangen: wird nicht mehr gezeigt, solange diese Ursache dauert. Geht sie, bekommt die Zeile still `closed_at`; kommt dieselbe Ursache später wieder, ist es ein neuer Eingriff |
+| `dismissed` | Übergangen: wird nicht mehr gezeigt, solange diese Ursache dauert. Geht sie, bekommt die Zeile still `closed_at`; kommt dieselbe Ursache später wieder, ist es ein neuer Eingriff. Fasst eine Ursache mehrere Dinge zusammen (Titel ohne Untertitel, nicht gefundene Staffeln) und kommt eines dazu, wird die Zeile still geschlossen und es gibt einen neuen Eingriff |
 
 Jede Ursache hat einen Schlüssel (`key`), etwa `import_blocked:<verbindung>:<download_id>`,
 `not_found:<titel>`, `approval:<anfrage>`, `service:connection:<verbindung>`,

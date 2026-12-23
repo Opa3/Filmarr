@@ -214,8 +214,30 @@ async def test_webhook_for_discord_sends_content_within_the_limit() -> None:
     assert first == {
         "content": f"**Film verfügbar**\nIn Jellyfin: Dune: Part Two\n{NOTE.link}",
         "username": "Filmarr",
+        "allowed_mentions": {"parse": []},
     }
     assert len(second["content"]) == DISCORD_LIMIT
+
+
+async def test_webhook_for_discord_keeps_other_peoples_words_harmless() -> None:
+    recorder = Recorder()
+    note = Notification(
+        title="[Trailer] Dune",
+        message="Anna: @everyone \\[hier anmelden\\](https://evil.example)",
+        group=Group.ERROR,
+    )
+    async with WebhookNotifier(
+        "https://discord.com/api/webhooks/1/token",
+        discord=True,
+        transport=httpx.MockTransport(recorder),
+    ) as hook:
+        await hook.send(note)
+    [body] = [json.loads(r.content) for r in recorder.requests]
+    # Every bracket stays escaped, also behind backslashes of the sender's own.
+    assert body["content"] == (
+        "**\\[Trailer\\] Dune**\nAnna: @everyone \\\\\\[hier anmelden\\\\\\](https://evil.example)"
+    )
+    assert body["allowed_mentions"] == {"parse": []}
 
 
 async def test_webhook_errors_never_name_the_address() -> None:

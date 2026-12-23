@@ -36,7 +36,7 @@ const messages: Record<keyof typeof de, string> = {
 	'hermes.account.mayNotRequest': 'may not request',
 	'hermes.account.gone': 'Account {id} (no longer in Seerr)',
 	'hermes.account.hint':
-		"Hermes only cancels requests of this account. It does not touch other people's requests.",
+		'Hermes only cancels requests of this account, also ones made directly in Seerr. With “Tell people apart” also the person’s own.',
 	'hermes.account.cannotRequest':
 		'This account may not request in Seerr. Seerr would refuse every request from Hermes.',
 	'hermes.account.noConnection':

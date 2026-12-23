@@ -15,7 +15,7 @@ from filmarr.core.calendar.entries import (
     change_stamp,
 )
 from filmarr.core.calendar.read import CalendarReader
-from filmarr.integrations.managers.base import Episode, Series
+from filmarr.integrations.managers.base import Episode, Movie, Series
 from tests.calendar.support import WorldManagers
 from tests.sync.support import START, SyncWorld, sync_world
 
@@ -184,3 +184,32 @@ async def test_the_stamp_grows_with_titles_that_arrive(demo: SyncWorld) -> None:
         after = await change_stamp(session)
 
     assert after > before
+
+
+async def test_a_film_that_is_out_to_stream_is_not_still_in_cinemas(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    now = datetime(2026, 12, 14, tzinfo=UTC)
+    movie = Movie(
+        id=1,
+        tmdb_id=1,
+        title="Out Since A Month",
+        in_cinemas=now - timedelta(days=70),
+        digital_release=now - timedelta(days=30),
+    )
+    async with session_factory() as session:
+        entries = await calendar_entries(
+            session, movies=[movie], episodes=[], start=FROM, end=TO, now=now
+        )
+        old = await calendar_entries(
+            session,
+            movies=[movie],
+            episodes=[],
+            start=now - timedelta(days=90),
+            end=now,
+            now=now,
+        )
+
+    states = {entry.release: entry.state for entry in [*old, *entries]}
+    assert states[ReleaseKind.CINEMA] is EntryState.MISSING
+    assert states[ReleaseKind.DIGITAL] is EntryState.MISSING

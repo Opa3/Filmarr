@@ -2,7 +2,9 @@
 
 Filmarr schlägt vor, was Platz freigeben könnte, sagt warum und wie viel frei würde (FP-21.1).
 Ein Admin entscheidet je Vorschlag: übergehen oder löschen. **Gelöscht wird nie von selbst**, nur
-nach der Nachfrage aus den Eingriffen ([eingriffe.md](eingriffe.md#löschen)).
+nach der Nachfrage aus den Eingriffen ([eingriffe.md](eingriffe.md#löschen)). Gelöscht wird in
+Radarr und Sonarr: Seedet ein Torrent dieselben Dateien noch (Hardlink), bleibt ihr Platz
+belegt, bis er aus dem Download-Programm entfernt ist.
 
 Code: `backend/src/filmarr/core/cleanup/` (Regeln, Übergehen), API `api/v1/cleanup.py`, Tabelle
 `cleanup_dismissals` (`db/models/cleanup.py`, Migration `0010`), Einstellungs-Abschnitt `cleanup`
@@ -34,7 +36,7 @@ Dateien keinen Eintrag in Jellyfin und keine Wiedergabe, weiß es nicht, ob er a
 
 | Regel | Grund | Bedingung |
 | --- | --- | --- |
-| `never` | Nie angeschaut | Niemand hat ihn je angefangen, und er ist seit `never_months` da (bei Filmen seit die Datei da ist, laut Radarr oder früher laut Jellyfin; bei Serien seit sie in Sonarr ist) |
+| `never` | Nie angeschaut | Niemand hat ihn je angefangen, und er ist seit `never_months` da (bei Filmen seit die Datei da ist, laut Radarr oder früher laut Jellyfin; bei Serien seit der ältesten vorhandenen Folgendatei) |
 | `long_ago` | Lange nicht angeschaut | Jemand hat ihn angeschaut, aber seit `watched_months` niemand mehr. Gesehen ohne bekannten Zeitpunkt gilt als lange her |
 | `large` | Groß und länger nicht angeschaut | Belegt mindestens `large_gb` und wurde seit `large_months` nicht angeschaut; nie angeschaut nur, wenn er so lange da ist |
 

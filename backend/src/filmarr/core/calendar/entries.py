@@ -212,6 +212,11 @@ def _film_entries(
         title_id = title.id if title is not None else None
         there = movie.has_file or (title_id is not None and title_id in known.films_there)
         loading = title_id is not None and title_id in known.loading_films
+        # Out to buy or stream by now, on any of the two: the cinema date is history then.
+        out = any(
+            later is not None and later.astimezone(UTC).date() <= now.astimezone(UTC).date()
+            for later in (movie.digital_release, movie.physical_release)
+        )
         for release, when in (
             (ReleaseKind.CINEMA, movie.in_cinemas),
             (ReleaseKind.DIGITAL, movie.digital_release),
@@ -228,7 +233,7 @@ def _film_entries(
                 state = EntryState.LOADING
             elif day > now.astimezone(UTC).date():
                 state = EntryState.UPCOMING
-            elif release is ReleaseKind.CINEMA:
+            elif release is ReleaseKind.CINEMA and not out:
                 state = EntryState.CINEMA
             else:
                 state = EntryState.MISSING

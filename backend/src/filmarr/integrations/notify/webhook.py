@@ -16,19 +16,24 @@ SYSTEM = "Webhook"
 SOURCE = "filmarr"
 DISCORD_LIMIT = 2000
 """Characters Discord accepts in ``content``."""
+_NO_MASKED_LINKS = str.maketrans({"\\": "\\\\", "[": "\\[", "]": "\\]"})
+"""Titles, report texts and release names are other people's words: without this,
+``[words](address)`` in one would show as a link that hides where it goes. The backslash too,
+or one in front would undo the escape."""
 
 
 def payload(notification: Notification, *, discord: bool) -> dict[str, Any]:
     """The JSON body for one message."""
     if discord:
-        text = f"**{notification.title}**"
+        text = f"**{notification.title.translate(_NO_MASKED_LINKS)}**"
         if notification.message:
-            text += f"\n{notification.message}"
+            text += f"\n{notification.message.translate(_NO_MASKED_LINKS)}"
         if notification.link:
             text += f"\n{notification.link}"
         if len(text) > DISCORD_LIMIT:
             text = text[: DISCORD_LIMIT - 1] + "…"
-        return {"content": text, "username": "Filmarr"}
+        # No mention pings anyone, whatever a title or a report says.
+        return {"content": text, "username": "Filmarr", "allowed_mentions": {"parse": []}}
     return {
         "source": SOURCE,
         "event": notification.event_type,

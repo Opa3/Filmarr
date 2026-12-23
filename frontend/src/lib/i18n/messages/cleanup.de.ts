@@ -4,7 +4,7 @@ const messages = {
 	'cleanup.title': 'Aufräumen',
 	'cleanup.note': 'Vorschläge: {total} · zusammen {size}',
 	'cleanup.hint':
-		'Filmarr schlägt vor, was lange niemand geschaut hat. Gelöscht wird nur, was du einzeln bestätigst.',
+		'Filmarr schlägt vor, was lange niemand geschaut hat. Gelöscht wird nur, was du einzeln bestätigst. Seedende Torrents halten ihren Platz, bis sie entfernt sind.',
 	'cleanup.rules':
 		'Vorgeschlagen wird, was jemand gesehen hat, aber seit {watched} Monaten nicht mehr; was seit {never} Monaten da ist und nie angeschaut wurde; und was ab {size} belegt und seit {large} Monaten niemand angeschaut hat. Staffeln, die jemand gesehen hat, auch einzeln.',
 	'cleanup.rules.noSeasons':

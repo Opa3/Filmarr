@@ -36,6 +36,16 @@ def test_fresh_database_is_migrated_to_head_without_backup(tmp_path: Path) -> No
     assert not (tmp_path / "backups").exists()
 
 
+def test_only_the_owner_reads_the_database(tmp_path: Path) -> None:
+    database = tmp_path / "filmarr.db"
+    upgrade_database(database, tmp_path / "backups")
+    database.chmod(0o644)
+
+    upgrade_database(database, tmp_path / "backups")
+
+    assert database.stat().st_mode & 0o777 == 0o600
+
+
 def test_up_to_date_database_is_left_alone(tmp_path: Path) -> None:
     database = tmp_path / "filmarr.db"
     upgrade_database(database, tmp_path / "backups")

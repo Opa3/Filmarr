@@ -30,6 +30,14 @@ const messages: Record<keyof typeof de, string> = {
 		'Filmarr writes them down once Jellyfin is connected. Its first run takes over what the accounts have watched already.',
 	'playback.empty.settings': 'Settings',
 
+	'playback.outdated.off':
+		'“Write down playbacks” is off. What has been watched since is missing here.',
+	'playback.outdated.stale':
+		'What was watched in Jellyfin could last be read {time}. What ran since then may be missing here.',
+	'playback.outdated.never':
+		'Filmarr has not read yet what was watched in Jellyfin. Things that were watched may show as never watched here.',
+	'playback.outdated.settings': 'Playback settings',
+
 	'playback.state.running': 'Playing',
 	'playback.state.paused': 'Paused',
 	'playback.state.completed': 'Watched to the end',

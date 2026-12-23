@@ -318,8 +318,9 @@ def server(monkeypatch: pytest.MonkeyPatch) -> Iterator[_FakeServer]:
 
 
 async def test_upload_mark_and_cancel_over_the_api(
-    app: FastAPI, client: httpx.AsyncClient, settings: Settings, tmp_path: Path
+    app: FastAPI, signed_in: httpx.AsyncClient, settings: Settings, tmp_path: Path
 ) -> None:
+    client = signed_in
     source = await foreign_backup(tmp_path, "http://other.test")
 
     uploaded = await client.post(
@@ -350,15 +351,16 @@ async def test_upload_mark_and_cancel_over_the_api(
     assert (await client.get("/api/v1/system/status")).json()["pending_restore"] is None
     history = [(event.event_type, event.actor) for event in await events(app, "system.")]
     assert history == [
-        ("system.backup_uploaded", "user:api"),
-        ("system.restore_planned", "user:api"),
-        ("system.restore_cancelled", "user:api"),
+        ("system.backup_uploaded", "user:admin"),
+        ("system.restore_planned", "user:admin"),
+        ("system.restore_cancelled", "user:admin"),
     ]
 
 
 async def test_marking_with_restart_restarts_filmarr(
-    client: httpx.AsyncClient, server: _FakeServer
+    signed_in: httpx.AsyncClient, server: _FakeServer
 ) -> None:
+    client = signed_in
     backup = (await client.post("/api/v1/system/backups")).json()
 
     marked = await client.post(
@@ -370,8 +372,9 @@ async def test_marking_with_restart_restarts_filmarr(
 
 
 async def test_refused_uploads_and_restores_over_the_api(
-    client: httpx.AsyncClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+    signed_in: httpx.AsyncClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    client = signed_in
     empty = await client.post(
         "/api/v1/system/backups/upload",
         content=b"",

@@ -10,6 +10,7 @@
 	import { formatBytes } from '#lib/format.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
 	import { reloadOnLive } from '#lib/live/live.ts';
+	import OutdatedHint from '#lib/playback/OutdatedHint.svelte';
 	import PlaybackTabs from '#lib/playback/PlaybackTabs.svelte';
 	import SpanField from '#lib/playback/SpanField.svelte';
 	import UnwatchedRow from '#lib/playback/UnwatchedRow.svelte';
@@ -40,6 +41,8 @@
 	let items = $state<UnwatchedEntry[] | null>(null);
 	let total = $state(0);
 	let totalSize = $state(0);
+	let outdated = $state<'off' | 'stale' | null>(null);
+	let readAt = $state<string | null>(null);
 	let people = $state<Person[]>([]);
 	let requesters = $state<string[]>([]);
 	let error = $state<ApiError | null>(null);
@@ -65,6 +68,8 @@
 			items = found.items;
 			total = found.total;
 			totalSize = found.total_size_bytes;
+			outdated = found.outdated;
+			readAt = found.watched_read_at;
 			error = null;
 		} catch (cause) {
 			if (ticket !== asked) return;
@@ -244,6 +249,7 @@
 	</div>
 
 	<p class="text-sm text-fg-muted">{t('unwatched.hint')}</p>
+	<OutdatedHint {outdated} {readAt} />
 
 	{#if error && !items}
 		<EmptyState icon={SearchX} text={t('unwatched.error')}>

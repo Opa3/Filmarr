@@ -37,7 +37,7 @@ const messages = {
 	'hermes.account.mayNotRequest': 'darf nicht anfragen',
 	'hermes.account.gone': 'Konto {id} (gibt es in Seerr nicht mehr)',
 	'hermes.account.hint':
-		'Hermes bricht nur Anfragen dieses Kontos ab. Anfragen anderer Personen fasst er nicht an.',
+		'Hermes bricht nur Anfragen dieses Kontos ab, auch solche, die direkt in Seerr gestellt wurden. Mit „Personen unterscheiden“ auch die eigenen der Person.',
 	'hermes.account.cannotRequest':
 		'Dieses Konto darf in Seerr nichts anfragen. Seerr würde jede Anfrage von Hermes ablehnen.',
 	'hermes.account.noConnection':

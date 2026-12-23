@@ -108,7 +108,8 @@ const messages = {
 	'notifications.rules.choose': '{group} über {channel}',
 	'notifications.rules.off': 'aus',
 	'notifications.group.available': 'Verfügbar',
-	'notifications.group.available.hint': 'Film oder Staffel ist in Jellyfin angekommen',
+	'notifications.group.available.hint':
+		'Film, Staffel oder neue Folgen sind in Jellyfin angekommen',
 	'notifications.group.approval': 'Freigabe',
 	'notifications.group.approval.hint': 'Eine Anfrage in Seerr wartet auf Freigabe',
 	'notifications.group.attention': 'Eingriff nötig',

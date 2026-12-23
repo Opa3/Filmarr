@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from filmarr.core.titles import events
 from filmarr.core.titles.index import TitleFacts, TitleIndex
 from filmarr.db.models.titles import DownloadItem, QueueItem, Title, TitleInstance, TitleKind
-from filmarr.integrations.base import IntegrationResponseError, ServiceKind
+from filmarr.integrations.base import IntegrationError, IntegrationResponseError, ServiceKind
 from filmarr.integrations.download_clients.base import download_key
 from filmarr.integrations.managers.base import (
     HistoryEvent,
@@ -33,6 +33,8 @@ logger = logging.getLogger(__name__)
 MAX_LOOKUPS = 10
 """Titles a run fetches one by one because the queue or the history names one Filmarr does
 not know yet (it was added to Radarr or Sonarr since the last full run)."""
+MAX_DATED = 200
+"""Series a run dates by their oldest file, one request each. The next run does the rest."""
 HISTORY_OVERLAP = timedelta(minutes=2)
 """The history is read from a little before the newest entry seen, in case two entries share
 a second. Entries already seen are skipped by their ID."""
@@ -124,6 +126,8 @@ def _fill_series(
         "slug": series.title_slug,
         "added_at": series.added_at,
     }
+    if not series.episode_file_count:
+        values["file_added_at"] = None  # dated again when files arrive (_date_series)
     if profile is not None:
         values["quality_profile"] = profile
     return _assign(instance, values, now)
@@ -207,6 +211,14 @@ class _Titles:
             )
         return title
 
+    def undated(self) -> list[int]:
+        """Series with files whose oldest one Filmarr has not dated yet."""
+        return sorted(
+            service_id
+            for service_id, instance in self.by_service_id.items()
+            if instance.episode_file_count and instance.file_added_at is None
+        )
+
     async def remove_missing(self, seen: set[int]) -> int:
         return await self.remove(set(self.by_service_id) - seen)
 
@@ -252,7 +264,10 @@ async def sync_titles(manager: ManagerSource, kind: TitleKind, run: Run) -> dict
             if item.id is not None and await titles.apply(item) is not None:
                 seen.add(item.id)
         removed = await titles.remove_missing(seen)
+        undated = titles.undated() if kind is TitleKind.SERIES else []
         await session.commit()
+    if undated:
+        await _date_series(cast(SeriesSource, manager), run, undated)
     return {"titles": len(seen), "created": len(titles.index.created), "removed": removed}
 
 
@@ -279,8 +294,44 @@ async def sync_items(
         for item in fetched:
             await titles.apply(item)
         removed = await titles.remove(gone)
+        undated = sorted(service_ids & set(titles.undated())) if kind is TitleKind.SERIES else []
         await session.commit()
+    if undated:
+        await _date_series(cast(SeriesSource, manager), run, undated)
     return {"titles": len(fetched), "removed": removed}
+
+
+async def _date_series(manager: SeriesSource, run: Run, service_ids: Sequence[int]) -> None:
+    """When each of these series got its oldest file, which the list of Sonarr does not say.
+    Whether something was never watched counts from then, not from the day Sonarr first heard
+    of the series: one wished for long ago whose episodes came yesterday is new."""
+    dated: dict[int, datetime] = {}
+    failures = 0
+    for service_id in service_ids[:MAX_DATED]:
+        try:
+            files = await manager.episode_files(service_id)
+        except IntegrationError as error:
+            logger.info("Could not read the files of series %d: %s", service_id, error)
+            failures += 1
+            if failures >= 3:  # Sonarr is in trouble: the next run asks again
+                break
+            continue
+        failures = 0
+        moments = [file.added_at for file in files if file.added_at is not None]
+        if moments:
+            dated[service_id] = min(moments)
+    if not dated:
+        return
+    async with run.session() as session:
+        instances = await session.scalars(
+            select(TitleInstance).where(
+                TitleInstance.connection_id == run.connection_id,
+                TitleInstance.service_id.in_(list(dated)),
+            )
+        )
+        for instance in instances.all():
+            instance.file_added_at = dated[instance.service_id]
+        await session.commit()
 
 
 async def _fetch_unknown(

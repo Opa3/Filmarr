@@ -76,6 +76,10 @@ class Candidate:
     request_id: int | None = None
     detail: str | None = None
     data: dict[str, Any] = field(default_factory=dict)
+    covers: tuple[str, ...] | None = None
+    """For one cause about several things (titles without subtitles, seasons not found): which
+    ones have been waiting long enough. A person who leaves it leaves those; asked again when
+    another one joins. ``None``: the cause is about one thing."""
     marker: str | None = None
     """For causes that are a lack of change (no progress): a new marker means something moved,
     so the cause starts again from now."""
@@ -127,7 +131,7 @@ async def from_rows(
     services = await _queue_services(session)
     findings.candidates += _downloads(await queue_groups(session), titles, services, settings, now)
     findings.candidates += await _requests(session, titles)
-    findings.candidates += await _not_found(session, titles, settings)
+    findings.candidates += await _not_found(session, titles, settings, now)
     if known.has(ServiceKind.JELLYFIN):
         jellyfin_id = known.connections[ServiceKind.JELLYFIN]
         findings.candidates += _not_in_jellyfin(titles, settings, jellyfin_id)
@@ -314,7 +318,7 @@ async def _requests(session: AsyncSession, titles: dict[int, Title]) -> list[Can
 
 
 async def _not_found(
-    session: AsyncSession, titles: dict[int, Title], settings: ProblemSettings
+    session: AsyncSession, titles: dict[int, Title], settings: ProblemSettings, now: datetime
 ) -> list[Candidate]:
     """Approved titles that Radarr or Sonarr look for and have found nothing for since: a film
     or a series without a file, and requested seasons of a series that have not one."""
@@ -371,19 +375,38 @@ async def _not_found(
             "partial": partial or None,
             **_title_facts(title),
         }
+        after = timedelta(hours=settings.not_found_after_hours)
+        covers = None
+        if title.kind is TitleKind.SERIES:
+            covers = _waiting_seasons(instance, asked, now - after)
         found.append(
             Candidate(
                 f"not_found:{title.id}",
                 ProblemKind.NOT_FOUND,
                 since,
-                after=timedelta(hours=settings.not_found_after_hours),
+                after=after,
                 title_id=title.id,
                 connection_id=instance.connection_id,
                 request_id=request.id,
                 data={key: value for key, value in facts.items() if value not in (None, [])},
+                covers=covers,
             )
         )
     return found
+
+
+def _waiting_seasons(
+    instance: TitleInstance, asked: Sequence[TitleRequest], before: datetime
+) -> tuple[str, ...]:
+    """The empty requested seasons that have been searched for since ``before`` or longer."""
+    numbers = {number for request in asked for number in request.seasons or []}
+    waiting: list[str] = []
+    for number, aired in sorted(_empty_seasons(instance, numbers).items()):
+        asked_at = min(r.changed_at for r in asked if number in (r.seasons or []))
+        moments = (asked_at, instance.added_at, instance.available_since, aired)
+        if max(moment for moment in moments if moment is not None) <= before:
+            waiting.append(str(number))
+    return tuple(waiting)
 
 
 def _empty_seasons(instance: TitleInstance, asked: set[int]) -> dict[int, datetime | None]:
@@ -531,6 +554,7 @@ async def _subtitles(
             min(state.first_seen_at for state in late),
             connection_id=late[0].connection_id,
             data=facts,
+            covers=tuple(sorted({str(state.title_id) for state in late})),
         )
     ]
 

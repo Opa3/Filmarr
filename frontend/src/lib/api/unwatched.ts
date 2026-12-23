@@ -32,6 +32,9 @@ export interface UnwatchedPage {
 	total: number;
 	/** The room all matches take, not only this page. */
 	total_size_bytes: number;
+	/** Why what was watched may be missing: not written down, or not read for two days. */
+	outdated: 'off' | 'stale' | null;
+	watched_read_at: string | null;
 	limit: number;
 	offset: number;
 }

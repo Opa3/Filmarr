@@ -123,7 +123,7 @@ const messages: Record<keyof typeof de, string> = {
 	'connections.webhook.manual.manager':
 		'By hand: in {name} under Settings → Connect → Webhook, method POST, with user name and password from above.',
 	'connections.webhook.manual.jellyfin':
-		'In Jellyfin’s webhook plugin, add a "Generic Destination" with this address and enter the header Authorization with the value above under "Headers".',
+		'In Jellyfin’s webhook plugin, add a "Generic Destination" with this address and enter the header Authorization with the value above under "Headers". Then tick "Item Added", "Playback Start" and "Playback Stop" as well as "Movies" and "Episodes", tick "Send All Properties (ignores template)", and save.',
 	'connections.webhook.renew': 'New secret',
 	'connections.webhook.renewConfirm': 'Yes, new secret',
 	'connections.webhook.renewHint':

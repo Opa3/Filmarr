@@ -138,6 +138,16 @@ async def test_login_before_the_setup_says_so(anonymous_client: httpx.AsyncClien
     assert response.json()["detail"]["code"] == "setup_required"
 
 
+async def test_a_setup_code_with_other_letters_is_just_wrong(
+    anonymous_client: httpx.AsyncClient,
+) -> None:
+    body = {"setup_code": "ÄÖÜ-ÄÖÜ-ÄÖÜ", "username": "mara", "password": PASSWORD}
+
+    response = await anonymous_client.post("/api/v1/auth/setup", json=body)
+
+    assert response.status_code == 401
+
+
 async def test_wrong_setup_codes_are_throttled(anonymous_client: httpx.AsyncClient) -> None:
     body = {"setup_code": "AAAA-BBBB-CCCC", "username": "mara", "password": PASSWORD}
     for _ in range(5):
@@ -354,13 +364,15 @@ async def test_forwarded_headers_of_strangers_are_ignored(tmp_path: Path) -> Non
 
 
 async def test_api_key_is_shown_once_and_works_until_deleted(
-    anonymous_client: httpx.AsyncClient, client: httpx.AsyncClient
+    anonymous_client: httpx.AsyncClient,
+    client: httpx.AsyncClient,
+    signed_in: httpx.AsyncClient,
 ) -> None:
-    created = await client.post("/api/v1/auth/api-key")
+    created = await signed_in.post("/api/v1/auth/api-key")
     assert created.status_code == 201
     key = created.json()["api_key"]
     headers = {"X-Api-Key": key}
-    settings = await anonymous_client.get("/api/v1/auth/settings", headers=headers)
+    settings = await signed_in.get("/api/v1/auth/settings")
     assert settings.json()["api_key_set"] is True
     assert key not in settings.text
 
@@ -368,11 +380,11 @@ async def test_api_key_is_shown_once_and_works_until_deleted(
     assert (await client.get("/api/v1/auth/me")).status_code == 401
     me = await anonymous_client.get("/api/v1/auth/me", headers=headers)
     assert me.json() == {"name": "api", "method": "api_key", "role": "admin"}
+    # No CSRF token needed for changes: the key is not sent by the browser on its own.
+    seen = await anonymous_client.post("/api/v1/account/seen", headers=headers, json={"hints": []})
+    assert seen.status_code != 403
 
-    # No CSRF token needed: the key is not sent by the browser on its own.
-    assert (
-        await anonymous_client.delete("/api/v1/auth/api-key", headers=headers)
-    ).status_code == 204
+    assert (await signed_in.delete("/api/v1/auth/api-key")).status_code == 204
     assert (await anonymous_client.get("/api/v1/auth/me", headers=headers)).status_code == 401
 
 
@@ -391,8 +403,10 @@ async def test_wrong_api_key_does_not_fall_back_to_the_session(
     assert response.json() == {"detail": "invalid API key"}
 
 
-async def test_the_api_key_is_kept_as_a_hash_only(client: httpx.AsyncClient, app: FastAPI) -> None:
-    key = (await client.post("/api/v1/auth/api-key")).json()["api_key"]
+async def test_the_api_key_is_kept_as_a_hash_only(
+    signed_in: httpx.AsyncClient, app: FastAPI
+) -> None:
+    key = (await signed_in.post("/api/v1/auth/api-key")).json()["api_key"]
 
     stored = app.state.settings_store.get(AuthSettings).api_key_hash
 

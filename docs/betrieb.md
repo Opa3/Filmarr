@@ -90,8 +90,6 @@ der Oberfläche eingetragen.
   eintragen (Vorgabe `127.0.0.1`). Erst dann sieht Filmarr `https` und die echte Adresse des
   Browsers ([anmeldung.md](anmeldung.md#hinter-einem-reverse-proxy)). Die Zeile im Beispiel ist
   ein Platzhalter für ein Docker-Netz.
-- Eine veröffentlichte Version gibt es erst mit dem ersten Release. Bis dahin lädt die CI nur
-  `main` und `sha-…` hoch.
 
 Starten und jede Änderung am Eintrag übernehmen: `yams start filmarr`.
 
@@ -356,6 +354,9 @@ wiederkehrende Aufgaben stehen in [jobs.md](jobs.md#verwalten).
 | `DELETE /api/v1/system/restore` | Vormerkung aufheben (204), Verlauf `system.restore_cancelled`; 404, wenn keine da ist |
 | `GET /api/v1/system/logs` | Protokollzeilen seit dem Start, älteste zuerst; `level` (`DEBUG` bis `ERROR`), `after` (nur neuere als diese `id`), `limit` (bis 1000) |
 | `GET /api/v1/events` | Verlauf ([architektur.md](architektur.md#verlauf)) |
+
+Die Aufrufe zu Sicherungen (`/system/backups…`, `/system/restore`) brauchen eine Anmeldung, der
+API-Key genügt nicht: Eine Sicherung enthält alle Zugangsdaten.
 
 Das Protokoll der API hält die letzten 2000 Zeilen seit dem Start im Speicher. Geheimnisse sind
 wie im Container-Log maskiert, Anfragen (`uvicorn.access`) fehlen. Das ganze Log bleibt

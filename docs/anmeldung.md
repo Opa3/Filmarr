@@ -102,7 +102,8 @@ Name, Rolle in Filmarr (`admin` oder `reader`, in der Oberfläche „Admin“ un
 - Die Rolle wird bei **jeder Anfrage** neu ausgerechnet, aus den Gruppen und Rollen, die bei
   der Anmeldung im ID-Token standen. Wird eine Zeile entfernt oder Keycloak ausgeschaltet, enden
   die betroffenen Sitzungen mit der nächsten Anfrage. Wird jemand in Keycloak aus einer Gruppe
-  genommen, wirkt das erst mit seiner nächsten Anmeldung; „Überall abmelden“ erzwingt sie.
+  genommen, wirkt das erst mit seiner nächsten Anmeldung, spätestens nach 7 Tagen;
+  „Überall abmelden“ erzwingt sie sofort.
 - Wer selbst über Keycloak angemeldet ist, kann sich nicht aussperren: Eine Änderung, nach der
   das eigene Konto kein Admin mehr wäre, lehnt Filmarr ab (409 `lockout`). Der lokale Zugang
   und der API-Key hängen nie an der Zuordnung.
@@ -130,6 +131,8 @@ Ohne diese Variable:
 
 - Cookie `filmarr_session`: verschlüsselt und signiert (Fernet), `HttpOnly`, `SameSite=Lax`,
   `Secure` bei HTTPS. Gilt 30 Tage ab der letzten Nutzung und wird einmal am Tag erneuert.
+  Eine Anmeldung über Keycloak endet außerdem 7 Tage nach dem Anmelden, auch wenn Filmarr
+  täglich genutzt wird: Gruppen und Rollen liest Filmarr nur dabei.
 - Der Schlüssel dafür steht verschlüsselt im Einstellungsabschnitt `auth`. Ein neues Passwort
   oder „Überall abmelden“ erzeugt einen neuen Schlüssel. Alle anderen Sitzungen enden damit
   sofort, die eigene bekommt ein neues Cookie. Ein Neustart beendet keine Sitzung.
@@ -150,13 +153,19 @@ Ohne diese Variable:
 - In `/api/docs` über „Authorize“ eintragen.
 - Ein falscher Key wird abgelehnt (401), auch wenn der Browser zusätzlich ein gültiges
   Sitzungs-Cookie hat.
+- Zwei Bereiche öffnet der Key nicht (403), dafür muss sich jemand anmelden: die
+  [Sicherungen](betrieb.md#sicherungen), weil sie alle Zugangsdaten enthalten, und die
+  Anmelde-Einstellungen (Passwort, „Überall abmelden“, API-Key, Keycloak, Zuordnungen), weil sie
+  entscheiden, wer Admin ist. Skripte, Prometheus und AudioARR brauchen beides nicht.
 - Im Verlauf heißt, was mit dem Key ausgelöst wurde, `user:api`.
 
 ## Schutz vor Raten
 
 - Login, Einrichtung und Passwortänderung: höchstens 5 Fehlversuche je Adresse und 50 insgesamt
   in 15 Minuten. Danach antwortet Filmarr mit 429 und `Retry-After`, auch bei richtigem
-  Passwort. Die Zählung liegt im Speicher, ein Neustart setzt sie zurück.
+  Passwort. Bei IPv6 zählt das ganze /64-Netz als eine Adresse. Die Gesamtgrenze gilt nicht aus
+  dem Heimnetz (private Adressen), damit niemand von außen den Notzugang dort sperren kann. Die
+  Zählung liegt im Speicher, ein Neustart setzt sie zurück.
 - Passwörter werden mit scrypt gehasht (N = 2¹⁵, r = 8, p = 1, etwa 32 MiB und 100 ms je
   Prüfung). Prüfungen laufen nacheinander, damit viele gleichzeitige Versuche weder den Speicher
   füllen noch die Zählung umgehen.
@@ -175,7 +184,7 @@ Leser, der Rest nur als Admin.
 | `POST /logout` | Beendet die Sitzung dieses Browsers. Nennt `provider_logout_url`, wenn auch bei Keycloak abgemeldet werden soll |
 | `GET /oidc/login?next=/pfad` | Schickt den Browser zu Keycloak |
 | `GET /oidc/callback` | Rückweg von Keycloak. Bei einem Fehler zurück zur Anmeldeseite mit `?error=oidc_<grund>`: `forbidden` (kein Zugriff), `denied` (abgebrochen), `state` (zu lange gewartet), `token` (ID-Token abgelehnt), `unavailable` (Keycloak nicht erreichbar), `disabled`, `provider` |
-| `GET /me` | Name, Weg und Rolle der Anmeldung |
+| `GET /me` | Name, Weg und Rolle der Anmeldung (auch mit API-Key, die folgenden nur mit Anmeldung) |
 | `POST /password` | Neues Admin-Passwort (`current_password`, `new_password`), meldet alle anderen Sitzungen ab |
 | `POST /sessions/revoke` | Überall abmelden, außer hier |
 | `POST /api-key`, `DELETE /api-key` | API-Key erzeugen (201, einmalige Anzeige) oder löschen |

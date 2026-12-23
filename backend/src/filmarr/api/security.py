@@ -12,7 +12,7 @@ else.
 Two ways to authenticate:
 
 - Header ``X-Api-Key`` (scripts, other services). A wrong key is refused, the request does
-  not fall back to a cookie.
+  not fall back to a cookie. It does not open ``SIGN_IN_ONLY`` (backups, sign-in settings).
 - Session cookie from the login. Changing requests (POST, PUT, PATCH, DELETE) must also send
   the header ``X-CSRF-Token`` with the value of the ``filmarr_csrf`` cookie. Another site
   cannot read that cookie, so it cannot forge such a request.
@@ -30,7 +30,7 @@ from starlette.requests import HTTPConnection
 from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from filmarr.core.auth import AuthService, Principal, Session
+from filmarr.core.auth import AuthMethod, AuthService, Principal, Session
 from filmarr.core.auth.tokens import OIDC_FLOW_LIFETIME_SECONDS, SESSION_LIFETIME_SECONDS
 from filmarr.core.roles import Role
 
@@ -96,6 +96,21 @@ have seen). Nothing that changes anything else, no settings, connections, Hermes
 notifications, people, playbacks, cleanup or system, and none of the reads that only prepare
 an action (releases, candidates for subtitles). A path not listed answers a reader 403, so a
 new router is for admins only until it is added here and in ``tests/test_api_protection.py``."""
+
+
+SIGN_IN_ONLY: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(pattern)
+    for pattern in (
+        r"/api/v1/auth/(settings|password|sessions/revoke|api-key|roles|oidc|oidc/test)",
+        r"/api/v1/system/(backups|restore)(/.*)?",
+    )
+)
+"""What the API key does not open: a backup holds every stored secret, and the sign-in settings
+decide who is an admin. Both take somebody who signed in."""
+
+
+def needs_sign_in(path: str) -> bool:
+    return any(pattern.fullmatch(path) for pattern in SIGN_IN_ONLY)
 
 
 def is_api_path(path: str) -> bool:
@@ -218,6 +233,11 @@ class AuthMiddleware:
                 return
             if session is not None and not _csrf_ok(scope, connection, session):
                 await self._refuse(scope, receive, send, 403, "CSRF token missing or wrong")
+                return
+            if principal.method is AuthMethod.API_KEY and needs_sign_in(path):
+                await self._refuse(
+                    scope, receive, send, 403, "sign in for this, the API key does not open it"
+                )
                 return
             if not principal.is_admin and not (
                 principal.role is Role.READER and reader_may(str(scope.get("method", "GET")), path)

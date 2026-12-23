@@ -8,13 +8,15 @@ said last (``core/system/readings.py``). Who watched what is private: like every
 """
 
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 
-from filmarr.api.deps import ContextDep, SessionDep
+from filmarr.api.deps import ContextDep, SessionDep, SettingsStoreDep
+from filmarr.core.playback.watcher import watched_outdated
+from filmarr.core.settings.sections.playback import PlaybackSettings
 from filmarr.core.stats.downloads import Protocol, Tally, download_numbers
 from filmarr.core.stats.library import library_stock
 from filmarr.core.stats.periods import Period
@@ -162,6 +164,10 @@ class WatchStatsOut(BaseModel):
     never_longest: list[UnwatchedOut]
     since: datetime | None
     """The oldest playback in Filmarr's history."""
+    outdated: Literal["off", "stale"] | None
+    """Why the playbacks here may be missing: they are not written down (``off``), or what the
+    accounts have watched was not read for two days (``stale``)."""
+    watched_read_at: datetime | None
 
 
 PeriodQuery = Annotated[Period, Query(description="Per day (30), week (12) or month (12).")]
@@ -294,11 +300,18 @@ async def get_request_stats(
 
 @router.get("/watching")
 async def get_watch_stats(
-    session: SessionDep, period: PeriodQuery = Period.WEEKS, zone: ZoneQuery = "UTC"
+    session: SessionDep,
+    store: SettingsStoreDep,
+    period: PeriodQuery = Period.WEEKS,
+    zone: ZoneQuery = "UTC",
 ) -> WatchStatsOut:
     """Playbacks in Jellyfin in the span, the most watched films and series, and what nobody
     ever watched."""
-    numbers = await watching_numbers(session, period=period, zone=_zone(zone), now=utcnow())
+    now = utcnow()
+    numbers = await watching_numbers(session, period=period, zone=_zone(zone), now=now)
+    outdated, read_at = await watched_outdated(
+        session, enabled=store.get(PlaybackSettings).enabled, now=now
+    )
 
     def watched(entries: list[Watched]) -> list[WatchedOut]:
         return [
@@ -337,4 +350,6 @@ async def get_watch_stats(
             for entry in numbers.never_longest
         ],
         since=numbers.since,
+        outdated=outdated,
+        watched_read_at=read_at,
     )

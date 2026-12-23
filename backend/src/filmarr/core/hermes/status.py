@@ -156,8 +156,9 @@ STATUS_TOOLS: tuple[ToolSpec, ...] = (
             "Where one film or series stands: status in one word, the steps from request to "
             "Jellyfin, download progress, a problem, the link in Jellyfin, for a series each "
             "season. Name it by query (its name), tmdb_id or title_id. If several titles fit, "
-            "the answer lists them: ask which one is meant. Filmarr reports to the agent what "
-            "becomes of a title it was asked about, so do not ask again and again."
+            "the answer lists them: ask which one is meant. Only when the text of an answer "
+            "says that Filmarr will report does it tell the agent on its own what becomes of a "
+            "title; without that, look again when the person asks. Do not poll."
         ),
         arguments=StatusArgs,
         read_only=True,
@@ -541,10 +542,13 @@ class StatusTools:
             if download.state in _ACTIVE_DOWNLOADS and download.download_id not in named
         ]
         items.sort(key=lambda item: _QUEUE_ORDER.index(item["state"]))
+        total = len(items)
         items = items[: args.limit]
         if not items:
             return {"text": self._say("queue.none"), "downloads": []}
-        sentences = [self._say("queue.some", count=len(items))]
+        sentences = [self._say("queue.some", count=total)]
+        if total > len(items):
+            sentences.append(self._say("queue.shown", shown=len(items)))
         sentences += [item["text"] for item in items]
         return {"text": " ".join(sentences), "downloads": items}
 

@@ -345,7 +345,7 @@ def _decisions(
     entries = []
     for row in problems:
         title = titles.get(row.title_id) if row.title_id is not None else None
-        since = row.opened_at or row.since
+        since = row.since  # as on the card: when the cause began, not when it was shown
         data = dict(row.data)
         if title is not None:
             data.setdefault("title_kind", title.kind.value)

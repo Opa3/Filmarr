@@ -321,7 +321,8 @@ def test_the_command_line_restores_a_file_from_anywhere(
     assert settings.secret_key_path.stat().st_mode & 0o777 == 0o600
 
 
-async def test_backups_over_the_api(app: FastAPI, client: httpx.AsyncClient) -> None:
+async def test_backups_over_the_api(app: FastAPI, signed_in: httpx.AsyncClient) -> None:
+    client = signed_in
     created = await client.post("/api/v1/system/backups")
 
     assert created.status_code == 201, created.text
@@ -341,7 +342,7 @@ async def test_backups_over_the_api(app: FastAPI, client: httpx.AsyncClient) -> 
     assert (await client.delete(f"/api/v1/system/backups/{backup['name']}")).status_code == 404
     events = await _events(app, "system.")
     assert [(event.event_type, event.actor) for event in events] == [
-        ("system.backup", "user:api"),
-        ("system.backup_deleted", "user:api"),
+        ("system.backup", "user:admin"),
+        ("system.backup_deleted", "user:admin"),
     ]
     assert events[0].data == {"backup": backup["name"]}

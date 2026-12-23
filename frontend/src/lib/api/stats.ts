@@ -142,6 +142,9 @@ export interface WatchStats {
 	never_longest: UnwatchedTitle[];
 	/** The oldest playback in Filmarr's history. */
 	since: string | null;
+	/** Why playbacks may be missing: not written down, or not read for two days. */
+	outdated: 'off' | 'stale' | null;
+	watched_read_at: string | null;
 }
 
 export function getLibraryStats(): Promise<LibraryStats> {

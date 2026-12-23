@@ -4,7 +4,7 @@ Nothing here deletes anything. The page deletes through ``POST /deletions/plan``
 ``POST /deletions`` (FP-14), only after the confirmation that says what goes.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -20,20 +20,15 @@ from filmarr.core.cleanup.suggestions import (
     find_suggestions,
     restore,
 )
-from filmarr.core.playback.watcher import STATES
+from filmarr.core.playback.watcher import watched_outdated
 from filmarr.core.settings.sections.cleanup import CleanupSettings
 from filmarr.core.settings.sections.playback import PlaybackSettings
 from filmarr.db.base import utcnow
-from filmarr.db.models.sync import SyncState
 from filmarr.db.models.titles import TitleKind
 
 from ._titles import TitleOut, titles_out_by_id
 
 router = APIRouter(prefix="/cleanup", tags=["cleanup"])
-
-STALE_AFTER = timedelta(days=2)
-"""Watched states older than this are no ground for deleting anything (they are read every
-six hours)."""
 
 
 class SuggestionOut(BaseModel):
@@ -168,13 +163,9 @@ async def list_suggestions(
         seasons=rules.seasons,
     )
     now = utcnow()
-    state = await session.get(SyncState, STATES)
-    read_at = state.last_ok_at if state is not None else None
-    paused: Literal["off", "stale"] | None = None
-    if not store.get(PlaybackSettings).enabled:
-        paused = "off"
-    elif read_at is None or now - read_at > STALE_AFTER:
-        paused = "stale"
+    paused, read_at = await watched_outdated(
+        session, enabled=store.get(PlaybackSettings).enabled, now=now
+    )
     if paused is not None:
         return SuggestionPageOut(
             items=[],

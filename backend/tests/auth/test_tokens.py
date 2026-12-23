@@ -3,6 +3,7 @@ import pytest
 from filmarr.core.auth import AuthMethod, Principal, Role, TokenCodec
 from filmarr.core.auth.tokens import (
     OIDC_FLOW_LIFETIME_SECONDS,
+    OIDC_SESSION_MAX_SECONDS,
     SESSION_LIFETIME_SECONDS,
     SESSION_RENEW_AFTER_SECONDS,
     OidcFlow,
@@ -47,12 +48,37 @@ def test_session_round_trip(codec: TokenCodec, principal: Principal) -> None:
 
 
 def test_session_expires_after_its_lifetime(codec: TokenCodec, clock: Clock) -> None:
-    token = codec.encode_session(codec.issue_session(MARA))
+    token = codec.encode_session(codec.issue_session(ADMIN))
 
     clock.now += SESSION_LIFETIME_SECONDS - 1
     assert codec.decode_session(token) is not None
     clock.now += 2
     assert codec.decode_session(token) is None
+
+
+def _used_every_day(codec: TokenCodec, clock: Clock, principal: Principal, days: int) -> bool:
+    """Log in once, then come back daily and renew the cookie. Still logged in at the end?"""
+    session = codec.issue_session(principal)
+    for _ in range(days):
+        clock.now += SESSION_RENEW_AFTER_SECONDS
+        read = codec.decode_session(codec.encode_session(session))
+        if read is None:
+            return False
+        session = codec.issue_session(
+            read.principal, csrf_token=read.csrf_token, signed_in_at=read.signed_in_at
+        )
+    return True
+
+
+def test_keycloak_login_ends_although_it_is_used(codec: TokenCodec, clock: Clock) -> None:
+    days = OIDC_SESSION_MAX_SECONDS // SESSION_RENEW_AFTER_SECONDS
+
+    assert _used_every_day(codec, clock, MARA, days - 1)
+    assert not _used_every_day(codec, clock, MARA, days)
+
+
+def test_local_login_stays_while_it_is_used(codec: TokenCodec, clock: Clock) -> None:
+    assert _used_every_day(codec, clock, ADMIN, 90)
 
 
 def test_renewal_is_due_after_a_day(codec: TokenCodec, clock: Clock) -> None:
