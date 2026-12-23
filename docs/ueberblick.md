@@ -63,6 +63,8 @@ die Eingriffe und Hermes) in `backend/src/filmarr/core/requests/decide.py`.
 - **Verlauf:** was mit Filmen und Serien passiert ist, das Neueste zuerst, je Eintrag mit Link
   zum Titel. Filter (`?show=…`): alles, Anfragen, Downloads, Angekommen, Bibliothek; „Ältere
   zeigen“ holt jeweils 50 weitere.
+- **Sperrliste** (nur Admins): die Releases, die Radarr und Sonarr nicht mehr laden, mit
+  „Freigeben“ ([eingriffe.md](eingriffe.md#sperrliste)).
 - Eingreifen (neu suchen, entfernen, Import anstoßen) gehört zu FP-14.
 
 ## Live-Aktualisierung

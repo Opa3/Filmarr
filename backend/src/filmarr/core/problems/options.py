@@ -32,6 +32,10 @@ class Option(StrEnum):
     """Wait a while longer (puts the intervention off)."""
     SEARCH = "search"
     """Let Radarr or Sonarr search again."""
+    REPLACE_FILE = "replace_file"
+    """Delete the file of the film or episode, block the release it came from, and let Radarr or
+    Sonarr search for another. The way out of a report: with a file in place a search finds
+    nothing, because only an upgrade would be taken."""
     PICK_RELEASE = "pick_release"
     """See the hits of the interactive search, rejected ones too, and load one."""
     APPROVE = "approve"
@@ -84,6 +88,7 @@ _BY_KIND: dict[ProblemKind, tuple[Option, ...]] = {
     ProblemKind.NOT_IN_JELLYFIN: (Option.SCAN_LIBRARY,),
     ProblemKind.SUBTITLES_MISSING: (Option.SEARCH_SUBTITLES, Option.PICK_SUBTITLES),
     ProblemKind.REPORT: (
+        Option.REPLACE_FILE,
         Option.PICK_RELEASE,
         Option.SEARCH_SUBTITLES,
         Option.PICK_SUBTITLES,
@@ -95,12 +100,14 @@ _BY_KIND: dict[ProblemKind, tuple[Option, ...]] = {
 }
 
 _SUBTITLE_OPTIONS = frozenset({Option.SEARCH_SUBTITLES, Option.PICK_SUBTITLES})
+_RELEASE_OPTIONS = frozenset({Option.REPLACE_FILE, Option.PICK_RELEASE, Option.SEARCH})
 
 _NEEDS_TITLE = frozenset(
     {
         Option.IMPORT,
         Option.OTHER_RELEASE,
         Option.SEARCH,
+        Option.REPLACE_FILE,
         Option.PICK_RELEASE,
         Option.SEARCH_SUBTITLES,
         Option.PICK_SUBTITLES,
@@ -116,7 +123,8 @@ def options_for(kind: ProblemKind, data: Mapping[str, Any]) -> tuple[Option, ...
     import it as, a series has no subtitles to pick by hand (that goes per episode, in Bazarr),
     a service problem has an option only if it is about a connection or an indexer. A report
     about subtitles offers Bazarr's options, any other one Radarr's or Sonarr's; a whole
-    series has no release to pick (that goes per season).
+    series has no release to pick (that goes per season). Deleting the file and searching
+    another goes for one film or one episode; there it takes the place of a plain search.
     """
     matched = data.get("item_id") is not None
     subtitles = data.get("issue_type") == "subtitles"
@@ -127,7 +135,9 @@ def options_for(kind: ProblemKind, data: Mapping[str, Any]) -> tuple[Option, ...
         if kind is ProblemKind.REPORT:
             if option in _SUBTITLE_OPTIONS and not subtitles:
                 continue
-            if option in (Option.PICK_RELEASE, Option.SEARCH) and subtitles:
+            if option in _RELEASE_OPTIONS and subtitles:
+                continue
+            if option is (Option.SEARCH if _one_file(data) else Option.REPLACE_FILE):
                 continue
             whole_series = data.get("title_kind") == "series" and not data.get("seasons")
             if option is Option.PICK_RELEASE and whole_series:
@@ -140,3 +150,11 @@ def options_for(kind: ProblemKind, data: Mapping[str, Any]) -> tuple[Option, ...
             continue
         found.append(option)
     return tuple(found)
+
+
+def _one_file(data: Mapping[str, Any]) -> bool:
+    """A report about one file: a film that has one (``has_file``), or one episode. Whether the
+    episode has a file is looked up when it is asked for (``Actions.replacement``)."""
+    if data.get("title_kind") == "series":
+        return data.get("season") is not None and data.get("episode") is not None
+    return data.get("has_file") is True

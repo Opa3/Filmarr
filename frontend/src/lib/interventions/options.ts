@@ -43,10 +43,11 @@ export function optionHint(option: InterventionOption): MessageKey {
 /**
  * What an option needs before it runs: `releases` a hit of the search, `import` a look at the
  * files, `subtitles` a subtitle of the providers, `reason` the reason of a decline, `comment`
- * the answer to a report, `confirm` a second click (the download is removed). `null`: it runs
- * on the click.
+ * the answer to a report, `replace` a look at the file that is deleted, `confirm` a second click
+ * (the download is removed). `null`: it runs on the click.
  */
-export type Step = 'releases' | 'import' | 'subtitles' | 'reason' | 'comment' | 'confirm';
+export type Step =
+	'releases' | 'import' | 'replace' | 'subtitles' | 'reason' | 'comment' | 'confirm';
 
 export function stepOf(option: InterventionOption): Step | null {
 	switch (option) {
@@ -55,6 +56,8 @@ export function stepOf(option: InterventionOption): Step | null {
 			return 'releases';
 		case 'import':
 			return 'import';
+		case 'replace_file':
+			return 'replace';
 		case 'pick_subtitles':
 			return 'subtitles';
 		case 'decline':
@@ -71,10 +74,10 @@ export function stepOf(option: InterventionOption): Step | null {
 
 /**
  * Whether the first option may stand out as the main button: removing a download alone never
- * does, it is not what the intervention is for.
+ * does, it is not what the intervention is for, and neither does deleting a file.
  */
 export function isLead(option: InterventionOption): boolean {
-	return option !== 'remove';
+	return option !== 'remove' && option !== 'replace_file';
 }
 
 /** The options shown as buttons, and the ones behind "more". */
@@ -147,6 +150,7 @@ export function confirmLabel(option: InterventionOption): MessageKey {
 /** What the page says when a decision did not go through, in its own words. */
 export function failureText(failure: Failure): Text {
 	if (failure.done === 'removed') return { key: 'interventions.failure.removed' };
+	if (failure.done === 'file_deleted') return { key: 'interventions.failure.fileDeleted' };
 	switch (failure.code) {
 		case null:
 			return { key: 'interventions.failure.other' };

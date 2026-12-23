@@ -120,7 +120,7 @@ Je Kanal wählt der Admin die Gruppen, über die dort Bescheid gegeben wird:
 | `problem.reopened` | `attention`, nur wenn die Zeit des Zurückstellens um ist | Eingriff wieder offen | `/problems` |
 | `problem.healed` | `attention` | Hängender Download ersetzt | `/titles/<id>`, ohne Titel `/problems` ([eingriffe.md](eingriffe.md#hängende-downloads-selbst-ersetzen)) |
 | `problem.resolved` | `activity` | Eingriff erledigt | `/problems` |
-| `action.import_started`, `action.import_retried`, `action.release_grabbed`, `action.download_removed`, `action.search_started`, `action.library_scanned`, `action.subtitles_searched`, `action.subtitle_downloaded`, `action.indexer_tested` | `activity` | was getan wurde („Download entfernt“ …) | `/problems` |
+| `action.import_started`, `action.import_retried`, `action.release_grabbed`, `action.download_removed`, `action.search_started`, `action.file_replaced`, `action.library_scanned`, `action.subtitles_searched`, `action.subtitle_downloaded`, `action.indexer_tested` | `activity` | was getan wurde („Download entfernt“ …) | `/problems` |
 | `action.subtitle_providers_reset` | `activity` | Untertitel-Anbieter zurückgesetzt | `/subtitles` ([untertitel.md](untertitel.md)) |
 | `quality.synced` | `activity` | Qualitätsregeln abgeglichen | `/settings/quality` ([qualitaet.md](qualitaet.md#verlauf-und-benachrichtigungen)) |
 | `quality.applied` | `activity` | Profil auf Titel angewendet | `/settings/quality` ([qualitaet.md](qualitaet.md#verlauf-und-benachrichtigungen)) |

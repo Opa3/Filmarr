@@ -73,6 +73,26 @@ describe('describeIntervention', () => {
 		});
 	});
 
+	it('says when a file is gone and nothing was searched after it', () => {
+		const release = 'Inception.2010.1080p-BAD';
+		expect(
+			describeIntervention({ event_type: 'action.file_replaced', data: { release, search: true } })
+		).toEqual({
+			text: { key: 'interventions.event.action.file_replaced' },
+			tone: 'busy',
+			detail: [release]
+		});
+		const failed = describeIntervention({
+			event_type: 'action.file_replaced',
+			data: { release, search: false }
+		});
+		expect(failed).toMatchObject({
+			text: { key: 'interventions.event.action.file_replaced.failed' },
+			tone: 'warn'
+		});
+		expect(dictionaries.de['interventions.event.action.file_replaced.failed']).toBeTruthy();
+	});
+
 	it('leaves other events alone', () => {
 		expect(describeIntervention({ event_type: 'action.webhook_installed', data: {} })).toBeNull();
 		expect(describeHistory({ event_type: 'action.webhook_installed', data: {} }).text.key).toBe(
@@ -91,6 +111,8 @@ describe('describeIntervention', () => {
 			'action.import_started',
 			'action.release_grabbed',
 			'action.request_retried',
+			'action.file_replaced',
+			'action.release_unblocked',
 			'action.title_deleted',
 			'action.seasons_deleted'
 		];

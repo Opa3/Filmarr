@@ -51,6 +51,7 @@ const messages = {
 	'interventions.option.remove': 'Download entfernen',
 	'interventions.option.wait': 'Eine Stunde warten',
 	'interventions.option.search': 'Neu suchen',
+	'interventions.option.replace_file': 'Löschen und neu suchen',
 	'interventions.option.pick_release': 'Treffer ansehen',
 	'interventions.option.approve': 'Freigeben',
 	'interventions.option.decline': 'Ablehnen',
@@ -75,6 +76,8 @@ const messages = {
 		'Nimmt den Download aus der Warteschlange und aus dem Download-Programm, sonst nichts.',
 	'interventions.hint.wait': 'Stellt den Eingriff für eine Stunde zurück.',
 	'interventions.hint.search': 'Radarr oder Sonarr suchen jetzt noch einmal.',
+	'interventions.hint.replace_file':
+		'Löscht die Datei, sperrt ihr Release und lässt Radarr oder Sonarr ein anderes suchen. Vorher siehst du, was gelöscht wird.',
 	'interventions.hint.pick_release':
 		'Zeigt alle Treffer, auch abgelehnte, mit Grund. Du kannst einen trotzdem laden.',
 	'interventions.hint.approve': 'Seerr gibt die Anfrage frei und reicht sie weiter.',
@@ -146,6 +149,21 @@ const messages = {
 		'Ersetzt die vorhandene Datei ({file}), auch wenn sie besser ist.',
 	'interventions.import.replace': 'Vorhandenes ersetzen und importieren',
 
+	'interventions.replace.file': 'Wird gelöscht',
+	'interventions.replace.fileUnnamed': 'Die vorhandene Datei',
+	'interventions.replace.noFile': 'Nichts, es gibt keine Datei mehr.',
+	'interventions.replace.release': 'Wird gesperrt',
+	'interventions.replace.alreadyBlocked': 'Steht schon auf der Sperrliste.',
+	'interventions.replace.unknownRelease':
+		'Nichts: {service} weiß nicht mehr, aus welchem Release die Datei stammt. Es könnte dasselbe noch einmal laden.',
+	'interventions.replace.text':
+		'{service} sucht danach ein anderes Release. Bis es da ist, fehlt der Titel in Jellyfin.',
+	'interventions.replace.textEpisodes':
+		'{service} sucht danach ein anderes Release. Bis es da ist, fehlen diese Folgen in Jellyfin.',
+	'interventions.replace.textNoFile': '{service} sucht jetzt ein anderes Release.',
+	'interventions.replace.now': 'Datei löschen und neu suchen',
+	'interventions.replace.searchNow': 'Jetzt suchen',
+
 	'interventions.subtitles.title': 'Untertitel der Anbieter',
 	'interventions.subtitles.searching': 'Die Anbieter werden gefragt, das dauert etwas …',
 	'interventions.subtitles.none': 'Die Anbieter haben nichts.',
@@ -160,6 +178,8 @@ const messages = {
 	'interventions.failure.not_offered': 'Diese Möglichkeit gibt es hier nicht mehr.',
 	'interventions.failure.invalid': 'Dafür fehlt eine Auswahl oder eine Angabe.',
 	'interventions.failure.expired': 'Die Trefferliste ist abgelaufen. Such bitte neu.',
+	'interventions.failure.changed':
+		'Inzwischen liegt dort eine andere Datei. Sieh noch einmal nach, es wurde nichts gelöscht.',
 	'interventions.failure.not_allowed': 'Der Dienst lädt diesen Treffer überhaupt nicht.',
 	'interventions.failure.no_connection': 'Für diesen Dienst ist keine Verbindung eingerichtet.',
 	'interventions.failure.gone':
@@ -176,6 +196,8 @@ const messages = {
 	'interventions.failure.unreachable': 'Der Dienst ist gerade nicht erreichbar.',
 	'interventions.failure.removed':
 		'Der alte Download ist mit seinen Daten gelöscht und gesperrt, das neue Release kam aber nicht an. Wähl ein anderes oder such neu.',
+	'interventions.failure.fileDeleted':
+		'Die Datei ist gelöscht, der Rest ging aber nicht durch. Versuch es noch einmal, damit neu gesucht wird.',
 	'interventions.failure.other': 'Das ging nicht durch. Versuch es gleich noch einmal.',
 
 	'interventions.failure.confirm_required': 'Das Entfernen von Downloads muss bestätigt werden.',
@@ -223,6 +245,10 @@ const messages = {
 	'interventions.event.action.release_grabbed': 'Release von Hand gewählt',
 	'interventions.event.action.download_removed': 'Download entfernt',
 	'interventions.event.action.search_started': 'Suche gestartet',
+	'interventions.event.action.file_replaced': 'Datei gelöscht, ein anderes Release wird gesucht',
+	'interventions.event.action.file_replaced.failed':
+		'Datei gelöscht, ein anderes Release zu suchen schlug fehl',
+	'interventions.event.action.release_unblocked': 'Release wieder freigegeben',
 	'interventions.event.action.library_scanned': 'Jellyfin scannt die Bibliothek',
 	'interventions.event.action.subtitles_searched': 'Untertitel neu gesucht',
 	'interventions.event.action.subtitle_downloaded': 'Untertitel von Hand geladen',
