@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { addressParams } from '#lib/address.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import { listPeople, listPlaybacks, type Person, type Playback } from '#lib/api/playback.ts';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -23,7 +24,6 @@
 	import PlaybackTabs from '#lib/playback/PlaybackTabs.svelte';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { MonitorPlay, SearchX, X } from '@lucide/svelte';
 
 	/**
@@ -34,7 +34,7 @@
 	/** The sources whose runs bring new playbacks. */
 	const SOURCES = ['playback.sessions', 'playback.activity', 'playback.states'];
 
-	const initial = readFilters(page.url.searchParams);
+	const initial = readFilters(addressParams());
 	let filters = $state<PlaybackFilters>(initial);
 	/** What the search field shows; the address follows after a short pause. */
 	let typed = $state(initial.q);
@@ -59,7 +59,7 @@
 	// here. What the page pushes itself with `change` is a shallow `goto` and already shown.
 	afterNavigate((navigation) => {
 		if (navigation.type === 'enter' || navigation.type === 'goto') return;
-		const next = readFilters((page.shallow?.url ?? page.url).searchParams);
+		const next = readFilters(addressParams());
 		filters = next;
 		typed = next.q;
 	});
