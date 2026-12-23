@@ -1,7 +1,7 @@
 ---
 name: filmarr
 description: Get films and series through Filmarr. Search, tell whether a title is there, requested or can be requested, request it in Seerr after asking, cancel a request made here, tell where requests and titles stand, what is downloading, what is new in Jellyfin and what comes out soon, have Bazarr search missing subtitles, pass on Filmarr's reports, show what needs a decision and carry out the option the person chose, delete a title only after an explicit yes, and tell whether the services are up. Audiobooks go to AudioARR. When AudioARR is connected too and the message does not say film, series or audiobook, the skill medien decides first.
-version: 1.6.0
+version: 1.7.0
 metadata:
   hermes:
     tags: [films, movies, series, tv, media, filmarr, jellyfin, seerr]
@@ -48,11 +48,11 @@ message mentions ("frag für Anna an"), never your own guess, never the id of so
 group chat. If the session context shows no user id, ask nothing and say you cannot tell who
 writes.
 
-Filmarr then acts for that person: requests go to Seerr in their name, `list_requests` lists
-only their own, `cancel_request` cancels only their own. If the person may not do something
-(not known in Filmarr, not allowed, not an admin), the answer is an `error` with a sentence:
-pass it on as it is and do not try again with another `person`. Without the argument in the
-tools, leave it out.
+Filmarr then acts for that person: requests go to Seerr in their name, `list_requests` lists only
+their own, `cancel_request` cancels only their own (an admin may cancel more, see
+[Pitfalls](#pitfalls)). If the person may not do something (not known in Filmarr, not allowed, not
+an admin), the answer is an `error` with a sentence: pass it on as it is and do not try again with
+another `person`. Without the argument in the tools, leave it out.
 
 ## Procedure
 
@@ -77,16 +77,18 @@ tools, leave it out.
    (`request.request_id`). An admin's request is approved at once; one of a person who may
    only request can wait. If `request.status` is `pending`, it waits for someone to approve it
    in Seerr: say so, and do not request again.
-7. Cancel with `mcp_filmarr_cancel_request` and the `request_id` only when the person asks for
-   it. Pass on `text`: the request is gone and Radarr or Sonarr stops looking; a download that
-   is running finishes.
+7. Cancel with `mcp_filmarr_cancel_request` and the `request_id` only when the person asks for it.
+   With only a title, `mcp_filmarr_list_requests` with `query` finds the open request. Pass on
+   `text`: the request is gone and Radarr or Sonarr stops looking; a download that is running
+   finishes.
 8. "Läuft alles?", or a request seems stuck: `mcp_filmarr_service_status` and pass on `text`.
 
 ### Where things stand
 
-- "Was habe ich angefragt?", "was fehlt noch?": `mcp_filmarr_list_requests` (`only`: `open` is
-  the default, `problem` for what is stuck, `all` also for what arrived or was declined). Pass
-  on `text`; for a long list name the first few and say how many there are (`total`).
+- "Was habe ich angefragt?", "was fehlt noch?": `mcp_filmarr_list_requests` (`only`: `open` is the
+  default, `problem` for what is stuck, `all` also for what arrived or was declined; `query` for
+  the requests of one title). Pass on `text`; for a long list name the first few and say how many
+  there are (`total`).
 - One title ("wo bleibt Dune?", "ist Staffel 2 von Severance schon da?"):
   `mcp_filmarr_get_status` with `query` (the name as the person said it), or `tmdb_id` /
   `title_id` from an earlier answer. `result`:
@@ -194,7 +196,8 @@ it, nothing is ever deleted through Filmarr here: say it is done on the title pa
 - An answer with `error` is a sentence to pass on, not a reason to try other arguments blindly.
 - Only requests of this agent's Seerr account can be cancelled here (also ones made directly
   in Seerr with it), and with `person` the sender's own (for an admin also the agent's).
-  Requests of other people stay; they are cancelled in Seerr.
+  Requests of other people stay; they are cancelled in Seerr. Where Filmarr offers the decision
+  tools, an admin can cancel any open request here: name whose it is (`requested_by`) before.
 - With `person`, a request is made for the sender only. "Frag das für Ben an" is Ben's to ask.
 - Nothing is deleted without `delete_title` and an explicit yes to its first answer: no films,
   series or files. `remove_download` and `grab_release` remove a download: only after the

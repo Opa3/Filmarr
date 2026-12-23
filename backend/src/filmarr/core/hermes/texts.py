@@ -138,6 +138,7 @@ _DE: dict[str, str] = {
     "requests.none.open": "Es gibt keine offenen Anfragen.",
     "requests.none.problem": "Keine Anfrage hat ein Problem.",
     "requests.none.all": "Filmarr kennt keine Anfragen aus Seerr.",
+    "requests.none.query": "Zu „{query}“ gibt es keine solche Anfrage.",
     "requests.newest": "Die neuesten {shown}:",
     # get_status
     "title.unknown": (
@@ -517,6 +518,7 @@ _EN: dict[str, str] = {
     "requests.none.open": "There are no open requests.",
     "requests.none.problem": "No request has a problem.",
     "requests.none.all": "Filmarr knows no requests from Seerr.",
+    "requests.none.query": "There is no such request for “{query}”.",
     "requests.newest": "The newest {shown}:",
     "title.unknown": (
         "Filmarr does not know “{query}”. search_media shows whether it can be requested."

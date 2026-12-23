@@ -266,3 +266,23 @@ async def test_everyone_cancels_only_their_own_requests(
         "Die Anfrage 44 hat jemand anderes gestellt, die bricht der Agent nicht ab."
     )
     assert seerr.called("DELETE", "/request/44") == []
+
+
+@pytest.mark.parametrize(("person", "cancelled"), [(ALEX, True), (CLARA, False)])
+async def test_with_interventions_allowed_an_admin_cancels_any_open_request(
+    app: FastAPI, tools: HermesTools, seerr: FakeSeerr, person: str, cancelled: bool
+) -> None:
+    await app.state.settings_store.update("hermes", {"decisions": True})
+    seerr.on("GET", "/request/44", request("request_movie", 44, by=OTHER, status=2, media=3))
+    seerr.on("GET", f"/movie/{DUNE_2}", movie(DUNE_2, "Dune: Part Two", status=3))
+    seerr.on("DELETE", "/request/44", status=204)
+
+    if cancelled:
+        answer = await tools.call("cancel_request", {"request_id": 44, "person": person})
+        assert answer["result"] == "cancelled"
+        [event] = await _events(app)
+        assert event.data["person"] == "Alex"
+        return
+    with pytest.raises(ToolError, match="hat jemand anderes gestellt"):
+        await tools.call("cancel_request", {"request_id": 44, "person": person})
+    assert seerr.called("DELETE", "/request/44") == []

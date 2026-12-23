@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import ColumnElement, Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from filmarr.core.people.names import seerr_ids_of
@@ -67,17 +67,19 @@ class TitleQuery:
     offset: int = 0
 
 
+def _named(text: str) -> ColumnElement[bool]:
+    """Titles with ``text`` in their name or their original name."""
+    return or_(
+        Title.sort_name.contains(sort_name(text), autoescape=True),
+        Title.name.icontains(text, autoescape=True),
+        Title.original_name.icontains(text, autoescape=True),
+    )
+
+
 def _filtered(query: TitleQuery) -> Select[Title]:
     statement = select(Title)
     if query.text and query.text.strip():
-        text = query.text.strip()
-        statement = statement.where(
-            or_(
-                Title.sort_name.contains(sort_name(text), autoescape=True),
-                Title.name.icontains(text, autoescape=True),
-                Title.original_name.icontains(text, autoescape=True),
-            )
-        )
+        statement = statement.where(_named(query.text.strip()))
     if query.kind is not None:
         statement = statement.where(Title.kind == query.kind)
     if query.statuses:
@@ -215,6 +217,7 @@ async def find_requests(
     session: AsyncSession,
     *,
     only: RequestFilter = RequestFilter.ALL,
+    text: str | None = None,
     kind: TitleKind | None = None,
     requested_by: str | None = None,
     requested_by_ids: Sequence[int] | None = None,
@@ -223,6 +226,7 @@ async def find_requests(
 ) -> tuple[list[tuple[TitleRequest, Title]], int]:
     """Requests with their titles, newest first, and how many there are in all.
 
+    ``text``: part of the name or the original name of the title.
     ``requested_by_ids``: only those of these Seerr accounts (none for an empty list)."""
     statement = select(TitleRequest, Title).join(Title, Title.id == TitleRequest.title_id)
     if only is RequestFilter.OPEN:
@@ -250,6 +254,8 @@ async def find_requests(
                 (Title.problem.is_not(None)) & TitleRequest.status.not_in(("declined",)),
             )
         )
+    if text and text.strip():
+        statement = statement.where(_named(text.strip()))
     if kind is not None:
         statement = statement.where(Title.kind == kind)
     if requested_by:

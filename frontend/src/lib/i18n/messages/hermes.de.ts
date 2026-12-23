@@ -16,7 +16,7 @@ const messages = {
 	'hermes.interventions': 'Eingriffe',
 	'hermes.decisions': 'Eingriffe über den Agenten erlauben',
 	'hermes.decisions.hint':
-		'An: Hermes meldet Eingriffe mit ihren Möglichkeiten, sieht die Werkzeuge dafür und handelt erst, wenn jemand im Chat ausdrücklich eine Möglichkeit gewählt hat. Aus: Hermes sagt nur, dass in Filmarr etwas zu entscheiden ist.',
+		'An: Hermes meldet Eingriffe mit ihren Möglichkeiten, sieht die Werkzeuge dafür und handelt erst, wenn jemand im Chat ausdrücklich eine Möglichkeit gewählt hat. Auf Wunsch bricht Hermes dann jede offene Anfrage ab, nicht nur eigene. Aus: Hermes sagt nur, dass in Filmarr etwas zu entscheiden ist.',
 	'hermes.deletions': 'Löschen über den Agenten erlauben',
 	'hermes.deletions.hint':
 		'An: Hermes kann Filme und Serien aus Radarr oder Sonarr löschen, auf Wunsch mit Dateien, und nur nach einer Rückfrage mit Bestätigung im Chat. Aus: Löschen nur auf der Titelseite in Filmarr.',

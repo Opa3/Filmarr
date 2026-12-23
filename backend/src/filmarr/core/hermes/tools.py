@@ -165,8 +165,10 @@ TOOLS: tuple[ToolSpec, ...] = (
             "Cancel a request that has not arrived yet: one of this agent's Seerr account (also "
             "made directly in Seerr with it), with `person` also the sender's own. It is "
             "removed from Seerr, and Radarr or Sonarr stops looking for the title (a download "
-            "that is running already finishes). Requests of other people and titles that are "
-            "there already are not touched. Only call it when the person asks for it."
+            "that is running already finishes). Requests of other people are not touched, "
+            "unless interventions through the agent are allowed: then an admin can cancel any "
+            "open request. Titles that are there already are not touched. Only call it when "
+            "the person asks for it."
         ),
         arguments=CancelArgs,
         read_only=False,
@@ -548,14 +550,16 @@ class HermesTools:
     async def cancel(self, args: CancelArgs) -> dict[str, Any]:
         caller = current_caller()
         account = self._hermes.seerr_user_id
-        if account is None and not caller.is_person:
+        # Whoever may decide interventions may take back any request, as in Seerr itself.
+        any_request = self._hermes.decisions and caller.admin
+        if account is None and not caller.is_person and not any_request:
             raise ToolError(self._say("error.no_account"))
         async with self._seerr() as seerr:
             request = await seerr.get_request(args.request_id)
             if request is None:
                 raise ToolError(self._say("error.no_request", request_id=args.request_id))
             owner = request.requested_by.id if request.requested_by else None
-            if not caller.owns(owner, account):
+            if not any_request and not caller.owns(owner, account):
                 key = "error.not_yours" if caller.is_person else "error.not_agents"
                 raise ToolError(self._say(key, request_id=args.request_id))
             details = await _details(seerr, request.kind, request.tmdb_id, self._language)

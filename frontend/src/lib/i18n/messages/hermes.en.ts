@@ -16,7 +16,7 @@ const messages: Record<keyof typeof de, string> = {
 	'hermes.interventions': 'Interventions',
 	'hermes.decisions': 'Allow interventions through the agent',
 	'hermes.decisions.hint':
-		'On: Hermes reports interventions with their options, sees the tools for them and acts only once someone explicitly chose an option in the chat. Off: Hermes only says that something needs a decision in Filmarr.',
+		'On: Hermes reports interventions with their options, sees the tools for them and acts only once someone explicitly chose an option in the chat. When asked, Hermes then cancels any open request, not only its own. Off: Hermes only says that something needs a decision in Filmarr.',
 	'hermes.deletions': 'Allow deleting through the agent',
 	'hermes.deletions.hint':
 		'On: Hermes can delete films and series from Radarr or Sonarr, with their files if asked, and only after asking and getting a yes in the chat. Off: deleting only on the title page in Filmarr.',
