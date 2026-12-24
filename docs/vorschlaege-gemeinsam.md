@@ -74,7 +74,7 @@ nicht erst.
 ```json
 {
   "app": "filmarr",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "person": "found",
   "items": [
     {

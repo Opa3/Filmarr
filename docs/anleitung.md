@@ -26,7 +26,7 @@ Ohne einen Klick von dir ändert Filmarr nichts in den Diensten.
    services:
      # … andere eigene Dienste, etwa audioarr …
      filmarr:
-       image: ghcr.io/opa3/filmarr:0.8.0
+       image: ghcr.io/opa3/filmarr:0.8.1
        container_name: filmarr
        environment:
          - PUID=${PUID}
