@@ -507,6 +507,20 @@ async def test_the_agent_cancels_only_its_own_open_requests(
     assert seerr.called("DELETE", "/request/44") == []
 
 
+async def test_with_interventions_allowed_the_operator_cancels_any_open_request(
+    app: FastAPI, tools: HermesTools, seerr: FakeSeerr
+) -> None:
+    await app.state.settings_store.update("hermes", {"decisions": True, "seerr_user_id": None})
+    seerr.on("GET", "/request/44", request("request_movie", 44, by=OTHER, status=2, media=3))
+    seerr.on("GET", f"/movie/{DUNE_2}", movie(DUNE_2, "Dune: Part Two", status=3))
+    seerr.on("DELETE", "/request/44", status=204)
+
+    answer = await tools.call("cancel_request", {"request_id": 44})
+
+    assert answer["result"] == "cancelled"
+    assert len(seerr.called("DELETE", "/request/44")) == 1
+
+
 async def test_an_unknown_request_is_named(tools: HermesTools, seerr: FakeSeerr) -> None:
     seerr.on("GET", "/request/4711", refused(404, "Request not found."))
 

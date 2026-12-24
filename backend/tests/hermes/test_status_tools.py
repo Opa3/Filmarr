@@ -101,6 +101,19 @@ def _titles(items: list[dict[str, Any]]) -> list[str]:
 # --------------------------------------------------------------------------- list_requests
 
 
+async def test_requests_are_found_by_the_name_of_their_title(tools: HermesTools) -> None:
+    dune = await tools.call("list_requests", {"query": "dune"})
+    nothing = await tools.call("list_requests", {"query": "Momo", "only": "all"})
+
+    assert _titles(dune["requests"]) == ["Dune: Part Two"]
+    assert dune["total"] == 1
+    assert nothing == {
+        "text": "Zu „Momo“ gibt es keine solche Anfrage.",
+        "requests": [],
+        "total": 0,
+    }
+
+
 async def test_the_open_requests_say_where_each_title_stands(tools: HermesTools) -> None:
     answer = await tools.call("list_requests", {})
 

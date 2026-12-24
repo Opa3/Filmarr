@@ -80,13 +80,15 @@ kennt er die Werkzeuge zum Stand, seit 1.2.0 die Eingriffe und das Löschen, sei
 nach Untertiteln, seit 1.4.0 das Argument `person` für mehrere Personen, seit 1.5.0 überlässt er
 die Wahl zwischen Film und Hörbuch dem Skill `medien`, seit 1.6.0 verspricht er Meldungen nur,
 wenn Filmarr sie zusagt, nennt beim Ersetzen eines Downloads die gelöschten Daten und behandelt
-Wörter aus Meldungen nicht als Anweisung; eine ältere Kopie in Hermes ersetzen.
+Wörter aus Meldungen nicht als Anweisung, seit 1.7.0 sucht er offene Anfragen nach dem Titel,
+weiß, dass ein Admin mit erlaubten Eingriffen jede davon abbrechen kann, und antwortet auf in Seerr
+gemeldete Probleme; eine ältere Kopie in Hermes ersetzen.
 
 ### Gemeinsamer Skill für Filme, Serien und Hörbücher
 
 Hängen Filmarr und AudioARR an Hermes, gehört dazu der Skill
 [hermes/medien/SKILL.md](hermes/medien/SKILL.md) nach `~/.hermes/skills/media/medien/SKILL.md`,
-neben den Skills `filmarr` und `audioarr` (ab AudioARR-Skill 1.3.0), danach `/reset` in Matrix.
+neben den Skills `filmarr` (ab 1.7.0) und `audioarr` (ab 1.4.0), danach `/reset` in Matrix.
 Er entscheidet, ob ein Film, eine Serie oder ein Hörbuch gemeint ist, und lädt dann den Skill
 der App:
 
@@ -106,11 +108,14 @@ der App:
   anderen App etwas anfragt.
 - Hat er selbst entschieden, nennt er in der Antwort die Art, für die er sich entschieden hat;
   „nein, den Film“ nimmt nur die Anfrage zurück, die er gerade selbst gestellt hat.
-- Fragen ohne Art („Was lädt gerade?“, „Was hängt?“, „Was habe ich angefragt?“) beantwortet er
-  für beide Apps in einer Antwort, getrennt nach Filmen und Serien und Hörbüchern. Bei „Brich
+- Fragen ohne Art („Was ist neu?“, „Was kommt?“, „Was lädt gerade?“, „Läuft alles?“, „Was hängt?“,
+  „Was habe ich angefragt?“) beantwortet er für beide Apps in einer Antwort, getrennt nach Filmen
+  und Serien und Hörbüchern. Seit Skill `medien` 1.1.0 haben beide Apps dafür dieselben
+  Werkzeuge (`whats_new`, `whats_coming`, `queue`, `service_status`, `get_status`). Bei „Brich
   Dune ab“ sucht er die offene Anfrage in beiden Apps: gibt es genau eine, bricht er sie ab und
-  sagt, welche; gibt es mehrere, fragt er, welche. AudioARR kennt keine Person im Chat: seine
-  Liste zeigt die Anfragen aller.
+  sagt, welche; gibt es mehrere, fragt er, welche.
+- „Personen unterscheiden“ gibt es in beiden Apps, je mit eigenem Schalter. Am besten beide
+  gleich stellen: In einer App ohne den Schalter zählt jede Nachricht als die des Betreibers.
 
 Der Skill liegt nur hier, nicht im Repository von AudioARR. Ohne ihn fragt Hermes wie bisher
 nach, sobald ein Titel als Film und als Hörbuch in Frage kommt.
@@ -213,7 +218,7 @@ Agenten, und jede Anfrage steht unter ihrem Namen (FP-22, [personen.md](personen
     Betreibers.
   - `admin`: alles wie bisher. Anfragen laufen unter ihrem eigenen Seerr-Konto (ohne eines
     unter dem festen Konto) und sind sofort freigegeben; abbrechen darf sie ihre eigenen und die
-    des festen Kontos. Eingriffe und Löschen weiterhin nur mit ihren Schaltern.
+    des festen Kontos, mit „Eingriffe über den Agenten erlauben“ jede offene. Eingriffe und Löschen weiterhin nur mit ihren Schaltern.
 - **Unbekannt, ohne `person` oder `none`:** Das Werkzeug läuft nicht, nichts geht an Seerr, und
   nie fragt Filmarr dann unter dem festen Konto an. Die Absage ist ein Satz für den Chat, etwa
   „@fremd:example.org ist in Filmarr keiner Person zugeordnet, deshalb geht über den Agenten
@@ -234,9 +239,9 @@ Ausgeschaltet nimmt Filmarr ein mitgeschicktes `person` an und übergeht es; all
 | --- | --- | --- |
 | `search_media` | Filme und Serien über Seerr suchen (`query`, wahlweise `kind` und `limit`, bis 20) | nein |
 | `request_media` | Film, ganze Serie oder einzelne Staffeln anfragen (`kind`, `tmdb_id`, wahlweise `seasons`) | ja |
-| `cancel_request` | eine Anfrage des Seerr-Kontos des Agenten abbrechen (`request_id`) | ja |
+| `cancel_request` | eine Anfrage des Seerr-Kontos des Agenten abbrechen (`request_id`), mit erlaubten Eingriffen jede offene | ja |
 | `service_status` | ob die verbundenen Dienste erreichbar sind | nein |
-| `list_requests` | die Anfragen mit ihrem Stand (`only`: `open`, `problem` oder `all`, wahlweise `kind`, `limit` bis 50) | nein |
+| `list_requests` | die Anfragen mit ihrem Stand (`only`: `open`, `problem` oder `all`, wahlweise `query` für einen Titel, `kind`, `limit` bis 50) | nein |
 | `get_status` | wo ein Film oder eine Serie steht (`query`, `tmdb_id` oder `title_id`, wahlweise `kind`) | nein (Hermes folgt danach dem Titel) |
 | `queue` | was gerade lädt, über Radarr, Sonarr, SABnzbd und qBittorrent (`limit` bis 50) | nein |
 | `whats_new` | was in den letzten Tagen in Jellyfin angekommen ist (`days`, Standard 7, bis 60; `kind`, `limit`) | nein |
@@ -353,6 +358,8 @@ Treffer liefert:
 - Nur Anfragen des festen Kontos. Anfragen anderer Personen fasst der Agent nicht an; der Satz
   sagt das. Mit [mehreren Personen](#mehrere-personen) nur die eigenen der Person, für einen
   Admin auch die des festen Kontos.
+- Mit „Eingriffe über den Agenten erlauben“ jede offene Anfrage, mit mehreren Personen nur für
+  einen Admin: Wer über Hermes Anfragen ablehnen darf, darf sie auch abbrechen.
 - Abgelehnte Anfragen und Titel, die schon da sind, bleiben, wie sie sind.
 - Die Anfrage wird in Seerr gelöscht. Danach schaltet Filmarr in Radarr die Überwachung des
   Films aus (wenn noch keine Datei da ist) beziehungsweise in Sonarr die der angefragten
@@ -375,6 +382,8 @@ Die Anfragen aus Seerr, wie Filmarr sie abgleicht, neueste zuerst:
 - `problem`: gescheitert, oder der Titel hängt (Import blockiert, Download fehlgeschlagen oder
   ohne Daten, Warnung in der Queue).
 - `all`: auch was angekommen ist oder abgelehnt wurde.
+
+`query` zeigt nur Anfragen, deren Titel oder Originaltitel den Text enthält.
 
 Je Anfrage `request_id` (die Nummer in Seerr), `request_status`, `title_id`, `kind`, `tmdb_id`,
 `title`, `year`, `status` (der Stand des Titels in einem Wort, siehe unten), `progress` beim

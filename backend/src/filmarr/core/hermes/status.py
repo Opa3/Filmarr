@@ -95,6 +95,9 @@ class ListRequestsArgs(Args):
             "all: also those that arrived or were declined."
         ),
     )
+    query: str | None = Field(
+        default=None, max_length=200, description="Only requests for a title with this name."
+    )
     kind: Kind | None = Field(default=None, description="Only films or only series.")
     limit: int = Field(default=10, ge=1, le=50, description="How many, newest first.")
 
@@ -144,7 +147,8 @@ STATUS_TOOLS: tuple[ToolSpec, ...] = (
         description=(
             "The requests in Seerr with where each title stands in one word (status), the "
             "download progress and a problem if it is stuck. Newest first. Use it for 'what "
-            "did I request?' or 'what is still missing?'."
+            "did I request?' or 'what is still missing?', with query for the requests of one "
+            "title (their request_id is what cancel_request takes)."
         ),
         arguments=ListRequestsArgs,
         read_only=True,
@@ -250,10 +254,12 @@ class StatusTools:
         account = self._store.get(HermesSettings).seerr_user_id
         caller = current_caller()
         own = _only_own(caller)
+        query = (args.query or "").strip()
         async with self._sessions() as session:
             rows, total = await find_requests(
                 session,
                 only=RequestFilter(args.only),
+                text=query,
                 kind=TitleKind(args.kind) if args.kind else None,
                 requested_by_ids=caller.seerr_ids if own else None,
                 limit=args.limit,
@@ -266,8 +272,12 @@ class StatusTools:
         ]
         scope = [self._say("requests.own", name=caller.name)] if own else []
         if not items:
-            text = " ".join([*scope, self._say(f"requests.none.{args.only}")])
-            return {"text": text, "requests": [], "total": 0}
+            none = (
+                self._say("requests.none.query", query=query)
+                if query
+                else self._say(f"requests.none.{args.only}")
+            )
+            return {"text": " ".join([*scope, none]), "requests": [], "total": 0}
         sentences = [*scope, self._say(f"requests.{args.only}", total=total)]
         if total > len(items):
             sentences.append(self._say("requests.newest", shown=len(items)))

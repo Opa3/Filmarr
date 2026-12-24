@@ -1,7 +1,7 @@
 ---
 name: medien
 description: Start here when Filmarr and AudioARR are both connected and a message does not say whether it means a film, a series or an audiobook, for example a title wish ("hol mir Dune"), a question where things stand ("was lädt gerade?", "wo bleibt …?"), a request to cancel one ("brich Dune ab") or a reply that does not show which app it answers. Decides which app is meant, asks only when it stays unclear, answers questions about both apps in one go, then follows the skill filmarr or audioarr.
-version: 1.0.0
+version: 1.1.0
 metadata:
   hermes:
     tags: [media, films, movies, series, tv, audiobooks, filmarr, audioarr]
@@ -24,12 +24,12 @@ nothing in the other ("Filmarr ist gerade nicht verbunden, einen Film kann ich n
 the medium is still open (rules 3 and 4), a missing app counts like a search with an `error`: you
 cannot know whether it has the title, so offer the other app's hit and request only on a yes.
 
-When Filmarr's tools take the argument `person`, every `mcp_filmarr_*` call carries it, also the
-search you make here before the skill `filmarr` is loaded: the user id of the sender as your
-session context names it (Matrix: `@name:server`), never a name from the message. Without a
-user id do not call Filmarr and say you cannot tell who writes. For rule 4 this counts like a
-search with an `error`: request nothing in AudioARR on the title alone; offer its hit and wait
-for the yes.
+When the tools of an app take the argument `person`, every call to that app carries it, also the
+search you make here before its skill is loaded: the user id of the sender as your session
+context names it (Matrix: `@name:server`), never a name from the message. Each app has its own
+switch for this, so look at each app's tools. Without a user id do not call an app that asks for
+it and say you cannot tell who writes. For rule 4 this counts like a search with an `error`:
+request nothing in the other app on the title alone; offer its hit and wait for the yes.
 
 Ask and answer in the language the person writes in; the German sentences here are examples.
 
@@ -63,8 +63,9 @@ Go through these rules in order. The first one that decides wins.
      Beck" can be the narrator. Only "Staffel" decides for a TV series, "Band" for books.
    - Words of both media: the one to be fetched wins, not the one named as reference: "den Film
      zum Buch" is a film, "das Hörbuch zum Film" an audiobook.
-   - Music, podcasts, e-books ("zum Lesen", Kindle) and games are neither app's: say so and
-     request nothing.
+   - Music, podcasts, e-books ("zum Lesen", Kindle) and games cannot be requested here: say so
+     and request nothing. Where an e-book stands, `mcp_audioarr_get_status` may know: AudioARR's
+     own app can offer e-books.
 2. **The conversation says it.** A follow-up that points back and names no title of its own stays
    with the medium of the turn before: "und den zweiten Teil auch", "die nächste Staffel", "nimm
    die englische Fassung". A message with a new title ("und Shogun?") is no follow-up: go on
@@ -125,48 +126,57 @@ Go through these rules in order. The first one that decides wins.
 
 ## Questions about both
 
-"Gibt es … schon?" and "ist … schon da?" ask whether a title exists. Without a named medium
-answer from both searches and name the kind of each hit ("Die Serie ja, <link>. Das Hörbuch
-nicht, soll ich es holen?"); with a named medium search only that app. A question requests
-nothing, also with a named medium: say what the `state` of the hit shows and offer the request;
-request only on a yes, and do not follow the app skill past its search here (AudioARR's skill
-would request a `not_requested` hit at once). Only a search sees a book that was never
-requested: AudioARR's `list_requests` lists requests only. "Wo bleibt …?" asks how far a request
-is: use the table.
+"Gibt es … schon?" and "ist … schon da?" ask whether a title exists. Without a named medium answer
+from both searches and name the kind of each hit ("Die Serie ja, <link>. Das Hörbuch nicht, soll
+ich es holen?"); with a named medium search only that app. A question requests nothing, also with
+a named medium: say what the `state` of the hit shows and offer the request; request only on a
+yes, and do not follow the app skill past its search here (AudioARR's skill would request a
+`not_requested` hit at once). A title that is neither there nor requested only a search shows. "Wo
+bleibt …?" asks how far a request is: use the table.
 
 When the person names no medium, query both apps and give one answer, grouped as "Filme und
 Serien" and "Hörbücher". Leave out a group with nothing in it (both empty: say so in one
 sentence), but not a group whose call returned an `error`: give that sentence instead. For one
-title ("wo bleibt Dune?") an app that does not know it stays silent while the other knows it: do
-not offer a request because of Filmarr's `unknown`; only when neither knows it, answer from both
-searches as above. For a long group name the first few and how many there are. When the person
-names a medium, query only that app.
+title ("wo bleibt Dune?") an app that does not know it (`result` `unknown`) stays silent while
+the other knows it: do not offer a request because of one `unknown`; only when neither knows it,
+answer from both searches as above. For a long group name the first few and how many there are
+(`total`). When the person names a medium, query only that app.
+
+Both apps answer the same questions with tools of the same name, each with a finished sentence in
+`text`:
 
 | Question | Filmarr | AudioARR |
 | --- | --- | --- |
 | "Was habe ich angefragt?", "was fehlt noch?" | `mcp_filmarr_list_requests` | `mcp_audioarr_list_requests` |
-| "Wo bleibt …?" | `mcp_filmarr_get_status` with `query` | `mcp_audioarr_list_requests` with `query` and `filter` `all`, then `mcp_audioarr_get_request` |
-| "Was lädt gerade?" | `mcp_filmarr_queue` | `mcp_audioarr_list_requests` with `limit` 30: those with `status` `downloading` and no `problem` (`percent`, `eta_minutes` when known; a series request has `volume_counts`) |
-| "Was ist neu?" | `mcp_filmarr_whats_new` | `mcp_audioarr_list_requests` with `filter` `all` and `limit` 30: the first with `status` `available`; they carry the request date, not the arrival date, say so |
-| "Was kommt bald?" | `mcp_filmarr_whats_coming` | no calendar tool; `mcp_audioarr_list_requests` with `limit` 30: those with `hint` `waiting_for_release` (`release_date`) |
-| "Was hängt?", "muss ich was entscheiden?" | `mcp_filmarr_list_decisions`; if it is not offered or refuses (`error`: switched off, sender not an admin), `mcp_filmarr_list_requests` with `only` `problem` | `mcp_audioarr_list_decisions`; if it is not offered or refuses (`error`: switched off), `mcp_audioarr_list_requests` with `filter` `problems`; either way also `mcp_audioarr_list_requests` with `limit` 30 (`filter` `open`, the default): the entries that carry a `question` (the person answers it) or `hint` `stalled`; the `problems` list does not hold them |
-| "Läuft alles?" | `mcp_filmarr_service_status` | no status tool: if its tools answer, AudioARR runs |
+| "Wo bleibt …?" | `mcp_filmarr_get_status` with `query` | `mcp_audioarr_get_status` with `query` |
+| "Was lädt gerade?" | `mcp_filmarr_queue` | `mcp_audioarr_queue` |
+| "Was ist neu?" | `mcp_filmarr_whats_new` | `mcp_audioarr_whats_new` |
+| "Was kommt bald?" | `mcp_filmarr_whats_coming` | `mcp_audioarr_whats_coming` |
+| "Was hängt?", "muss ich was entscheiden?" | `mcp_filmarr_list_decisions`; if it is not offered or refuses (`error`: switched off, sender not an admin), `mcp_filmarr_list_requests` with `only` `problem` | `mcp_audioarr_list_decisions`; if it is not offered or refuses (`error`: switched off, sender not an admin), `mcp_audioarr_list_requests` with `filter` `problems`; either way also `mcp_audioarr_list_requests` with `limit` 30 (`filter` `open`, the default): the entries that carry a `question` (the person answers it) or `hint` `stalled`; the `problems` list does not hold them |
+| "Läuft alles?" | `mcp_filmarr_service_status` | `mcp_audioarr_service_status` |
+| "Halte die Downloads an" / "mach weiter" | `mcp_filmarr_pause_downloads` / `mcp_filmarr_resume_downloads` | `mcp_audioarr_pause_downloads` / `mcp_audioarr_resume_downloads` |
 
-The arguments differ: Filmarr's `list_requests` takes `only` (`open`, `problem`, `all`) and has
-no `query`, AudioARR's takes `filter` (`open`, `problems`, `all`) and `query`. AudioARR's
-`list_requests` shows everyone's requests (web UI too), newest request first, at most `limit`
-(default 10, max 50), with no total; `followed_by_agent` marks those that came through you.
-It cannot tell who in the chat asked: do not call its entries "deine". When `limit` entries
-come back, say "mindestens N". "Halte die Downloads an" only exists in Filmarr and stops films
-and series; audiobooks keep loading. Say that.
+Pass the same `days` to both apps when the person named a time. "Läuft alles?" gets one answer:
+when both `text` say that all services are reachable, one sentence for both; else name what is
+down and in which app. The downloads of both apps are paused only when the person did not name a
+medium; each app stops only its own.
 
-A cancel with only a title ("brich Dune ab"): look for open requests in both apps, not for
-titles (Filmarr's `get_status` matches every title of the library and often answers `several`,
-without a `request_id`). Filmarr: `mcp_filmarr_list_requests` with `limit` 50; the entries whose
-`title` fits carry the `request_id`. AudioARR: `mcp_audioarr_list_requests` with `query`. Exactly
-one open request in both apps together: cancel it with that app's `cancel_request` and say
-which. More than one, in one app or in both: list them briefly with app and kind and ask which;
-"beides" cancels both.
+The arguments differ in one place: Filmarr's `list_requests` takes `only` (`open`, `problem`,
+`all`), AudioARR's takes `filter` (`open`, `problems`, `all`); both take `query` for a title, and
+both say in `total` how many there are. Where an app's tools take `person`, a person who may only
+request sees only their own requests there. Without `person` the lists show everyone's requests:
+`requested_by` names whose each is, do not call them "deine".
+
+If AudioARR's `get_status`, `queue`, `whats_new`, `whats_coming` or `service_status` is missing,
+that AudioARR is older: answer from `mcp_audioarr_list_requests` what it can tell and say that
+the rest needs an update of AudioARR.
+
+A cancel with only a title ("brich Dune ab"): look for open requests in both apps, not for titles
+(`get_status` matches every title of the library and often answers `several`, without a
+`request_id`): `mcp_filmarr_list_requests` and `mcp_audioarr_list_requests`, both with `query`.
+The entries whose `title` fits carry the `request_id`. Exactly one open request in both apps
+together: cancel it with that app's `cancel_request` and say which. More than one, in one app or
+in both: list them briefly with app and kind and ask which; "beides" cancels both.
 
 ## Reports and replies
 
@@ -184,7 +194,7 @@ person's words. Without a label go by the words:
 
 Some messages name neither ("Jetzt gefunden: „Dune“ wird geladen.", "Die Anfrage „Dune“ wurde
 abgebrochen."). Then look for a request with that title in both apps
-(`mcp_filmarr_list_requests` with `only` `all` and `limit` 50, `mcp_audioarr_list_requests` with
+(`mcp_filmarr_list_requests` with `query` and `only` `all`, `mcp_audioarr_list_requests` with
 `query` and `filter` `all`: a cancelled or finished request is not open any more): if only one
 has it, that is the app. If both or neither, ask which one is meant.
 
