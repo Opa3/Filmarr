@@ -5,6 +5,7 @@ type ``SecretStr | None`` is a secret: it is encrypted at rest, masked in logs a
 returned by the API. Adding a field or a section needs no migration, only a default.
 """
 
+from collections.abc import Mapping
 from typing import Annotated, Any, ClassVar, get_args
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, SecretStr
@@ -38,6 +39,11 @@ class SettingsSection(BaseModel):
     section. Off unless a section says otherwise, so values that are not meant for a form
     (password hashes, signing keys) can never become readable or editable by accident. Such
     sections get routes of their own."""
+
+    secret_destinations: ClassVar[Mapping[str, tuple[str, ...]]] = {}
+    """For each secret that is sent to a server the user enters: the fields that decide which
+    server that is, the address first. When they lead to another server, the stored secret does
+    not go along (``core/settings/destinations.py``)."""
 
     @classmethod
     def secret_fields(cls) -> frozenset[str]:

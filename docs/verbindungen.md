@@ -76,10 +76,10 @@ Alles unter `/api/v1/connections`, nur für Admins.
 | `GET ""` | alle Verbindungen in der Reihenfolge der Arten |
 | `POST ""` | anlegen (201); 409, wenn die Art schon eine hat; 422 bei falschen Werten |
 | `GET /{id}` | eine Verbindung |
-| `PATCH /{id}` | ändern: Weggelassenes bleibt; ein Geheimnis, `public_url` oder `username` als `null` oder `""` wird gelöscht; `{"enabled": false}` schaltet ab |
+| `PATCH /{id}` | ändern: Weggelassenes bleibt; ein Geheimnis, `public_url` oder `username` als `null` oder `""` wird gelöscht; `{"enabled": false}` schaltet ab. Führt `base_url` zu einem anderen Server (Schema, Name oder Port), gehören Schlüssel und Passwort dazu, sonst 422 am Feld ([warum](einstellungen.md#ein-geheimnis-bleibt-bei-seinem-server)) |
 | `DELETE /{id}` | löschen (204) |
 | `POST /test` | Werte prüfen, bevor sie gespeichert werden; speichert nichts |
-| `POST /{id}/test` | ohne Body: die gespeicherte Verbindung jetzt prüfen und den Stand speichern. Mit Änderungen im Body: diese prüfen (ein weggelassenes Geheimnis ist das gespeicherte), nichts speichern |
+| `POST /{id}/test` | ohne Body: die gespeicherte Verbindung jetzt prüfen und den Stand speichern. Mit Änderungen im Body: diese prüfen (ein weggelassenes Geheimnis ist das gespeicherte, mit derselben Regel für einen anderen Server), nichts speichern |
 | `GET /{id}/webhook` | Pfad und Geheimnis für den Webhook des Dienstes, zum Kopieren |
 | `POST /{id}/webhook/renew` | neues Geheimnis; das alte gilt sofort nicht mehr |
 | `POST /{id}/webhook/install` | Filmarrs Webhook im Dienst eintragen (Radarr, Sonarr, Seerr), siehe unten; 404 für andere Arten |

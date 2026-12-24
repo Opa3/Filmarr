@@ -31,7 +31,11 @@ container_log() {
     docker logs "${name}" 2>&1
 }
 
-docker run --detach --name "${name}" --env "PUID=${puid}" --env "PGID=${pgid}" "${image}" >/dev/null
+# With the same few rights as in docker/compose.example.yaml.
+docker run --detach --name "${name}" --env "PUID=${puid}" --env "PGID=${pgid}" \
+    --security-opt no-new-privileges:true --cap-drop ALL \
+    --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add SETGID --cap-add SETUID \
+    --read-only --tmpfs /tmp --pids-limit 512 "${image}" >/dev/null
 
 echo "Waiting for the container to become healthy ..."
 status="starting"

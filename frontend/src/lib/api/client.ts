@@ -49,6 +49,16 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
 	unauthorizedHandler = handler;
 }
 
+let signInAgainHandler: (() => void) | null = null;
+
+/**
+ * Called when the login via Keycloak is too old for what was asked (403 `sign_in_again`): a new
+ * password, API key or token, who gets in, a restore. The layout offers to sign in again.
+ */
+export function setSignInAgainHandler(handler: (() => void) | null): void {
+	signInAgainHandler = handler;
+}
+
 export function readCookie(name: string, cookies?: string): string | null {
 	const source = cookies ?? (typeof document === 'undefined' ? '' : document.cookie);
 	for (const part of source.split(';')) {
@@ -84,7 +94,9 @@ export async function apiRequest<T>(path: string, init: ApiRequestInit = {}): Pr
 	if (!response.ok) {
 		const detail = await response.json().catch(() => undefined);
 		if (response.status === 401 && handleUnauthorized) unauthorizedHandler?.();
-		throw new ApiError(response.status, detail);
+		const error = new ApiError(response.status, detail);
+		if (error.code === 'sign_in_again') signInAgainHandler?.();
+		throw error;
 	}
 	if (response.status === 204) return undefined as T;
 	return (await response.json()) as T;

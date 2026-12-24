@@ -119,12 +119,13 @@ function heading(provider: ProviderName): FieldDef {
 	return { name: `heading_${provider}`, kind: 'heading', label, ...forProvider(provider) };
 }
 
-function keyField(provider: string, help?: MessageKey): FieldDef {
+function keyField(provider: string, help?: MessageKey, sentTo?: readonly string[]): FieldDef {
 	return {
 		name: `${provider}_api_key`,
 		kind: 'secret',
 		label: 'connections.field.apiKey',
 		help,
+		sentTo,
 		...forProvider(provider)
 	};
 }
@@ -188,7 +189,7 @@ export const aiSettings: SectionDef = {
 			placeholder: 'http://ollama:11434',
 			...forProvider('ollama')
 		},
-		keyField('ollama', 'ai.settings.ollamaApiKeyHelp'),
+		keyField('ollama', 'ai.settings.ollamaApiKeyHelp', ['ollama_url']),
 		modelField('ollama', 'qwen3:8b'),
 		heading('ollama_cloud'),
 		keyField('ollama_cloud', 'ai.settings.ollamaCloudApiKeyHelp'),
@@ -209,7 +210,9 @@ export const aiSettings: SectionDef = {
 			placeholder: 'http://litellm:4000/v1',
 			...forProvider('openai_compatible')
 		},
-		keyField('openai_compatible', 'ai.settings.openaiCompatibleApiKeyHelp'),
+		keyField('openai_compatible', 'ai.settings.openaiCompatibleApiKeyHelp', [
+			'openai_compatible_url'
+		]),
 		modelField('openai_compatible'),
 		{ name: 'heading_limits', kind: 'heading', label: 'ai.settings.limits' },
 		{

@@ -1,5 +1,6 @@
 import type { OidcSettings } from '#lib/api/auth.ts';
 import { oidc } from '#lib/auth/oidc.ts';
+import { email } from '#lib/notifications/channels.ts';
 import { describe, expect, it } from 'vitest';
 import {
 	changesFrom,
@@ -11,6 +12,8 @@ import {
 	standingErrors,
 	valuesOf,
 	type FieldDef,
+	type FormState,
+	type Saved,
 	type SectionDef
 } from './form.ts';
 import { general } from './general.ts';
@@ -316,5 +319,41 @@ describe('the Keycloak settings as a form', () => {
 			enabled: true,
 			client_secret: null
 		});
+	});
+
+	it('asks for a stored secret again when the address leads to another server', () => {
+		const errorsFor = (change: (state: FormState) => void, from: Saved = savedOidc) => {
+			const state = initialState(from, oidc.fields);
+			change(state);
+			return localErrors(state, oidc.fields, from);
+		};
+		const other = 'https://other.example.test/realms/home';
+		const again = { client_secret: { key: 'settings.error.secretAgain' } };
+
+		expect(errorsFor((state) => (state.text.issuer_url = other))).toEqual(again);
+		// The same server, no server, a new secret, none any more, or none before.
+		expect(
+			errorsFor((state) => (state.text.issuer_url = 'https://SSO.example.test:443/realms/x'))
+		).toEqual({});
+		expect(errorsFor((state) => (state.text.issuer_url = ''))).toEqual({});
+		for (const change of [
+			{ secrets: { client_secret: 'new' } },
+			{ removed: { client_secret: true } }
+		]) {
+			expect(
+				errorsFor((state) => Object.assign(state, change, { text: { issuer_url: other } }))
+			).toEqual({});
+		}
+		const none = { ...savedOidc, client_secret_set: false };
+		expect(errorsFor((state) => (state.text.issuer_url = other), none)).toEqual({});
+	});
+
+	it('looks at every field that decides where a password goes', () => {
+		const from = { host: 'mail.example.org', port: 587, security: 'starttls', password_set: true };
+		const state = initialState(from, email.fields);
+		expect(localErrors(state, email.fields, from)).not.toHaveProperty('password');
+
+		state.text.security = 'none';
+		expect(localErrors(state, email.fields, from)).toHaveProperty('password');
 	});
 });

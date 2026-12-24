@@ -188,6 +188,26 @@ describe('formErrors', () => {
 		).toEqual({ api_key: { key: 'connections.error.apiKey' } });
 	});
 
+	it('asks for stored credentials again when the address leads to another server', () => {
+		const connection = { ...stored(), base_url: 'http://radarr:7878' };
+		const at = (base_url: string) => ({ ...formOf(connection), base_url });
+		const again = { api_key: { key: 'settings.error.secretAgain' } };
+
+		expect(formErrors(radarr, at('http://other:7878'), connection)).toEqual(again);
+		expect(formErrors(radarr, at('http://radarr:7879'), connection)).toEqual(again);
+		expect(formErrors(radarr, at('http://RADARR:7878/radarr/'), connection)).toEqual({});
+		expect(formErrors(radarr, { ...at('http://other:7878'), api_key: 'new' }, connection)).toEqual(
+			{}
+		);
+
+		const login = { ...connection, api_key_set: false, password_set: true, username: 'alex' };
+		const moved = { ...formOf(login), base_url: 'http://other:8080' };
+		expect(formErrors(qbittorrent, moved, login)).toEqual({
+			password: { key: 'settings.error.secretAgain' }
+		});
+		expect(formErrors(qbittorrent, { ...moved, password_removed: true }, login)).toEqual({});
+	});
+
 	it('lets qBittorrent go without a key, but a password needs a user', () => {
 		const form = { ...formOf(null), base_url: 'http://qbittorrent:8080' };
 

@@ -32,6 +32,11 @@ export interface FieldDef {
 	 * while one of the text fields in `alsoIn` has it (the slots of the fallback AI providers).
 	 */
 	when?: { field: string; equals: string | boolean; alsoIn?: readonly string[] };
+	/**
+	 * Secret fields: the fields with the server the secret is sent to, the address first. A stored
+	 * secret stays with its server, for another one it has to be typed again.
+	 */
+	sentTo?: readonly string[];
 }
 
 /**
@@ -177,7 +182,11 @@ export function extraFields(
  * Checks the browser can do before sending, so the most common mistakes get a translated
  * message. The backend checks everything again; its messages are English.
  */
-export function localErrors(state: FormState, fields: readonly FieldDef[]): Record<string, Text> {
+export function localErrors(
+	state: FormState,
+	fields: readonly FieldDef[],
+	saved: Saved = {}
+): Record<string, Text> {
 	const errors: Record<string, Text> = {};
 	for (const field of fields) {
 		if (!isVisible(field, state)) continue;
@@ -193,9 +202,34 @@ export function localErrors(state: FormState, fields: readonly FieldDef[]): Reco
 			} else if (field.max !== undefined && value > field.max) {
 				errors[field.name] = { key: 'settings.error.max', params: { max: field.max } };
 			}
+		} else if (needsSecretAgain(field, state, saved)) {
+			errors[field.name] = { key: 'settings.error.secretAgain' };
 		}
 	}
 	return errors;
+}
+
+/** The address now leads to another server than the one the stored secret was entered for. */
+function needsSecretAgain(field: FieldDef, state: FormState, saved: Saved): boolean {
+	if (field.kind !== 'secret' || !field.sentTo || saved[`${field.name}_set`] !== true) return false;
+	if (state.removed[field.name] || state.secrets[field.name]?.trim()) return false;
+	const now = (name: string): unknown => state.text[name]?.trim() ?? state.numbers[name];
+	if (!now(field.sentTo[0])) return false;
+	return field.sentTo.some((name) => !sameServer(now(name), saved[name]));
+}
+
+/**
+ * Whether both values lead to the same server: scheme, host and port of an address, the path
+ * does not matter. Other values (a host name, a port) have to be equal.
+ */
+export function sameServer(before: unknown, after: unknown): boolean {
+	return serverOf(before) === serverOf(after);
+}
+
+function serverOf(value: unknown): unknown {
+	if (typeof value !== 'string' || !URL.canParse(value)) return value;
+	const { protocol, origin } = new URL(value);
+	return /^https?:$/.test(protocol) ? origin : value;
 }
 
 export function isVisible(field: FieldDef, state: FormState): boolean {

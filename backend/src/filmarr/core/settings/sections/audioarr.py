@@ -6,6 +6,7 @@ audiobook that belongs to a film. AudioARR is no service of Filmarr's stack, so 
 ``ServiceKind`` and has no row in the table of connections.
 """
 
+from collections.abc import Mapping
 from typing import ClassVar
 
 from pydantic import SecretStr
@@ -16,6 +17,7 @@ from filmarr.core.settings.base import BaseUrl, SettingsSection
 class AudioarrSettings(SettingsSection):
     section: ClassVar[str] = "audioarr"
     exposed: ClassVar[bool] = True
+    secret_destinations: ClassVar[Mapping[str, tuple[str, ...]]] = {"api_key": ("url",)}
 
     url: BaseUrl = ""
     """How Filmarr reaches AudioARR, for example ``http://audioarr:8585``."""

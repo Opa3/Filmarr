@@ -29,6 +29,7 @@ from sqlalchemy import select
 from filmarr.core.hermes.decisions import decision_view, reason_text
 from filmarr.core.hermes.follow import follows
 from filmarr.core.hermes.reports import Report, ReportContext, ReportSpec
+from filmarr.core.hermes.words import quoted, quoted_values
 from filmarr.core.problems import actions, heal, store
 from filmarr.core.problems import texts as problem_texts
 from filmarr.core.problems.texts import SERVICES
@@ -150,8 +151,8 @@ async def _healed(context: ReportContext) -> Report | None:
     name = data.get("name")
     sentence = problem_texts.healed(
         context.language.value,
-        data,
-        name=name if isinstance(name, str) and name else None,
+        quoted_values(data),
+        name=quoted(name) if isinstance(name, str) and name else None,
         year=year if isinstance(year, int) else None,
         span=timedelta(hours=hours) if isinstance(hours, int) else timedelta(),
     )

@@ -10,9 +10,10 @@ A browser that loses the connection reconnects by itself and sends ``Last-Event-
 stream first sends the events it missed. A comment line every 15 seconds keeps proxies from
 closing the connection.
 
-Admins get everything. A reader gets the history of the titles, as ``/api/v1/activity/history``
-shows it to them, and of problems and actions only that there is something new (no text, no
-details), so their pages reload. Nothing else of the history reaches a reader.
+A stream ends with the login it was opened with. Admins get everything. A reader gets the
+history of the titles, as ``/api/v1/activity/history`` shows it to them, and of problems and
+actions only that there is something new (no text, no details), so their pages reload. Nothing
+else of the history reaches a reader.
 
 Not in the OpenAPI description: a stream that never ends does not fit there, and a test that
 calls every documented route would wait for it forever. ``/api/v1/events`` is the list of the
@@ -21,14 +22,16 @@ history (system page).
 
 import asyncio
 import json
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from dataclasses import replace
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Header
+from fastapi import APIRouter, Header, Request
 from fastapi.responses import StreamingResponse
 
-from filmarr.api.deps import ContextDep, CurrentUserDep
+from filmarr.api.deps import AuthDep, ContextDep, CurrentUserDep
+from filmarr.api.security import authenticate
+from filmarr.core.auth import Principal
 from filmarr.core.live import LiveEvent, LiveFeed, SyncRun, get_live_feed
 from filmarr.core.titles.events import EVENT_TYPES
 
@@ -78,9 +81,13 @@ async def stream_live(
     feed: LiveFeed,
     *,
     reader: bool = False,
+    caller: Callable[[], Principal | None] | None = None,
     last_event_id: int | None = None,
     keepalive: float = KEEPALIVE_SECONDS,
 ) -> AsyncGenerator[str]:
+    """``caller``: who the stream is for by now. Asked again before everything it sends: the
+    connection may be older than a logout or a new role."""
+
     def frame(event: LiveEvent) -> str | None:
         shown = _for_reader(event) if reader else event
         return None if shown is None else _frame(shown)
@@ -100,9 +107,15 @@ async def stream_live(
             try:
                 item = await asyncio.wait_for(subscription.queue.get(), keepalive)
             except TimeoutError:
+                item = None
+            if caller is not None:
+                user = caller()
+                if user is None:
+                    return
+                reader = not user.is_admin
+            if item is None:
                 yield ": ping\n\n"
-                continue
-            if isinstance(item, SyncRun):
+            elif isinstance(item, SyncRun):
                 yield _sync_frame(item)
             elif isinstance(item, LiveEvent):
                 if item.id <= sent:
@@ -123,6 +136,8 @@ def _last_event_id(value: str | None) -> int | None:
 @router.get("", include_in_schema=False)
 async def live(
     context: ContextDep,
+    request: Request,
+    auth: AuthDep,
     user: CurrentUserDep,
     last_event_id: Annotated[str | None, Header()] = None,
 ) -> StreamingResponse:
@@ -130,6 +145,7 @@ async def live(
         stream_live(
             get_live_feed(context),
             reader=not user.is_admin,
+            caller=lambda: authenticate(request, auth)[0],
             last_event_id=_last_event_id(last_event_id),
         ),
         media_type="text/event-stream",

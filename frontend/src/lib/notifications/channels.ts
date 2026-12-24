@@ -66,7 +66,12 @@ export const email = channel('email', [
 		]
 	},
 	{ name: 'username', kind: 'text', label: 'notifications.email.username' },
-	{ name: 'password', kind: 'secret', label: 'notifications.email.password' },
+	{
+		name: 'password',
+		kind: 'secret',
+		label: 'notifications.email.password',
+		sentTo: ['host', 'port', 'security']
+	},
 	{
 		name: 'sender',
 		kind: 'text',
@@ -100,7 +105,8 @@ export const matrix = channel('matrix', [
 		name: 'access_token',
 		kind: 'secret',
 		label: 'notifications.matrix.token',
-		help: 'notifications.matrix.token.hint'
+		help: 'notifications.matrix.token.hint',
+		sentTo: ['homeserver_url']
 	}
 ]);
 
@@ -116,7 +122,8 @@ export const ntfy = channel('ntfy', [
 		name: 'token',
 		kind: 'secret',
 		label: 'notifications.ntfy.token',
-		help: 'notifications.ntfy.token.hint'
+		help: 'notifications.ntfy.token.hint',
+		sentTo: ['url']
 	}
 ]);
 

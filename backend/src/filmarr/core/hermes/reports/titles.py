@@ -20,6 +20,7 @@ from filmarr.core.connections.store import list_connections
 from filmarr.core.hermes.base import compact
 from filmarr.core.hermes.reports import Report, ReportContext, ReportSpec
 from filmarr.core.hermes.texts import seasons_scope
+from filmarr.core.hermes.words import quoted
 from filmarr.core.titles import events
 from filmarr.core.titles.queries import title_view
 from filmarr.core.titles.track import SeasonTrack
@@ -194,7 +195,7 @@ async def _declined(context: ReportContext) -> Report | None:
     person = data.get("decided_by")
     name = context.label()
     if isinstance(person, str) and person:
-        text = context.say("report.declined_by", title=name, person=person)
+        text = context.say("report.declined_by", title=name, person=quoted(person))
     else:
         text = context.say("report.declined", title=name)
     return context.report(

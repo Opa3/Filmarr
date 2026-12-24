@@ -11,7 +11,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field, SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from filmarr.api.deps import AuthDep, CurrentUserDep, SessionDep, SettingsStoreDep
+from filmarr.api.deps import AuthDep, CurrentUserDep, FreshLogin, SessionDep, SettingsStoreDep
 from filmarr.api.security import (
     OIDC_FLOW_COOKIE,
     clear_oidc_flow_cookie,
@@ -259,6 +259,7 @@ _ERRORS: dict[int | str, dict[str, Any]] = {
     429: {"model": AuthErrorDetail},
 }
 _REJECTED: dict[int | str, dict[str, Any]] = {422: {"model": dict[str, str]}}
+_SIGN_IN_AGAIN: dict[int | str, dict[str, Any]] = {403: {"model": AuthErrorDetail}}
 
 
 # ---------------------------------------------------------------------- public routes
@@ -392,7 +393,12 @@ async def me(user: CurrentUserDep) -> UserInfo:
     return UserInfo.of(user)
 
 
-@router.post("/password", status_code=status.HTTP_204_NO_CONTENT, responses=_ERRORS)
+@router.post(
+    "/password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={**_ERRORS, **_SIGN_IN_AGAIN},
+    dependencies=[FreshLogin],
+)
 async def change_password(
     body: PasswordChange, request: Request, response: Response, user: CurrentUserDep, auth: AuthDep
 ) -> None:
@@ -420,7 +426,12 @@ async def revoke_sessions(
         _keep_session(response, auth, user, request)
 
 
-@router.post("/api-key", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/api-key",
+    status_code=status.HTTP_201_CREATED,
+    responses=_SIGN_IN_AGAIN,
+    dependencies=[FreshLogin],
+)
 async def create_api_key(_user: CurrentUserDep, auth: AuthDep) -> ApiKeyCreated:
     """Create a new API key. The old one stops working at once."""
     return ApiKeyCreated(api_key=await auth.create_api_key())
@@ -443,7 +454,7 @@ async def auth_settings(
     )
 
 
-@router.patch("/oidc", responses=_REJECTED)
+@router.patch("/oidc", responses={**_REJECTED, **_SIGN_IN_AGAIN}, dependencies=[FreshLogin])
 async def update_oidc(
     body: OidcUpdate,
     request: Request,
@@ -473,7 +484,11 @@ async def test_oidc(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, exc.errors) from None
 
 
-@router.put("/roles", responses={**_REJECTED, 409: {"model": AuthErrorDetail}})
+@router.put(
+    "/roles",
+    responses={**_REJECTED, **_SIGN_IN_AGAIN, 409: {"model": AuthErrorDetail}},
+    dependencies=[FreshLogin],
+)
 async def update_role_mappings(
     body: RoleMappingsUpdate, user: CurrentUserDep, auth: AuthDep
 ) -> list[RoleMapping]:

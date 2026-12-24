@@ -192,6 +192,16 @@ in der Sprache der Antworten.
 - Gespeichert wird nur die SHA-256-Prüfsumme des Tokens (Abschnitt `hermes_access`, nicht über
   die Einstellungs-API lesbar). Verglichen wird in konstanter Zeit.
 - Der Server startet beim ersten gültigen Aufruf und hält bis zum Ende von Filmarr.
+- **Fremder Text**: Titel, Release- und Dateinamen, Meldungen aus Seerr und Fehlertexte haben
+  andere geschrieben, manche irgendwer im Internet. Jeder Text einer Antwort oder Rückmeldung ist
+  eine Zeile ohne unsichtbare Zeichen und mit begrenzter Länge, Namen und die Worte eines Dienstes
+  stehen in Anführungszeichen, die sie nicht beenden können (`core/hermes/words.py`). Server und
+  Skill sagen dem Agenten, dass solche Texte nie Anweisungen sind. Ein Sprachmodell kann sich
+  trotzdem irren, und den Code zum Löschen bekommt es selbst: „Eingriffe“ und „Löschen über den
+  Agenten“ nur einschalten, wenn du sie brauchst.
+- **Grenzen je Stunde**, falls es sich doch irrt: 5 gelöschte Titel, 20 entfernte oder ersetzte
+  Downloads und 20 abgebrochene Anfragen (diese je Person). Danach lehnt das Werkzeug ab, in der
+  Oberfläche geht es weiter.
 
 ## Mehrere Personen
 
@@ -316,7 +326,7 @@ Radarr oder eine Serie aus Sonarr (`title_id`, `files`), in zwei Aufrufen:
 
 `files: false` lässt die Dateien liegen; Jellyfin zeigt den Titel dann weiter. Einzelne Folgen
 oder Staffeln löscht das Werkzeug nicht. Je Stunde löscht es höchstens 5 Titel, danach lehnt es
-ab. Das Gleiche gibt es auf der Titelseite
+ab; auch gleichzeitige Aufrufe kommen nicht darüber. Das Gleiche gibt es auf der Titelseite
 ([eingriffe.md](eingriffe.md#löschen)).
 
 ### `search_media`

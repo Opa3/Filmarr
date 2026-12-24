@@ -6,6 +6,7 @@ switch of their own in the sections of their areas (all off after the installati
 ``docs/ki.md``.
 """
 
+from collections.abc import Mapping
 from enum import StrEnum
 from typing import Annotated, ClassVar
 
@@ -71,6 +72,10 @@ def _fallbacks(value: tuple[AiProvider, ...]) -> tuple[AiProvider, ...]:
 class AiSettings(SettingsSection):
     section: ClassVar[str] = "ai"
     exposed: ClassVar[bool] = True
+    secret_destinations: ClassVar[Mapping[str, tuple[str, ...]]] = {
+        "ollama_api_key": ("ollama_url",),
+        "openai_compatible_api_key": ("openai_compatible_url",),
+    }
 
     provider: AiProvider = AiProvider.NONE
     ollama_url: BaseUrl = ""

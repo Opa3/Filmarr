@@ -25,6 +25,7 @@ from filmarr.core.connections.kinds import (
 from filmarr.core.crypto import SecretCipher, SecretDecryptionError
 from filmarr.core.events import SYSTEM, record
 from filmarr.core.settings.base import BaseUrl, TrimmedStr
+from filmarr.core.settings.destinations import ENTER_AGAIN, same_server
 from filmarr.db.base import utcnow
 from filmarr.db.models.connections import Connection, ConnectionState
 from filmarr.integrations.base import ConnectionConfig, ServiceKind
@@ -88,7 +89,8 @@ class ConnectionChanges(BaseModel):
     """Changes to a stored connection. Only the fields that are sent count.
 
     A secret, ``public_url`` or ``username`` sent as ``null`` or ``""`` is removed. A secret that
-    is left out keeps its stored value.
+    is left out keeps its stored value, but only for the server it was entered for: with an
+    address of another server it has to be sent again.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -217,6 +219,21 @@ def _decrypt_or_none(cipher: SecretCipher, token: str | None) -> str | None:
     return value
 
 
+def _changed(connection: Connection, before: _Values, changes: ConnectionChanges) -> _Values:
+    """The connection with the changes, checked. A stored credential does not go along to
+    another server (``core/settings/destinations.py``). Raises ``InvalidConnectionError``."""
+    after = before.changed(changes)
+    if after.base_url and not same_server(before.base_url, after.base_url):
+        moved = [
+            name
+            for name in ("api_key", "password")
+            if getattr(connection, name) is not None and name not in changes.model_fields_set
+        ]
+        if moved:
+            raise InvalidConnectionError(dict.fromkeys(moved, ENTER_AGAIN))
+    return after.checked(connection.kind)
+
+
 def _encrypt(cipher: SecretCipher, value: str | None) -> str | None:
     return cipher.encrypt(value) if value else None
 
@@ -271,8 +288,8 @@ def changed_config(
     connection: Connection, cipher: SecretCipher, changes: ConnectionChanges
 ) -> ConnectionConfig:
     """A stored connection with changes that are not saved, to test them first. A credential
-    that is not sent is the stored one."""
-    values = _Values.of_row(connection, cipher).changed(changes).checked(connection.kind)
+    that is not sent is the stored one, unless the address leads to another server."""
+    values = _changed(connection, _Values.of_row(connection, cipher), changes)
     return values.config(connection.id, connection.kind)
 
 
@@ -332,7 +349,7 @@ async def update_connection(
     changed, or it was switched on.
     """
     before = _Values.of_row(connection, cipher)
-    after = before.changed(changes).checked(connection.kind)
+    after = _changed(connection, before, changes)
     sent = changes.model_fields_set
     switched_on = after.enabled and not connection.enabled
     access_changed = any(getattr(before, name) != getattr(after, name) for name in _ACCESS_FIELDS)

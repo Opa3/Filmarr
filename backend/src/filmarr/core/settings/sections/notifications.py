@@ -6,6 +6,7 @@ reports), from ``ChannelSettings``. A channel with rules of its own (Hermes) has
 its own elsewhere.
 """
 
+from collections.abc import Mapping
 from enum import StrEnum
 from typing import Annotated, ClassVar
 
@@ -51,6 +52,9 @@ class EmailSettings(ChannelSettings):
 
     section: ClassVar[str] = "email"
     exposed: ClassVar[bool] = True
+    secret_destinations: ClassVar[Mapping[str, tuple[str, ...]]] = {
+        "password": ("host", "port", "security")
+    }
 
     host: TrimmedStr = ""
     port: int = Field(default=587, ge=1, le=65535)
@@ -67,6 +71,9 @@ class EmailSettings(ChannelSettings):
 class MatrixSettings(ChannelSettings):
     section: ClassVar[str] = "matrix"
     exposed: ClassVar[bool] = True
+    secret_destinations: ClassVar[Mapping[str, tuple[str, ...]]] = {
+        "access_token": ("homeserver_url",)
+    }
 
     homeserver_url: BaseUrl = ""
     """For example ``https://matrix.example.org``."""
@@ -80,6 +87,7 @@ class MatrixSettings(ChannelSettings):
 class NtfySettings(ChannelSettings):
     section: ClassVar[str] = "ntfy"
     exposed: ClassVar[bool] = True
+    secret_destinations: ClassVar[Mapping[str, tuple[str, ...]]] = {"token": ("url",)}
 
     url: BaseUrl = "https://ntfy.sh"
     topic: TrimmedStr = ""

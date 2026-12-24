@@ -34,6 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from filmarr.core.hermes.base import compact
 from filmarr.core.hermes.follow import follows
 from filmarr.core.hermes.texts import label, say
+from filmarr.core.hermes.words import tidy
 from filmarr.core.settings import SettingsStore
 from filmarr.core.settings.sections.hermes import (
     HermesLanguage,
@@ -107,7 +108,8 @@ class ReportContext:
         return list(found.all())
 
     def report(self, kind: str, text: str, **facts: Any) -> Report:
-        """A report of ``kind`` with ``text`` and the facts every report carries."""
+        """A report of ``kind`` with ``text`` and the facts every report carries. Texts of others
+        go out as one line without hidden characters (``core/hermes/words.py``)."""
         title = self.title
         payload: dict[str, Any] = {
             "source": SOURCE,
@@ -132,7 +134,8 @@ class ReportContext:
             "link": self.link(f"/titles/{title.id}") if title is not None else None,
             **facts,
         }
-        return Report(kind=kind, text=text, payload=compact(payload))
+        payload = tidy(compact(payload))
+        return Report(kind=kind, text=payload["text"], payload=payload)
 
 
 def event_type(kind: str, event: Event) -> str:

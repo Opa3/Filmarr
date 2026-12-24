@@ -337,10 +337,10 @@ async def test_preview_merges_like_update_but_stores_nothing(
     )
     before = await _raw_settings(session_factory)
 
-    preview = store.preview("oidc", {"issuer_url": "https://other.test/realms/home/"})
+    preview = store.preview("oidc", {"issuer_url": "https://sso.test/realms/other/"})
 
     assert isinstance(preview, OidcSettings)
-    assert preview.issuer_url == "https://other.test/realms/home"
+    assert preview.issuer_url == "https://sso.test/realms/other"
     assert preview.client_secret is not None
     assert preview.client_secret.get_secret_value() == CLIENT_SECRET
     assert (

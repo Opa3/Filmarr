@@ -42,6 +42,7 @@ OIDC_FLOW_COOKIE = "filmarr_oidc"
 OIDC_FLOW_COOKIE_PATH = "/api/v1/auth/oidc"
 API_KEY_HEADER = "X-Api-Key"
 CSRF_HEADER = "X-CSRF-Token"
+KEY_NOT_ENOUGH = "sign in for this, the API key does not open it"
 
 PUBLIC_API_PATHS = frozenset(
     {
@@ -98,19 +99,27 @@ an action (releases, candidates for subtitles). A path not listed answers a read
 new router is for admins only until it is added here and in ``tests/test_api_protection.py``."""
 
 
-SIGN_IN_ONLY: tuple[re.Pattern[str], ...] = tuple(
-    re.compile(pattern)
-    for pattern in (
-        r"/api/v1/auth/(settings|password|sessions/revoke|api-key|roles|oidc|oidc/test)",
-        r"/api/v1/system/(backups|restore)(/.*)?",
+_ANY_METHOD = _UNSAFE_METHODS | _READ
+SIGN_IN_ONLY: tuple[tuple[frozenset[str], re.Pattern[str]], ...] = tuple(
+    (methods, re.compile(pattern))
+    for methods, pattern in (
+        (
+            _ANY_METHOD,
+            r"/api/v1/auth/(settings|password|sessions/revoke|api-key|roles|oidc|oidc/test)",
+        ),
+        (_ANY_METHOD, r"/api/v1/system/(backups|restore)(/.*)?"),
+        (_UNSAFE_METHODS, r"/api/v1/system/update/install"),
+        (_UNSAFE_METHODS, r"/api/v1/hermes/(token|reports/secret)"),
+        (_UNSAFE_METHODS, r"/api/v1/settings/hermes(_reports)?"),
     )
 )
-"""What the API key does not open: a backup holds every stored secret, and the sign-in settings
-decide who is an admin. Both take somebody who signed in."""
+"""What the API key does not open. A backup holds every stored secret, the sign-in settings
+decide who is an admin, and the chat agent has a login of its own. They take somebody who
+signed in. ``share_settings`` is one more (``api/v1/settings.py``)."""
 
 
-def needs_sign_in(path: str) -> bool:
-    return any(pattern.fullmatch(path) for pattern in SIGN_IN_ONLY)
+def needs_sign_in(method: str, path: str) -> bool:
+    return any(method in methods and pattern.fullmatch(path) for methods, pattern in SIGN_IN_ONLY)
 
 
 def is_api_path(path: str) -> bool:
@@ -184,6 +193,18 @@ def clear_oidc_flow_cookie(response: Response, *, secure: bool) -> None:
     )
 
 
+def authenticate(
+    connection: HTTPConnection, auth: AuthService
+) -> tuple[Principal | None, Session | None]:
+    """Who calls: by the API key if one is sent, else by the session cookie."""
+    api_key = connection.headers.get(API_KEY_HEADER)
+    if api_key is not None:
+        return auth.authenticate_api_key(api_key.strip()), None
+    token = connection.cookies.get(SESSION_COOKIE)
+    session = auth.read_session(token) if token else None
+    return (session.principal if session else None), session
+
+
 class AuthMiddleware:
     """Puts ``principal`` and ``session`` into ``request.state`` and enforces the login."""
 
@@ -207,22 +228,14 @@ class AuthMiddleware:
 
         connection = HTTPConnection(scope)
         state = scope.setdefault("state", {})
-        principal: Principal | None = None
-        session: Session | None = None
-        stale_cookie = False
-
-        api_key = connection.headers.get(API_KEY_HEADER)
-        if api_key is not None:
-            principal = auth.authenticate_api_key(api_key.strip())
-            if principal is None and is_protected(path):
-                await self._refuse(scope, receive, send, 401, "invalid API key")
-                return
-        else:
-            token = connection.cookies.get(SESSION_COOKIE)
-            if token:
-                session = auth.read_session(token)
-                principal = session.principal if session else None
-                stale_cookie = session is None
+        principal, session = authenticate(connection, auth)
+        with_key = API_KEY_HEADER in connection.headers
+        if with_key and principal is None and is_protected(path):
+            await self._refuse(scope, receive, send, 401, "invalid API key")
+            return
+        stale_cookie = (
+            not with_key and session is None and bool(connection.cookies.get(SESSION_COOKIE))
+        )
 
         state["principal"] = principal
         state["session"] = session
@@ -234,10 +247,10 @@ class AuthMiddleware:
             if session is not None and not _csrf_ok(scope, connection, session):
                 await self._refuse(scope, receive, send, 403, "CSRF token missing or wrong")
                 return
-            if principal.method is AuthMethod.API_KEY and needs_sign_in(path):
-                await self._refuse(
-                    scope, receive, send, 403, "sign in for this, the API key does not open it"
-                )
+            if principal.method is AuthMethod.API_KEY and needs_sign_in(
+                str(scope.get("method", "GET")), path
+            ):
+                await self._refuse(scope, receive, send, 403, KEY_NOT_ENOUGH)
                 return
             if not principal.is_admin and not (
                 principal.role is Role.READER and reader_may(str(scope.get("method", "GET")), path)
@@ -301,40 +314,3 @@ def _csrf_ok(scope: Scope, connection: HTTPConnection, session: Session) -> bool
         return False
     sent = connection.headers.get(CSRF_HEADER, "")
     return bool(sent) and hmac.compare_digest(sent.encode(), session.csrf_token.encode())
-
-
-SECURITY_HEADERS = {
-    # Never guess a content type: a file is what the server says it is.
-    "X-Content-Type-Options": "nosniff",
-    # Filmarr is not meant to be embedded in another site (clickjacking).
-    "X-Frame-Options": "DENY",
-    "Content-Security-Policy": "frame-ancestors 'none'",
-    # Addresses of Filmarr's pages stay with Filmarr.
-    "Referrer-Policy": "same-origin",
-}
-"""Sent with every answer, unless the route set the header itself."""
-
-
-class SecurityHeadersMiddleware:
-    """Adds ``SECURITY_HEADERS`` to every answer, and keeps answers of the API out of caches."""
-
-    def __init__(self, app: ASGIApp) -> None:
-        self.app = app
-
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http":
-            await self.app(scope, receive, send)
-            return
-        api = is_api_path(scope["path"])
-
-        async def send_with_headers(message: Message) -> None:
-            if message["type"] == "http.response.start":
-                headers = MutableHeaders(scope=message)
-                for name, value in SECURITY_HEADERS.items():
-                    headers.setdefault(name, value)
-                if api:
-                    # Answers of the API depend on who asks and change all the time.
-                    headers.setdefault("Cache-Control", "no-store")
-            await send(message)
-
-        await self.app(scope, receive, send_with_headers)

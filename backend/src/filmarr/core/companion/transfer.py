@@ -38,6 +38,7 @@ from filmarr.core.connections.store import (
 )
 from filmarr.core.events import SYSTEM
 from filmarr.core.settings import InvalidSettingError, SettingsSection
+from filmarr.core.settings.destinations import with_offered_secrets
 from filmarr.core.settings.sections.ai import AiSettings
 from filmarr.db.models.connections import Connection
 from filmarr.integrations.base import ServiceKind
@@ -264,9 +265,11 @@ async def apply(
     check: list[int] = []
     applied = 0
     if group == "downloads":
-        applied, check = await _apply_connections(context, changes, errors)
+        applied, check = await _apply_connections(context, changes, offered, errors)
     else:
-        for section, values in changes.items():
+        for section, chosen in changes.items():
+            before = context.settings_store.section(section)
+            values = with_offered_secrets(before, chosen, offered[section])
             try:
                 await context.settings_store.update(section, values)
             except InvalidSettingError as error:
@@ -277,14 +280,17 @@ async def apply(
                     errors[section],
                 )
                 continue
-            applied += len(values)
+            applied += len(chosen)
     if applied:
         logger.info("Settings taken over from the sister app: %s (%d fields)", group, applied)
     return Applied(TransferResult(applied=applied, errors=errors), check)
 
 
 async def _apply_connections(
-    context: AppContext, changes: Mapping[str, Mapping[str, Any]], errors: dict[str, str]
+    context: AppContext,
+    changes: Mapping[str, Mapping[str, Any]],
+    offered: Mapping[str, Mapping[str, Any]],
+    errors: dict[str, str],
 ) -> tuple[int, list[int]]:
     applied = 0
     check: list[int] = []
@@ -296,6 +302,11 @@ async def _apply_connections(
             else value
             for name, value in values.items()
         }
+        if "url" in values:
+            # The credentials belong to the address: what the other app has for it, or none.
+            for name in _SECRET_CONNECTION_FIELDS & set(layout("downloads")[section]):
+                secret = offered[section].get(name)
+                fields.setdefault(name, SecretStr(secret) if secret else None)
         try:
             async with context.session_factory() as session:
                 connection = await connection_of_kind(session, kind)

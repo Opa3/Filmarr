@@ -67,12 +67,12 @@ async def test_the_address_for_the_agent_follows_the_address_of_filmarr(
 
 
 async def test_a_token_is_shown_once_and_only_its_hash_is_kept(
-    app: FastAPI, client: httpx.AsyncClient
+    app: FastAPI, signed_in: httpx.AsyncClient
 ) -> None:
-    made = await client.post("/api/v1/hermes/token")
+    made = await signed_in.post("/api/v1/hermes/token")
     token = made.json()["token"]
-    status = (await client.get("/api/v1/hermes")).json()
-    stored = await client.get("/api/v1/settings")
+    status = (await signed_in.get("/api/v1/hermes")).json()
+    stored = await signed_in.get("/api/v1/settings")
 
     assert made.status_code == 201
     assert len(token) >= 40
@@ -81,20 +81,20 @@ async def test_a_token_is_shown_once_and_only_its_hash_is_kept(
     assert token not in stored.text
     assert "hermes_access" not in stored.json()
 
-    deleted = await client.delete("/api/v1/hermes/token")
+    deleted = await signed_in.delete("/api/v1/hermes/token")
 
     assert deleted.status_code == 204
     assert not check_token(app.state.settings_store, token)
 
 
 async def test_the_settings_of_the_agent_are_edited_like_any_section(
-    client: httpx.AsyncClient,
+    signed_in: httpx.AsyncClient,
 ) -> None:
-    before = (await client.get("/api/v1/settings/hermes")).json()
-    changed = await client.patch(
+    before = (await signed_in.get("/api/v1/settings/hermes")).json()
+    changed = await signed_in.patch(
         "/api/v1/settings/hermes", json={"enabled": True, "seerr_user_id": 7, "language": "en"}
     )
-    wrong = await client.patch("/api/v1/settings/hermes", json={"seerr_user_id": 0})
+    wrong = await signed_in.patch("/api/v1/settings/hermes", json={"seerr_user_id": 0})
 
     switches_off = {"decisions": False, "deletions": False, "people": False}
     assert before == {"enabled": False, "seerr_user_id": None, "language": "de", **switches_off}
@@ -157,14 +157,14 @@ def _channels(app: FastAPI) -> ChannelSet:
 
 
 async def test_the_reports_start_switched_off_and_their_secret_is_never_shown_again(
-    app: FastAPI, client: httpx.AsyncClient
+    app: FastAPI, signed_in: httpx.AsyncClient
 ) -> None:
-    before = (await client.get("/api/v1/settings/hermes_reports")).json()
-    made = await client.post("/api/v1/hermes/reports/secret")
+    before = (await signed_in.get("/api/v1/settings/hermes_reports")).json()
+    made = await signed_in.post("/api/v1/hermes/reports/secret")
     secret = made.json()["secret"]
-    after = await client.get("/api/v1/settings/hermes_reports")
-    again = (await client.post("/api/v1/hermes/reports/secret")).json()["secret"]
-    everything = await client.get("/api/v1/settings")
+    after = await signed_in.get("/api/v1/settings/hermes_reports")
+    again = (await signed_in.post("/api/v1/hermes/reports/secret")).json()["secret"]
+    everything = await signed_in.get("/api/v1/settings")
 
     assert before == {
         "enabled": False,
@@ -183,7 +183,7 @@ async def test_the_reports_start_switched_off_and_their_secret_is_never_shown_ag
 
 
 async def test_a_test_report_goes_out_signed_with_the_values_of_the_form(
-    app: FastAPI, client: httpx.AsyncClient
+    app: FastAPI, signed_in: httpx.AsyncClient
 ) -> None:
     sent: list[httpx.Request] = []
 
@@ -192,10 +192,10 @@ async def test_a_test_report_goes_out_signed_with_the_values_of_the_form(
         return httpx.Response(202, json={"status": "accepted"})
 
     _channels(app).tools.transport = httpx.MockTransport(hermes)
-    secret = (await client.post("/api/v1/hermes/reports/secret")).json()["secret"]
+    secret = (await signed_in.post("/api/v1/hermes/reports/secret")).json()["secret"]
 
     # The form is not saved and the reports are still off: the test goes out all the same.
-    answer = await client.post(
+    answer = await signed_in.post(
         "/api/v1/hermes/reports/test", json={"webhook_url": "http://hermes:8644/webhooks/filmarr"}
     )
 
@@ -213,22 +213,22 @@ async def test_a_test_report_goes_out_signed_with_the_values_of_the_form(
         ),
         "language": "de",
     }
-    assert (await client.get("/api/v1/settings/hermes_reports")).json()["webhook_url"] == ""
+    assert (await signed_in.get("/api/v1/settings/hermes_reports")).json()["webhook_url"] == ""
 
 
 async def test_a_test_report_says_what_is_missing_or_what_hermes_answered(
-    app: FastAPI, client: httpx.AsyncClient
+    app: FastAPI, signed_in: httpx.AsyncClient
 ) -> None:
     _channels(app).tools.transport = httpx.MockTransport(
         lambda request: httpx.Response(404, json={"error": "Unknown route"})
     )
 
-    missing = await client.post("/api/v1/hermes/reports/test", json={})
-    await client.post("/api/v1/hermes/reports/secret")
-    refused = await client.post(
+    missing = await signed_in.post("/api/v1/hermes/reports/test", json={})
+    await signed_in.post("/api/v1/hermes/reports/secret")
+    refused = await signed_in.post(
         "/api/v1/hermes/reports/test", json={"webhook_url": "http://hermes:8644/webhooks/x"}
     )
-    wrong = await client.post("/api/v1/hermes/reports/test", json={"webhook_url": "hermes"})
+    wrong = await signed_in.post("/api/v1/hermes/reports/test", json={"webhook_url": "hermes"})
 
     assert missing.json() == {
         "ok": False,

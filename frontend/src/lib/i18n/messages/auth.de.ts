@@ -40,6 +40,11 @@ const messages = {
 		'Dein Konto ist in Filmarr weder als Admin noch als Leser zugeordnet.',
 	'auth.error.oidc_denied': 'Die Anmeldung wurde abgebrochen.',
 	'auth.error.oidc_provider': 'Der Anmeldedienst hat einen Fehler gemeldet.',
+	'auth.error.sign_in_again': 'Das wurde nicht geändert: Die Anmeldung ist dafür zu lange her.',
+	'auth.signInAgain':
+		'Für diese Änderung bitte noch einmal anmelden: Die letzte Anmeldung über Keycloak ist länger als 10 Minuten her. Danach die Änderung wiederholen.',
+	'auth.signInAgain.now': 'Neu anmelden',
+	'auth.signInAgain.later': 'Nicht jetzt',
 	'auth.error.unknown': 'Das hat nicht geklappt.',
 
 	'security.oidc.title': 'Keycloak (OpenID Connect)',

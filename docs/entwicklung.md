@@ -207,7 +207,8 @@ Regeln und Ebenen: [teststrategie.md](teststrategie.md). Was `backend/tests/` sc
 
 | Hilfe | Wofür |
 | --- | --- |
-| Fixture `client` | Die ganze Anwendung im selben Prozess, angemeldet mit einem API-Key. Darf alles |
+| Fixture `client` | Die ganze Anwendung im selben Prozess, angemeldet mit einem API-Key |
+| Fixture `signed_in` | Dieselbe Anwendung, im Browser angemeldet als Admin. Für alles, was der API-Key nicht öffnet |
 | Fixture `anonymous_client` | Dieselbe Anwendung ohne Anmeldung |
 | Fixture `app` | Die gestartete Anwendung selbst: `app.state.context`, `app.state.settings_store`, `app.state.jobs`, `app.state.auth` |
 | Fixtures `session_factory`, `session` | Eine frisch migrierte Datenbank ohne Anwendung, für Tests von `core` |

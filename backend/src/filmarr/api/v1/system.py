@@ -19,6 +19,7 @@ from filmarr.api import backup_upload
 from filmarr.api.deps import (
     ContextDep,
     CurrentUserDep,
+    FreshLogin,
     JobsDep,
     SessionDep,
     SettingsDep,
@@ -480,7 +481,11 @@ class RestorePlanned(BaseModel):
     a restart of the container is needed."""
 
 
-@router.post("/backups/{name}/restore", status_code=http_status.HTTP_202_ACCEPTED)
+@router.post(
+    "/backups/{name}/restore",
+    status_code=http_status.HTTP_202_ACCEPTED,
+    dependencies=[FreshLogin],
+)
 async def restore_at_next_start(
     name: str,
     settings: SettingsDep,

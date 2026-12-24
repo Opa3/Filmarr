@@ -52,6 +52,16 @@ def test_the_total_does_not_lock_the_home_network_out() -> None:
         assert throttle.retry_after(home) is None, home
 
 
+def test_guessing_from_many_addresses_at_home_ends_too() -> None:
+    """A forged address of the home network is no way around the limit in total."""
+    throttle = LoginThrottle(max_failures=5, max_home_failures=8, window=60, clock=Clock())
+    for number in range(8):
+        throttle.record_failure(f"10.0.0.{number}")
+
+    assert throttle.retry_after("10.0.0.99") is not None
+    assert throttle.retry_after("198.51.100.7") is None, "the internet has a total of its own"
+
+
 def test_an_ipv6_network_counts_as_one_client() -> None:
     throttle = LoginThrottle(max_failures=2, window=60, clock=Clock())
     throttle.record_failure("2001:db8:1:2::1")

@@ -264,7 +264,8 @@ async def change(
     user: CurrentUserDep,
 ) -> ConnectionOut:
     """Change some fields. A credential that is left out keeps its value; ``null`` or ``""``
-    removes it. ``{"enabled": false}`` switches the connection off."""
+    removes it. An address of another server needs the credentials again (422 without them).
+    ``{"enabled": false}`` switches the connection off."""
     connection = await _connection(session, connection_id)
     try:
         check = await update_connection(session, cipher, connection, changes, actor=user.actor)
@@ -294,7 +295,8 @@ async def test_connection(
     changes: Annotated[ConnectionChanges | None, Body()] = None,
 ) -> ConnectionTestOut:
     """Test the stored connection now and store the result. With changes in the body, test
-    those instead (a credential that is left out is the stored one) and store nothing."""
+    those instead and store nothing. A credential that is left out is the stored one, unless
+    the address leads to another server: then it has to be sent (422)."""
     connection = await _connection(session, connection_id)
     connections = get_connections(context)
     if changes is None or not changes.model_fields_set:

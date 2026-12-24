@@ -236,7 +236,8 @@ async def test_a_stored_connection_is_tested_with_its_key_and_changes_are_not_sa
 
     stored = (await client.post(url)).json()
     fake.up = False
-    other_address = (await client.post(url, json={"base_url": "http://elsewhere:7878"})).json()
+    entered = {"base_url": "http://elsewhere:7878", "api_key": "another-key-0123456789"}
+    other_address = (await client.post(url, json=entered)).json()
 
     assert stored["state"] == "ok"
     assert other_address["state"] == "down"
@@ -246,6 +247,25 @@ async def test_a_stored_connection_is_tested_with_its_key_and_changes_are_not_sa
     assert (await client.get(f"/api/v1/connections/{created['id']}")).json()[
         "base_url"
     ] == "http://radarr:7878"
+
+
+async def test_a_stored_key_does_not_go_to_another_server(
+    client: httpx.AsyncClient, fake: FakeRadarr
+) -> None:
+    created = await _create(client)
+    url = f"/api/v1/connections/{created['id']}"
+    elsewhere = {"base_url": "http://elsewhere:7878"}
+
+    tested = await client.post(f"{url}/test", json=elsewhere)
+    saved = await client.patch(url, json=elsewhere)
+
+    for refused in (tested, saved):
+        assert refused.status_code == 422
+        assert [error["loc"] for error in refused.json()["detail"]] == [["body", "api_key"]]
+    assert (await client.get(url)).json()["base_url"] == "http://radarr:7878"
+    # Another path on the same server is no other server.
+    same = await client.patch(url, json={"base_url": "http://radarr:7878/radarr"})
+    assert same.json()["base_url"] == "http://radarr:7878/radarr"
 
 
 async def test_a_kind_without_adapter_is_reported_as_such(

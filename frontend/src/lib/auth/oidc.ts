@@ -22,7 +22,12 @@ export const oidc: SectionDef = {
 			help: 'security.oidc.issuerHint'
 		},
 		{ name: 'client_id', kind: 'text', label: 'security.oidc.clientId' },
-		{ name: 'client_secret', kind: 'secret', label: 'security.oidc.clientSecret' },
+		{
+			name: 'client_secret',
+			kind: 'secret',
+			label: 'security.oidc.clientSecret',
+			sentTo: ['issuer_url']
+		},
 		{ name: 'provider_name', kind: 'text', label: 'security.oidc.providerName' },
 		{
 			name: 'username_claim',
