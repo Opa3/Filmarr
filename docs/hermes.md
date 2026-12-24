@@ -88,7 +88,9 @@ gemeldete Probleme; eine ältere Kopie in Hermes ersetzen.
 
 Hängen Filmarr und AudioARR an Hermes, gehört dazu der Skill
 [hermes/medien/SKILL.md](hermes/medien/SKILL.md) nach `~/.hermes/skills/media/medien/SKILL.md`,
-neben den Skills `filmarr` (ab 1.7.0) und `audioarr` (ab 1.4.0), danach `/reset` in Matrix.
+neben den Skills `filmarr` (ab 1.7.0) und `audioarr` (ab 1.4.0), danach `/reset` in Matrix. Seit
+`medien` 1.2.0 gehen E-Books an AudioARR, sobald es sie über den Agenten anfragen kann
+(Skill `audioarr` ab 1.5.0).
 Er entscheidet, ob ein Film, eine Serie oder ein Hörbuch gemeint ist, und lädt dann den Skill
 der App:
 
