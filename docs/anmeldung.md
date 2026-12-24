@@ -116,10 +116,12 @@ Was ein Leser sieht und was nicht: [personen.md](personen.md#leser),
 Die Redirect-URI wird aus „Adresse von Filmarr“ gebildet (Einstellungen → Allgemein,
 `general.public_url`). Ist sie leer, aus der Anfrage. Damit Filmarr hinter einem Proxy mit HTTPS
 die richtige Adresse und die echte Adresse des Browsers sieht, die Umgebungsvariable
-`FORWARDED_ALLOW_IPS` auf die Adresse des Proxys setzen (zum Beispiel `172.18.0.0/16` für ein
-Docker-Netz, Vorgabe `127.0.0.1`, `*` für alle). Dann wertet Filmarr `X-Forwarded-Proto` und
-`X-Forwarded-For` aus. Der Proxy muss den `Host`-Header weitergeben (Traefik und Nginx Proxy
-Manager tun das).
+`FORWARDED_ALLOW_IPS` auf die Adresse des Proxys setzen (zum Beispiel `172.18.0.5`, Vorgabe
+`127.0.0.1`). Ein ganzes Docker-Netz (`172.18.0.0/16`) geht auch, wenn der Proxy keine feste
+Adresse hat; dann kann sich aber jeder Container darin als eine beliebige Adresse ausgeben. `*`
+erlaubt das jedem, der Filmarr erreicht, und gehört nicht hinein: Filmarr warnt davor beim Start.
+Mit der Variable wertet Filmarr `X-Forwarded-Proto` und `X-Forwarded-For` aus. Der Proxy muss
+den `Host`-Header weitergeben (Traefik und Nginx Proxy Manager tun das).
 
 Ohne diese Variable:
 
@@ -135,13 +137,25 @@ Ohne diese Variable:
   täglich genutzt wird: Gruppen und Rollen liest Filmarr nur dabei.
 - Der Schlüssel dafür steht verschlüsselt im Einstellungsabschnitt `auth`. Ein neues Passwort
   oder „Überall abmelden“ erzeugt einen neuen Schlüssel. Alle anderen Sitzungen enden damit
-  sofort, die eigene bekommt ein neues Cookie. Ein Neustart beendet keine Sitzung.
+  sofort, die eigene bekommt ein neues Cookie. Ein Neustart beendet keine Sitzung. Auch die
+  Live-Aktualisierung einer offenen Seite endet mit der Sitzung.
+- **Frisch angemeldet:** Was länger hält als eine Sitzung, braucht eine Anmeldung über Keycloak,
+  die höchstens 10 Minuten her ist: ein neues lokales Passwort, ein neuer API-Key, ein neues
+  Token für Hermes, die Einstellungen für Keycloak, die Zuordnungen und das Wiederherstellen
+  einer Sicherung. Sonst antwortet Filmarr mit 403 `sign_in_again`, und die Oberfläche bietet
+  „Neu anmelden“ an. Wem Keycloak den Zugang genommen hat, der kommt so mit einer alten Sitzung
+  nicht dauerhaft hinein. Der lokale Admin ist davon nicht betroffen.
+- **Jemandem den Admin-Zugang nehmen:** in Keycloak aus der Gruppe nehmen, dann in Filmarr
+  „Überall abmelden“. Kannte die Person den API-Key, das Token für Hermes oder das lokale
+  Passwort, diese ebenfalls erneuern: Sie gelten unabhängig von Keycloak weiter.
 - **CSRF:** Ändernde Anfragen (POST, PUT, PATCH, DELETE) mit Sitzungs-Cookie brauchen den Header
   `X-CSRF-Token` mit dem Wert des lesbaren Cookies `filmarr_csrf`. Eine fremde Seite kann dieses
   Cookie nicht lesen. Anfragen mit `Sec-Fetch-Site: cross-site` werden immer abgelehnt.
-- Jede Antwort trägt `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
-  `Content-Security-Policy: frame-ancestors 'none'` und `Referrer-Policy: same-origin`,
-  Antworten der API zusätzlich `Cache-Control: no-store`.
+- **Was der Browser darf** (`api/headers.py`): Skripte laufen nur von Filmarr selbst
+  (`Content-Security-Policy`), fremde Seiten zeigen Filmarr nicht in einem Rahmen
+  (`X-Frame-Options: DENY`), Dateitypen werden nicht geraten (`X-Content-Type-Options: nosniff`),
+  andere Seiten erfahren keine Adressen (`Referrer-Policy: same-origin`), und Antworten der API
+  bleiben in keinem Zwischenspeicher (`Cache-Control: no-store`).
 
 ## API-Key
 
@@ -153,19 +167,26 @@ Ohne diese Variable:
 - In `/api/docs` über „Authorize“ eintragen.
 - Ein falscher Key wird abgelehnt (401), auch wenn der Browser zusätzlich ein gültiges
   Sitzungs-Cookie hat.
-- Zwei Bereiche öffnet der Key nicht (403), dafür muss sich jemand anmelden: die
-  [Sicherungen](betrieb.md#sicherungen), weil sie alle Zugangsdaten enthalten, und die
-  Anmelde-Einstellungen (Passwort, „Überall abmelden“, API-Key, Keycloak, Zuordnungen), weil sie
-  entscheiden, wer Admin ist. Skripte, Prometheus und AudioARR brauchen beides nicht.
+- Der Key ist für andere Programme gedacht und darf nicht alles, was ein angemeldeter Admin darf.
+  Diese Wege antworten ihm mit 403, sie gehen nur mit einer Anmeldung:
+  - die Anmelde-Einstellungen (Passwort, „Überall abmelden“, API-Key, Keycloak, Zuordnungen),
+    weil sie entscheiden, wer Admin ist
+  - [Sicherungen](betrieb.md#sicherungen) und Wiederherstellen, weil eine Sicherung alle
+    Zugangsdaten enthält
+  - eine neue Version installieren, die Einstellungen und das Token für Hermes
+  - den Schalter für das [Teilen der Einstellungen](einstellungen-teilen.md) einschalten
+- Verbindungen einrichten und ändern darf er. Eine Adresse auf einem anderen Server nimmt Filmarr
+  aber nur zusammen mit dem Geheimnis an
+  ([einstellungen.md](einstellungen.md#ein-geheimnis-bleibt-bei-seinem-server)).
 - Im Verlauf heißt, was mit dem Key ausgelöst wurde, `user:api`.
 
 ## Schutz vor Raten
 
 - Login, Einrichtung und Passwortänderung: höchstens 5 Fehlversuche je Adresse und 50 insgesamt
   in 15 Minuten. Danach antwortet Filmarr mit 429 und `Retry-After`, auch bei richtigem
-  Passwort. Bei IPv6 zählt das ganze /64-Netz als eine Adresse. Die Gesamtgrenze gilt nicht aus
-  dem Heimnetz (private Adressen), damit niemand von außen den Notzugang dort sperren kann. Die
-  Zählung liegt im Speicher, ein Neustart setzt sie zurück.
+  Passwort. Bei IPv6 zählt das ganze /64-Netz als eine Adresse. Das Heimnetz (private Adressen)
+  hat eine eigene Gesamtgrenze, 200 Fehlversuche in 15 Minuten, damit niemand von außen den
+  Notzugang dort sperren kann. Die Zählung liegt im Speicher, ein Neustart setzt sie zurück.
 - Passwörter werden mit scrypt gehasht (N = 2¹⁵, r = 8, p = 1, etwa 32 MiB und 100 ms je
   Prüfung). Prüfungen laufen nacheinander, damit viele gleichzeitige Versuche weder den Speicher
   füllen noch die Zählung umgehen.
@@ -193,7 +214,8 @@ Leser, der Rest nur als Admin.
 | `POST /oidc/test` | Verbindung zu Keycloak prüfen, mit den gespeicherten Werten oder denen im Rumpf (auch ungespeicherte). Antwort `ok`, `message` |
 | `PUT /roles` | Zuordnungen ersetzen: `{"mappings": [{"source": "group", "value": "filmarr-admins", "role": "admin"}]}`, `role` ist `admin` oder `reader`. 409 `lockout`, 422 bei leerem oder doppeltem Namen |
 
-Fehler der Anmeldung haben die Form `{"detail": {"code": "...", "message": "..."}}`.
+Fehler der Anmeldung haben die Form `{"detail": {"code": "...", "message": "..."}}`. Ändernde
+Aufrufe können 403 `sign_in_again` antworten ([oben](#sitzungen)).
 
 ## Für Entwickler
 
@@ -212,8 +234,11 @@ Fehler der Anmeldung haben die Form `{"detail": {"code": "...", "message": "..."
 - **Ein Pfad außerhalb von `/api` mit eigenem Token** steht in `OWN_TOKEN_PATHS` in
   `api/security.py`, heute nur `/mcp`. Weder Sitzung noch API-Key gelten dort, und sein Token
   gilt nicht unter `/api`.
-- **Tests:** Die Fixture `client` ist mit einem API-Key angemeldet und darf alles,
-  `anonymous_client` ist ohne Anmeldung. Ein simuliertes Keycloak liegt in
+- **Nur mit Anmeldung:** Was der API-Key nicht öffnen darf, steht in `SIGN_IN_ONLY`
+  (`api/security.py`). Eine neue Route, die Zugänge herausgibt oder ändert, gehört dazu. Hält ihre
+  Wirkung länger als eine Sitzung, bekommt sie auch `dependencies=[FreshLogin]` (`api/deps.py`).
+- **Tests:** Die Fixture `client` ist mit einem API-Key angemeldet, `signed_in` als Admin im
+  Browser, `anonymous_client` ist ohne Anmeldung. Ein simuliertes Keycloak liegt in
   `backend/tests/auth/keycloak.py` (Beispiele in `backend/tests/auth/test_api_oidc.py`). Wer
   `CurrentUserDep` ohne Anmeldung testen will:
   `app.dependency_overrides[current_user] = lambda: Principal("test", AuthMethod.LOCAL, Role.ADMIN)`.

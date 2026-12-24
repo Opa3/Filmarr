@@ -14,7 +14,7 @@ from fastapi import APIRouter, Body, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel
 
-from filmarr.api.deps import ContextDep, SettingsStoreDep
+from filmarr.api.deps import ContextDep, FreshLogin, SettingsStoreDep
 from filmarr.api.mcp import PATH
 from filmarr.channels import channel_set
 from filmarr.channels.hermes import HermesChannel
@@ -108,7 +108,7 @@ async def hermes_status(request: Request, store: SettingsStoreDep) -> HermesStat
     )
 
 
-@router.post("/token", status_code=status.HTTP_201_CREATED)
+@router.post("/token", status_code=status.HTTP_201_CREATED, dependencies=[FreshLogin])
 async def create_hermes_token(store: SettingsStoreDep) -> TokenCreated:
     """Create a new token for the agent. The old one stops working at once."""
     return TokenCreated(token=await create_token(store))

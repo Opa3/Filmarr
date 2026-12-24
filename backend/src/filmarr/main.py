@@ -17,13 +17,14 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from filmarr import __version__
 from filmarr.api.docs import mount_docs
+from filmarr.api.headers import SecurityHeadersMiddleware
 from filmarr.api.health import router as health_router
 from filmarr.api.hooks import router as hooks_router
 from filmarr.api.limits import BodyLimitMiddleware
 from filmarr.api.mcp import mount_mcp
 from filmarr.api.metrics import router as metrics_router
-from filmarr.api.security import AuthMiddleware, SecurityHeadersMiddleware
-from filmarr.api.spa import mount_spa
+from filmarr.api.security import AuthMiddleware
+from filmarr.api.spa import SPA_FALLBACK, mount_spa
 from filmarr.api.v1 import build_router
 from filmarr.backup import InstanceLock, StartRestore, apply_pending_restore
 from filmarr.config import Settings, get_settings
@@ -114,6 +115,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             stack.callback(log_buffer.uninstall)
             app.state.logs = log_buffer
             logger.info("Starting Filmarr %s", __version__)
+            if "*" in settings.forwarded_allow_ips:
+                logger.warning(
+                    "FORWARDED_ALLOW_IPS=* lets everyone choose the address that failed logins "
+                    "are counted for. Enter the address of the reverse proxy instead "
+                    "(docs/anmeldung.md)."
+                )
 
             settings.config_dir.mkdir(parents=True, exist_ok=True)
             # One Filmarr per config directory; ``filmarr restore`` checks the same lock.
@@ -199,7 +206,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # login looks at the address of the browser and at http or https.
     app.add_middleware(BodyLimitMiddleware)
     app.add_middleware(AuthMiddleware)
-    app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware, page=settings.static_dir / SPA_FALLBACK)
     app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=settings.forwarded_allow_ips)
     app.include_router(health_router)
     # For Prometheus, outside /api like /healthz: it checks the API key itself.

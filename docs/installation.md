@@ -45,7 +45,7 @@ dort einsetzen) mit eigenem Client in Keycloak. Hermes erreicht Filmarr dann unt
    `<YAMS>:8586`) zeigt, mit HTTPS. Den ganzen Host durchreichen, ohne vorgeschaltete Anmeldung
    (Basic Auth, Authelia oder Ähnliches): Filmarr meldet selbst an, und Hermes und die Webhooks
    kommen sonst nicht durch.
-2. Im Compose-Eintrag `FORWARDED_ALLOW_IPS` auf die Adresse oder das Netz des Proxys setzen
+2. Im Compose-Eintrag `FORWARDED_ALLOW_IPS` auf die Adresse des Proxys setzen, nie auf `*`,
    und `yams start filmarr`. Dann sieht Filmarr `https` und die echte Adresse des Browsers
    ([anmeldung.md](anmeldung.md#hinter-einem-reverse-proxy)).
 3. In Filmarr unter Einstellungen → Allgemein die **Adresse von Filmarr**
@@ -162,6 +162,15 @@ lesen.
 
 **Prüfen:** `docker compose config` zeigt die fertige Konfiguration mit allen Werten aus der
 `.env`. Die CI prüft die Beispiel-Compose bei jedem Lauf auf diese Weise.
+
+## Rechte des Containers
+
+Filmarr startet als root, gibt `/config` an `PUID:PGID` und läuft danach dauerhaft als dieser
+Nutzer. Mehr kann der Container in der Beispiel-Compose auch nicht: Alle übrigen Rechte von root
+sind weg (`cap_drop`), kein Programm darin bekommt welche dazu (`no-new-privileges`), und sein
+Dateisystem ist bis auf `/config` und `/tmp` schreibgeschützt. Steht Filmarr nur hinter einem
+Reverse-Proxy im selben Docker-Netz, kann der Eintrag `ports` weg: Dann führt kein Weg am Proxy
+vorbei.
 
 ## Was wohin gehört
 

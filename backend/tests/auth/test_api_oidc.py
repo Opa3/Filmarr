@@ -1,6 +1,8 @@
 """Login via Keycloak over HTTP, against the simulated realm, and who gets in as an admin."""
 
+import time
 from collections.abc import AsyncIterator
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
@@ -9,6 +11,7 @@ from fastapi import FastAPI
 from sqlalchemy import select
 
 from filmarr.core.auth import AuthService
+from filmarr.core.auth.service import FRESH_LOGIN_SECONDS
 from filmarr.core.settings.sections.auth import OidcSettings
 from filmarr.db.models.users import User
 from filmarr.integrations.identity import OidcProvider
@@ -445,6 +448,49 @@ async def test_keycloak_user_may_set_the_local_password_without_the_old_one(
 
     assert response.status_code == 204
     assert (await anonymous_client.get("/api/v1/auth/me")).status_code == 200
+
+
+@pytest.mark.usefixtures("mapped")
+@pytest.mark.parametrize(
+    ("method", "path", "body"),
+    [
+        ("POST", "/api/v1/auth/password", {"new_password": "Neues Passwort 2"}),
+        ("POST", "/api/v1/auth/api-key", None),
+        ("PATCH", "/api/v1/auth/oidc", {"issuer_url": "https://other.example.com"}),
+        ("PUT", "/api/v1/auth/roles", {"mappings": [ADMINS]}),
+        ("POST", "/api/v1/hermes/token", None),
+        ("POST", "/api/v1/system/backups/any/restore", None),
+    ],
+)
+async def test_what_outlives_a_session_takes_a_fresh_keycloak_login(
+    anonymous_client: httpx.AsyncClient,
+    keycloak: FakeKeycloak,
+    app: FastAPI,
+    method: str,
+    path: str,
+    body: dict[str, Any] | None,
+) -> None:
+    """Keycloak may have locked the account since the login, the session goes on for days."""
+    auth: AuthService = app.state.auth
+    await keycloak_login(anonymous_client, keycloak)
+    later = time.time() + FRESH_LOGIN_SECONDS + 1
+    auth._clock = lambda: later
+
+    refused = await anonymous_client.request(
+        method, path, json=body, headers=csrf(anonymous_client)
+    )
+    read = await anonymous_client.get("/api/v1/auth/settings")
+    ended = await anonymous_client.post(
+        "/api/v1/auth/sessions/revoke", headers=csrf(anonymous_client)
+    )
+    renewed = await anonymous_client.request(
+        method, path, json=body, headers=csrf(anonymous_client)
+    )
+
+    assert refused.status_code == 403
+    assert refused.json()["detail"]["code"] == "sign_in_again"
+    assert (read.status_code, ended.status_code) == (200, 204)
+    assert renewed.status_code == 403, "a new cookie makes the login no younger"
 
 
 # -------------------------------------------------------------------------------- logout

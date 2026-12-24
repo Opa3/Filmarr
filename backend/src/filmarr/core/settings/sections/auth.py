@@ -4,6 +4,7 @@ None of these sections is exposed through the general settings API. They are man
 ``/api/v1/auth``, which knows what may be shown and what belongs together.
 """
 
+from collections.abc import Mapping
 from enum import StrEnum
 from typing import Annotated, ClassVar
 
@@ -31,6 +32,9 @@ class OidcSettings(SettingsSection):
     """Login via Keycloak (any OpenID Connect provider works)."""
 
     section: ClassVar[str] = "oidc"
+    secret_destinations: ClassVar[Mapping[str, tuple[str, ...]]] = {
+        "client_secret": ("issuer_url",)
+    }
 
     enabled: bool = False
     issuer_url: BaseUrl = ""

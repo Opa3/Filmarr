@@ -3,7 +3,7 @@
 	import '@fontsource-variable/newsreader/opsz.css';
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { afterNavigate, goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { loadAccount } from '#lib/account/account.svelte.ts';
@@ -19,10 +19,11 @@
 		type NavBadge,
 		type StaticRoute
 	} from '#lib/admin/pages.ts';
-	import { logout } from '#lib/api/auth.ts';
+	import { logout, oidcLoginUrl } from '#lib/api/auth.ts';
 	import { loadAdviceSwitch, loadSuggestionsSwitch } from '#lib/ai/switch.svelte.ts';
 	import { access } from '#lib/auth/access.svelte.ts';
-	import { setUnauthorizedHandler } from '#lib/api/client.ts';
+	import { setSignInAgainHandler, setUnauthorizedHandler } from '#lib/api/client.ts';
+	import { button } from '#lib/components/classes.ts';
 	import BrandMark from '#lib/components/BrandMark.svelte';
 	import { loadDashboardSwitch } from '#lib/dashboard/switch.svelte.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
@@ -51,6 +52,15 @@
 
 	// A 401 anywhere means the session has ended: loading again sends the user to the login.
 	setUnauthorizedHandler(() => void invalidateAll());
+
+	// The login via Keycloak is too old for what was asked: a note offers to sign in again.
+	let signInAgain = $state(false);
+	setSignInAgainHandler(() => (signInAgain = true));
+	afterNavigate(() => (signInAgain = false));
+
+	function toProvider(): void {
+		window.location.assign(oidcLoginUrl(page.url.pathname + page.url.search));
+	}
 
 	async function signOut(): Promise<void> {
 		const atProvider = await logout().catch(() => null);
@@ -267,6 +277,23 @@
 			</main>
 		</div>
 	</div>
+
+	{#if signInAgain}
+		<div
+			role="alert"
+			class="fixed inset-x-4 bottom-4 z-30 mx-auto grid max-w-xl justify-items-start gap-3 rounded-lg border border-border bg-surface-raised px-4 py-4 shadow-lg"
+		>
+			<p>{t('auth.signInAgain')}</p>
+			<div class="flex flex-wrap gap-2">
+				<button type="button" onclick={toProvider} class={button.primary}>
+					{t('auth.signInAgain.now')}
+				</button>
+				<button type="button" onclick={() => (signInAgain = false)} class={button.quiet}>
+					{t('auth.signInAgain.later')}
+				</button>
+			</div>
+		</div>
+	{/if}
 
 	{#if user && !access.readOnly}
 		<Tour />

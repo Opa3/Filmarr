@@ -11,13 +11,16 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body, HTTPException, status
 from fastapi.exceptions import RequestValidationError
 
-from filmarr.api.deps import SettingsStoreDep
+from filmarr.api.deps import CurrentUserDep, SettingsStoreDep
+from filmarr.api.security import KEY_NOT_ENOUGH
+from filmarr.core.auth import AuthMethod
 from filmarr.core.settings import (
     InvalidSettingError,
     SettingsSection,
     SettingsStore,
     UnknownSettingError,
 )
+from filmarr.core.settings.sections.audioarr import AudioarrSettings
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
@@ -69,10 +72,22 @@ async def get_settings_section(section: str, store: SettingsStoreDep) -> dict[st
 
 @router.patch("/{section}")
 async def change_settings_section(
-    section: str, store: SettingsStoreDep, changes: Annotated[dict[str, Any], _CHANGES]
+    section: str,
+    store: SettingsStoreDep,
+    user: CurrentUserDep,
+    changes: Annotated[dict[str, Any], _CHANGES],
 ) -> dict[str, Any]:
-    """Change some fields of one section and return it as it is afterwards."""
+    """Change some fields of one section and return it as it is afterwards. A new address of
+    another server needs its secret again (422 without it)."""
     current = _exposed(store, section)
+    if (
+        user.method is AuthMethod.API_KEY
+        and isinstance(current, AudioarrSettings)
+        and changes.get("share_settings")
+        and not current.share_settings
+    ):
+        # Else the key could hand itself every secret there is.
+        raise HTTPException(status.HTTP_403_FORBIDDEN, KEY_NOT_ENOUGH)
     unknown = sorted(set(changes) - set(type(current).model_fields))
     if unknown:
         raise _rejected(dict.fromkeys(unknown, "unknown setting"))

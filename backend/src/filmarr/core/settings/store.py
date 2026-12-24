@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from filmarr.core.crypto import SecretCipher, SecretDecryptionError
 from filmarr.core.settings.base import SettingsSection
+from filmarr.core.settings.destinations import moved_secrets
 from filmarr.core.settings.sections import section_classes
 from filmarr.db.models.settings import Setting
 from filmarr.logging import register_secret
@@ -103,7 +104,8 @@ class SettingsStore:
         """The section as ``update`` would store it, without storing anything.
 
         Used to test a connection with values from a form that is not saved yet. Same rules
-        as ``update``: fields that are not mentioned keep their stored value.
+        as ``update``: fields that are not mentioned keep their stored value, and a stored
+        secret does not go along to another server.
         """
         return self._merge(section, changes)
 
@@ -121,7 +123,8 @@ class SettingsStore:
         """Change some fields of one section and return the section as it is afterwards.
 
         Fields that are not mentioned keep their value. For a secret, ``None`` or an empty
-        string removes the stored value.
+        string removes the stored value. A new address of another server needs the secret
+        again (``destinations.py``), else ``InvalidSettingError`` names it.
         """
         name = section if isinstance(section, str) else section.section
         self._check_fields(name, changes)
@@ -170,9 +173,12 @@ class SettingsStore:
         for field, value in changes.items():
             merged[field] = _clean_secret(value) if field in secrets else value
         try:
-            return section_class.model_validate(merged)
+            after = section_class.model_validate(merged)
         except ValidationError as exc:
             raise InvalidSettingError(section, _reasons(exc)) from None
+        if refused := moved_secrets(before, after, changes):
+            raise InvalidSettingError(section, refused)
+        return after
 
     def _read_value(self, row: Setting, *, secret: bool) -> Any:
         if secret != row.is_secret:

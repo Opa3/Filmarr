@@ -10,6 +10,7 @@ from collections.abc import Iterable
 from datetime import date, datetime
 from typing import Any
 
+from filmarr.core.hermes.words import quoted
 from filmarr.core.settings.sections.hermes import HermesLanguage
 
 _DE: dict[str, str] = {
@@ -264,8 +265,8 @@ _DE: dict[str, str] = {
     "import.takes": "Importiert würde: {files}.",
     "import.leaves": "Liegen bliebe: {files}.",
     "import.replaces": "Ersetzt würde die vorhandene Datei: {files}.",
-    "import.file": "{name} ({size})",
-    "import.file_as": "{name} ({size}) als {target}",
+    "import.file": "„{name}“ ({size})",
+    "import.file_as": "„{name}“ ({size}) als {target}",
     "files.one": "1 Datei",
     "files.many": "{count} Dateien",
     "done.import": "{service} importiert jetzt {files} von {title}.",
@@ -355,6 +356,14 @@ _DE: dict[str, str] = {
     "error.delete_limit": (
         "Über den Agenten sind in der letzten Stunde schon {limit} Titel gelöscht worden. "
         "Mehr geht erst später oder in Filmarr."
+    ),
+    "error.remove_limit": (
+        "Über den Agenten sind in der letzten Stunde schon {limit} Downloads entfernt oder "
+        "ersetzt worden. Mehr geht erst später oder in Filmarr."
+    ),
+    "error.cancel_limit": (
+        "Über den Agenten sind in der letzten Stunde schon {limit} Anfragen abgebrochen worden. "
+        "Mehr geht erst später oder in Seerr."
     ),
     "error.removed_only": (
         "Der alte Download ist samt den geladenen Daten entfernt und sein Release gesperrt, "
@@ -643,8 +652,8 @@ _EN: dict[str, str] = {
     "import.takes": "It would import: {files}.",
     "import.leaves": "It would leave: {files}.",
     "import.replaces": "It would replace the existing file: {files}.",
-    "import.file": "{name} ({size})",
-    "import.file_as": "{name} ({size}) as {target}",
+    "import.file": "“{name}” ({size})",
+    "import.file_as": "“{name}” ({size}) as {target}",
     "files.one": "1 file",
     "files.many": "{count} files",
     "done.import": "{service} is importing {files} of {title} now.",
@@ -727,6 +736,14 @@ _EN: dict[str, str] = {
     "error.delete_limit": (
         "The agent already deleted {limit} titles in the last hour. More only later or in Filmarr."
     ),
+    "error.remove_limit": (
+        "The agent already removed or replaced {limit} downloads in the last hour. More only "
+        "later or in Filmarr."
+    ),
+    "error.cancel_limit": (
+        "The agent already cancelled {limit} requests in the last hour. More only later or in "
+        "Seerr."
+    ),
     "error.removed_only": (
         "The old download is removed with the data it loaded and its release blocked, but the "
         "new release could not be loaded: {error}"
@@ -799,9 +816,15 @@ def listing(language: HermesLanguage, items: list[str]) -> str:
 def label(language: HermesLanguage, title: str, kind: str, year: int | None) -> str:
     """``„Dune“ (Film, 2021)``. ``kind``: ``movie`` or ``series``."""
     kind_word = say(language, f"kind.{kind}")
+    name = quoted(title)
     if year is None:
-        return say(language, "label.no_year", title=title, kind=kind_word)
-    return say(language, "label", title=title, kind=kind_word, year=year)
+        return say(language, "label.no_year", title=name, kind=kind_word)
+    return say(language, "label", title=name, kind=kind_word, year=year)
+
+
+def in_quotes(language: HermesLanguage, name: str) -> str:
+    """``„Dune.2021.1080p-GRP“``: the name of a release or file, which others chose."""
+    return say(language, "queue.unmatched", name=quoted(name))
 
 
 def numbers(language: HermesLanguage, values: Iterable[int]) -> str:

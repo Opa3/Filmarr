@@ -1,4 +1,6 @@
+from base64 import b64encode
 from collections.abc import AsyncIterator
+from hashlib import sha256
 from pathlib import Path
 
 import httpx
@@ -12,7 +14,7 @@ from filmarr.main import create_app
 async def ui_client(tmp_path: Path) -> AsyncIterator[httpx.AsyncClient]:
     static_dir = tmp_path / "static"
     (static_dir / "_app").mkdir(parents=True)
-    (static_dir / "index.html").write_text("<html>app shell</html>")
+    (static_dir / "index.html").write_text("<html>app shell<script>start()</script></html>")
     (static_dir / "_app" / "app.js").write_text("console.log('ui')")
 
     app = create_app(Settings(config_dir=tmp_path / "config", static_dir=static_dir))
@@ -43,6 +45,23 @@ async def test_client_side_route_falls_back_to_app_shell(ui_client: httpx.AsyncC
 
     assert response.status_code == 200
     assert "app shell" in response.text
+
+
+async def test_the_page_runs_its_own_scripts_only(ui_client: httpx.AsyncClient) -> None:
+    digest = b64encode(sha256(b"start()").digest()).decode()
+
+    page = await ui_client.get("/titles")
+    api = await ui_client.get("/api/v1/settings")
+
+    policy = dict(
+        part.split(" ", 1) for part in page.headers["Content-Security-Policy"].split("; ")
+    )
+    assert policy["script-src"] == f"'self' 'sha256-{digest}'"
+    assert policy["font-src"] == "'self' data:"
+    assert policy["object-src"] == "'none'"
+    assert policy["frame-ancestors"] == "'none'"
+    assert api.status_code == 200
+    assert api.headers["Content-Security-Policy"] == "frame-ancestors 'none'"
 
 
 async def test_unknown_api_path_stays_a_json_404(ui_client: httpx.AsyncClient) -> None:

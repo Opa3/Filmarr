@@ -29,6 +29,7 @@ from filmarr.core.hermes.texts import (
     TEXTS,
     day,
     duration,
+    in_quotes,
     label,
     listing,
     numbers,
@@ -573,11 +574,7 @@ class StatusTools:
         else:
             eta = None
         title = group.title
-        name = (
-            self._label(title)
-            if title is not None
-            else self._say("queue.unmatched", name=first.release)
-        )
+        name = self._label(title) if title is not None else in_quotes(self._language, first.release)
         episodes = sorted(
             {
                 (entry.season_number, entry.episode_number)
@@ -632,7 +629,7 @@ class StatusTools:
         eta = float(download.eta_seconds) if download.eta_seconds else None
         text = self._say(
             "queue.item",
-            title=self._say("queue.unmatched", name=download.name),
+            title=in_quotes(self._language, download.name),
             scope="",
             state=self._queue_phrase(state, download.progress, eta),
         )

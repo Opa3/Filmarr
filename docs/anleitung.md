@@ -32,11 +32,14 @@ Ohne einen Klick von dir ändert Filmarr nichts in den Diensten.
          - PUID=${PUID}
          - PGID=${PGID}
          - TZ=Europe/Berlin
-         # - FORWARDED_ALLOW_IPS=172.18.0.0/16
+         # - FORWARDED_ALLOW_IPS=172.18.0.5
        volumes:
          - ${INSTALL_DIRECTORY}/config/filmarr:/config
        ports:
          - "8586:8586"
+       security_opt: ["no-new-privileges:true"]
+       cap_drop: [ALL]
+       cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID]
        restart: unless-stopped
    ```
 
@@ -48,9 +51,10 @@ Ohne einen Klick von dir ändert Filmarr nichts in den Diensten.
    | `container_name` | Unter diesem Namen erreichen die anderen Container Filmarr, etwa als `http://filmarr:8586` für die Webhooks von Radarr. |
    | `PUID`, `PGID` | Benutzer und Gruppe aus der `.env` von YAMS, wie bei den anderen Diensten. Ihnen gehört der Ordner `/config`. |
    | `TZ` | Zeitzone für Zeiten in der Oberfläche, im Protokoll und für die tägliche Sicherung. |
-   | `FORWARDED_ALLOW_IPS` | Wahlweise, siehe Schritt 3: Netz oder Adresse des Reverse-Proxys. Erst dann sieht Filmarr `https` und die echte Adresse des Browsers. Ohne geht die Anmeldung auch. |
+   | `FORWARDED_ALLOW_IPS` | Wahlweise, siehe Schritt 3: Adresse des Reverse-Proxys, nie `*`. Erst dann sieht Filmarr `https` und die echte Adresse des Browsers. Ohne geht die Anmeldung auch. |
    | `volumes` | Der einzige Ordner, den Filmarr braucht: Datenbank, Schlüssel für die Zugangsdaten, Sicherungen. Einen Medienordner braucht es nicht, Filmarr fasst keine Dateien an. |
    | `ports` | Filmarr im Heimnetz unter `http://<YAMS>:8586`, für den ersten Start und als Ziel des Reverse-Proxys. |
+   | `security_opt`, `cap_drop`, `cap_add` | Nehmen dem Container alle Rechte, die Filmarr nicht braucht. |
    | `restart` | Startet Filmarr nach einem Neustart des Rechners wieder. |
 
    Zugangsdaten der Dienste gehören nicht in diese Datei, sie kommen in die Oberfläche.
@@ -71,8 +75,8 @@ Ohne einen Klick von dir ändert Filmarr nichts in den Diensten.
    sonst nicht durch).
 2. In Filmarr unter **Einstellungen → Allgemein** die Adresse `https://requests.example.com`
    eintragen. Sie steht in jedem Link, den Filmarr nach außen gibt.
-3. Wahlweise `FORWARDED_ALLOW_IPS` im Compose-Eintrag auf das Netz des Proxys setzen und
-   `yams start filmarr`: dann sieht Filmarr die echte Adresse des Browsers. Ohne geht die
+3. Wahlweise `FORWARDED_ALLOW_IPS` im Compose-Eintrag auf die Adresse des Proxys setzen (nie auf
+   `*`) und `yams start filmarr`: dann sieht Filmarr die echte Adresse des Browsers. Ohne geht die
    Anmeldung auch ([anmeldung.md](anmeldung.md#hinter-einem-reverse-proxy)).
 
 ### 4. Anmeldung über Keycloak

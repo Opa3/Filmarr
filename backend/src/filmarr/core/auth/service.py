@@ -48,6 +48,8 @@ ProviderFactory = Callable[[OidcSettings], IdentityProvider]
 RESET_FILE_NAME = "reset-login"
 """Creating ``/config/reset-login`` and restarting removes the admin password."""
 
+FRESH_LOGIN_SECONDS = 10 * 60
+
 _SETUP_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _USERNAME_MAX_LENGTH = 64
 
@@ -350,6 +352,14 @@ class AuthService:
             return None
         role = keycloak_role(principal.groups, principal.idp_roles, self.roles)
         return None if role is None else replace(principal, role=role)
+
+    def is_fresh(self, session: Session) -> bool:
+        """Whether Keycloak let the person in just now. A session lives on for days after
+        Keycloak has locked the account, so what outlives the session (a new password, API key
+        or token, who gets in) takes a new login there. A local login has no such gap."""
+        if session.principal.method is not AuthMethod.OIDC:
+            return True
+        return self._clock() - session.signed_in_at < FRESH_LOGIN_SECONDS
 
     async def revoke_sessions(self) -> None:
         """Log out everywhere: a new key makes every existing session cookie invalid."""

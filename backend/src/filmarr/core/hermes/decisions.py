@@ -25,6 +25,7 @@ shows the sentence and the options and acts on the person's explicit answer
 second call with that code deletes (``core/problems/deletion.py``).
 """
 
+import asyncio
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -37,7 +38,18 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from filmarr.core.connections.store import UnreadableCredentialsError
 from filmarr.core.events import HERMES, record
 from filmarr.core.hermes.base import Args, ToolError, ToolSpec, compact
-from filmarr.core.hermes.texts import TEXTS, duration, label, listing, say, seasons_scope, size
+from filmarr.core.hermes.limits import Hourly
+from filmarr.core.hermes.texts import (
+    TEXTS,
+    duration,
+    in_quotes,
+    label,
+    listing,
+    say,
+    seasons_scope,
+    size,
+)
+from filmarr.core.hermes.words import quoted, quoted_values
 from filmarr.core.problems import store
 from filmarr.core.problems import texts as problem_texts
 from filmarr.core.problems.actions import (
@@ -87,6 +99,8 @@ DELETE_TOOL = "delete_title"
 DELETIONS_PER_HOUR = 5
 """A ceiling for what the agent can do on its own: the yes of the person is only asked for in
 its instructions, and text from outside could talk it into deleting."""
+REMOVALS_PER_HOUR = 20
+"""The same for downloads that are removed with their data, or replaced by another release."""
 
 RETRY_OPTIONS = (
     Option.RETRY_IMPORT,
@@ -492,6 +506,10 @@ _SERVICE_OF = {
     Option.COMMENT: "seerr",
 }
 _MANAGERS = {TitleKind.MOVIE: "Radarr", TitleKind.SERIES: "Sonarr"}
+_REMOVES = frozenset(
+    {Option.REMOVE, Option.BLOCKLIST_SEARCH, Option.OTHER_RELEASE, Option.PICK_RELEASE}
+)
+"""What takes a download with its data away, or may do so (a release in its place)."""
 
 
 def option_words(language: HermesLanguage, option: Option) -> str:
@@ -531,16 +549,19 @@ def options_sentence(language: HermesLanguage, options: Sequence[Option]) -> str
 
 def reason_text(language: HermesLanguage, row: Problem, title: Title | None, now: datetime) -> str:
     detail = without_link_secrets(row.detail) if row.detail else None
-    # A report is free text of whoever uses Seerr: it must reach the agent as a quote, never as
-    # part of what Filmarr says.
+    # A report is free text of whoever uses Seerr, and the words of a service name releases:
+    # both must reach the agent as a quote, never as part of what Filmarr says.
     words = None
     if row.kind is ProblemKind.REPORT and detail:
-        words, detail = _quoted(detail), None
+        words, detail = quoted(problem_texts.cut(detail)), None
+    elif detail:
+        words_of_service = problem_texts.cut(detail, MAX_DETAIL - 2).rstrip(".")
+        detail = in_quotes(language, words_of_service)
     sentence = problem_texts.reason(
         language.value,
         row.kind,
-        row.data,
-        name=display_name(title) if title is not None else None,
+        quoted_values(row.data),
+        name=quoted(display_name(title)) if title is not None else None,
         year=title.year if title is not None else None,
         detail=detail,
         since=row.since,
@@ -549,13 +570,6 @@ def reason_text(language: HermesLanguage, row: Problem, title: Title | None, now
     if words is None:
         return sentence
     return f"{sentence} {say(language, 'decision.report_words', words=words)}"
-
-
-def _quoted(words: str) -> str:
-    """``words`` of somebody else, fit to stand between quotation marks."""
-    for mark in '"„“”«»':
-        words = words.replace(mark, "'")
-    return problem_texts.cut(" ".join(words.split()))
 
 
 def decision_view(
@@ -729,6 +743,8 @@ class DecisionTools:
         self._store = settings_store
         self._reach = reach
         self._clock = clock
+        self._deleting = asyncio.Lock()
+        self._removals = Hourly(REMOVALS_PER_HOUR, clock)
 
     def handlers(self) -> dict[str, tuple[type[Args], Callable[[Any], Awaitable[dict[str, Any]]]]]:
         return {
@@ -764,7 +780,7 @@ class DecisionTools:
         if title is None:
             data = row.data if row is not None else {}
             name = data.get("release") or data.get("media_name")
-            return f"„{name}“" if isinstance(name, str) and name else "?"
+            return in_quotes(self._language, name) if isinstance(name, str) and name else "?"
         return label(self._language, display_name(title), title.kind.value, title.year)
 
     # --- reading ---------------------------------------------------------------------------
@@ -853,6 +869,8 @@ class DecisionTools:
     # --- carrying out ----------------------------------------------------------------------
 
     async def _run(self, row: Problem, option: Option, choice: Choice | None = None) -> Outcome:
+        if option in _REMOVES and not self._removals.take():
+            raise ToolError(self._say("error.remove_limit", limit=REMOVALS_PER_HOUR))
         try:
             outcome = await self._reach.actions().run(
                 row.id, option, actor=HERMES, who=WHO, choice=choice
@@ -930,7 +948,9 @@ class DecisionTools:
         if len(hits) > len(shown):
             sentences.append(self._say("releases.shown", shown=len(shown)))
         if found.replaces:
-            names = listing(self._language, [f"„{name}“" for name in found.replaces])
+            names = listing(
+                self._language, [in_quotes(self._language, name) for name in found.replaces]
+            )
             sentences.append(self._say("releases.replaces", releases=names))
         items = [self._release(hit) for hit in shown]
         sentences += [item["text"] for item in items]
@@ -948,10 +968,10 @@ class DecisionTools:
     def _release(self, hit: ReleaseChoice) -> dict[str, Any]:
         facts = [hit.quality or "?", size(self._language, hit.size_bytes)]
         if hit.indexer:
-            facts.append(hit.indexer)
+            facts.append(quoted(hit.indexer))
         if hit.seeders is not None:
             facts.append(self._say("release.seeders", count=hit.seeders))
-        text = self._say("release.item", title=hit.title, facts=", ".join(facts))
+        text = self._say("release.item", title=quoted(hit.title), facts=", ".join(facts))
         if not hit.download_allowed:
             text += " " + self._say("release.not_allowed")
         elif hit.rejections:
@@ -985,13 +1005,13 @@ class DecisionTools:
             self._say(
                 "done.release",
                 service=self._service(row),
-                release=release,
+                release=quoted(release),
                 title=self._label(title, row),
             )
         ]
         replaced = [str(name) for name in outcome.data.get("replaced") or []]
         if replaced:
-            names = listing(self._language, [f"„{name}“" for name in replaced])
+            names = listing(self._language, [in_quotes(self._language, name) for name in replaced])
             sentences.append(self._say("done.replaced", releases=names))
         return compact(
             {
@@ -1026,12 +1046,12 @@ class DecisionTools:
             if file.target:
                 return self._say(
                     "import.file_as",
-                    name=file.name,
+                    name=quoted(file.name),
                     size=size(self._language, file.size_bytes),
                     target=file.target,
                 )
             return self._say(
-                "import.file", name=file.name, size=size(self._language, file.size_bytes)
+                "import.file", name=quoted(file.name), size=size(self._language, file.size_bytes)
             )
 
         taken = [one(file) for file in files if file.chosen]
@@ -1088,7 +1108,7 @@ class DecisionTools:
                 text = self._say(key, service=str(row.data.get("name") or service))
             case Option.TEST_INDEXER:
                 key = "done.test_indexer.ok" if outcome.ok else "done.test_indexer.failed"
-                text = self._say(key, indexer=row.data.get("indexer") or "?")
+                text = self._say(key, indexer=quoted(str(row.data.get("indexer") or "?")))
             case Option.RETRY_REQUEST:
                 manager = _MANAGERS[title.kind] if title is not None else "Radarr/Sonarr"
                 text = self._say("done.retry_request", title=name, manager=manager)
@@ -1225,12 +1245,13 @@ class DecisionTools:
             if args.confirm is None:
                 plan = await deletions.plan(args.title_id, files=args.files)
                 return self._plan(plan)
-            done = await deletions.deleted_by(HERMES, within=timedelta(hours=1))
-            if done >= DELETIONS_PER_HOUR:
-                raise ToolError(self._say("error.delete_limit", limit=DELETIONS_PER_HOUR))
-            deleted = await deletions.delete(
-                args.title_id, files=args.files, confirm=args.confirm, actor=HERMES, who=WHO
-            )
+            async with self._deleting:  # calls at the same time would all count the same
+                done = await deletions.deleted_by(HERMES, within=timedelta(hours=1))
+                if done >= DELETIONS_PER_HOUR:
+                    raise ToolError(self._say("error.delete_limit", limit=DELETIONS_PER_HOUR))
+                deleted = await deletions.delete(
+                    args.title_id, files=args.files, confirm=args.confirm, actor=HERMES, who=WHO
+                )
         except DeletionError as exc:
             raise ToolError(await self._deletion_failure(exc, args.title_id)) from None
         await self._reach.after(deleted)

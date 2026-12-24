@@ -105,8 +105,25 @@ store.preview("hermes", {"webhook_url": "..."})    # wie update, speichert aber 
   (`filmarr.logging.register_secret`). Es kann danach in keiner Logzeile und in keinem
   gespeicherten Job-Fehler mehr im Klartext auftauchen.
 - Die API gibt Geheimnisse **nie** zurück, auch nicht maskiert.
+- Ein Geheimnis geht **nur an den Server, für den es eingegeben wurde** (nächster Absatz).
 
-Was das leistet und was nicht: Eine Kopie der Datenbank allein (zum Beispiel die Kopie vor einer
+### Ein Geheimnis bleibt bei seinem Server
+
+Wer eine Adresse ändert, gibt das Geheimnis dazu neu ein, beim Speichern und schon beim Testen.
+Sonst könnte jemand mit einem fremden Browser oder dem API-Key eine eigene Adresse eintragen, auf
+„Verbindung testen“ drücken und das gespeicherte Token bei sich ablesen. Neu eingeben muss man es,
+sobald sich Schema, Name oder Port ändern; ein anderer Pfad auf demselben Server zählt nicht. Fehlt
+es, antwortet die API mit 422 am Feld des Geheimnisses. Das gilt für die Verbindungen der Dienste
+ebenso ([verbindungen.md](verbindungen.md#api)).
+
+Welche Adresse zu welchem Geheimnis gehört, steht am Abschnitt in `secret_destinations`
+(`core/settings/base.py`, die Regel in `core/settings/destinations.py`), für die Oberfläche in
+`sentTo` am Feld (`lib/settings/form.ts`). Ein Test verlangt für jedes neue Geheimnis einen Eintrag
+oder eine begründete Ausnahme (`tests/test_secret_destinations.py`).
+
+### Was die Verschlüsselung leistet
+
+Eine Kopie der Datenbank allein (zum Beispiel die Kopie vor einer
 Migration aus `/config/backups/`, die man zur Fehlersuche weitergibt) enthält keine lesbaren
 Zugangsdaten. Wer den ganzen Ordner `/config` lesen kann, hat Schlüssel und Datenbank und damit
 auch die Zugangsdaten.

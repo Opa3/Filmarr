@@ -11,6 +11,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from filmarr.api.v1.live import BACKLOG, stream_live
+from filmarr.core.auth import AuthMethod, Principal, Role
 from filmarr.core.events import record
 from filmarr.core.live import RESET, LiveEvent, LiveFeed, SyncRun
 from filmarr.db.models.sync import SyncState
@@ -190,6 +191,26 @@ async def test_a_reader_gets_the_titles_and_only_hints_of_problems(
     full = _data(await _next(stream))
     assert (full["id"], full["message"]) == (title, "title.imported message")
     await stream.aclose()
+
+
+async def test_the_stream_ends_with_the_login(feed: LiveFeed, session_factory: Sessions) -> None:
+    users: list[Principal | None] = [
+        Principal(name="sam", method=AuthMethod.OIDC, role=Role.ADMIN),
+        Principal(name="sam", method=AuthMethod.OIDC, role=Role.READER),
+        None,
+    ]
+    stream = stream_live(feed, keepalive=5, caller=lambda: users.pop(0))
+    await _next(stream)  # retry
+    waiting = asyncio.create_task(_next(stream))
+    await asyncio.sleep(0)
+    for _ in range(3):
+        await _record(session_factory, "problem.opened")
+    await feed.poll()
+
+    assert _data(await waiting)["message"] == "problem.opened message"
+    assert _data(await _next(stream))["message"] is None, "a reader by now"
+    with pytest.raises(StopAsyncIteration):
+        await _next(stream)
 
 
 async def test_the_stream_needs_a_login(anonymous_client: httpx.AsyncClient) -> None:

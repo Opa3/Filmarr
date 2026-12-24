@@ -41,6 +41,11 @@ const messages: Record<keyof typeof de, string> = {
 		'Your account is mapped neither to an admin nor to a reader in Filmarr.',
 	'auth.error.oidc_denied': 'The sign-in was cancelled.',
 	'auth.error.oidc_provider': 'The sign-in service reported an error.',
+	'auth.error.sign_in_again': 'Nothing was changed: the login is too long ago for this.',
+	'auth.signInAgain':
+		'Please sign in again for this change: the last login via Keycloak was more than 10 minutes ago. Then repeat the change.',
+	'auth.signInAgain.now': 'Sign in again',
+	'auth.signInAgain.later': 'Not now',
 	'auth.error.unknown': 'That did not work.',
 
 	'security.oidc.title': 'Keycloak (OpenID Connect)',

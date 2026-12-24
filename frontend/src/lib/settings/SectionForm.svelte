@@ -123,7 +123,7 @@
 
 	/** Shows the checks the browser can do; true when the form may be sent. */
 	function checkLocally(): boolean {
-		const found = localErrors(form, fields);
+		const found = localErrors(form, fields, saved ?? {});
 		const ok = Object.keys(found).length === 0;
 		showErrors(
 			Object.fromEntries(

@@ -203,14 +203,37 @@ async def test_overwrite_replaces_what_is_different_and_asks_for_a_check(
     done = await apply(
         app.state.context,
         "downloads",
-        {"prowlarr": {"url": "http://other:9696"}},
+        {"prowlarr": {"url": "http://other:9696", "api_key": "own-key-0123456789"}},
         overwrite=True,
     )
 
     prowlarr = await connection_of(app, ServiceKind.PROWLARR)
     assert prowlarr is not None
     assert prowlarr.base_url == "http://other:9696"
+    assert done.result.applied == 1, "the key is the same in both apps"
     assert done.check == [connection_id]
+
+
+async def test_an_address_does_not_take_the_own_secret_along(app: FastAPI) -> None:
+    await add_connection(
+        app, ServiceKind.PROWLARR, base_url="http://own-prowlarr:9696", api_key="own-key-0123456789"
+    )
+    store = app.state.settings_store
+    await store.update("ntfy", {"url": "https://ntfy.example.org", "token": "own-token-012345"})
+
+    downloads = {"prowlarr": {"url": "http://other:9696"}}
+    failed = await apply(app.state.context, "downloads", downloads, overwrite=True)
+    channels = {"ntfy": {"url": "https://other.example.org"}}
+    done = await apply(app.state.context, "channels", channels, overwrite=True)
+
+    # The other app has no key for its Prowlarr: nothing to connect with.
+    assert "api_key" in failed.result.errors["prowlarr"]
+    prowlarr = await connection_of(app, ServiceKind.PROWLARR)
+    assert prowlarr is not None and prowlarr.base_url == "http://own-prowlarr:9696"
+    # ntfy works without a token.
+    assert done.result.applied == 1
+    ntfy = store.section("ntfy")
+    assert (ntfy.url, ntfy.token) == ("https://other.example.org", None)
 
 
 async def test_a_connection_that_cannot_be_made_is_named_without_values(app: FastAPI) -> None:

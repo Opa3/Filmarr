@@ -16,12 +16,12 @@ from fastapi import FastAPI
 from fastapi.routing import iter_route_contexts
 from starlette.routing import Mount
 
+from filmarr.api.headers import SECURITY_HEADERS
 from filmarr.api.security import (
     API_KEY_PATHS,
     OWN_TOKEN_PATHS,
     PUBLIC_API_PATHS,
     PUBLIC_API_PREFIXES,
-    SECURITY_HEADERS,
     is_api_path,
     is_protected,
     needs_sign_in,
@@ -122,6 +122,12 @@ SIGNED_IN = {
     ("DELETE", "/api/v1/system/backups/{name}"),
     ("POST", "/api/v1/system/backups/{name}/restore"),
     ("DELETE", "/api/v1/system/restore"),
+    ("POST", "/api/v1/system/update/install"),
+    ("DELETE", "/api/v1/system/update/install"),
+    # The chat agent has a login of its own.
+    ("POST", "/api/v1/hermes/token"),
+    ("DELETE", "/api/v1/hermes/token"),
+    ("POST", "/api/v1/hermes/reports/secret"),
 }
 
 
@@ -164,7 +170,9 @@ async def test_every_other_api_route_refuses_callers_without_a_login(
 
 
 def test_the_api_key_does_not_open_exactly_the_listed_routes(app: FastAPI) -> None:
-    closed = {(method, path) for method, path in _routes(app) if needs_sign_in(_example(path))}
+    closed = {
+        (method, path) for method, path in _routes(app) if needs_sign_in(method, _example(path))
+    }
 
     assert closed == SIGNED_IN
 
@@ -224,10 +232,10 @@ async def test_every_answer_carries_the_security_headers(
 
     for name, value in SECURITY_HEADERS.items():
         assert response.headers[name] == value, name
+    assert "frame-ancestors 'none'" in response.headers["Content-Security-Policy"]
     assert SECURITY_HEADERS == {
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",
-        "Content-Security-Policy": "frame-ancestors 'none'",
         "Referrer-Policy": "same-origin",
     }
 

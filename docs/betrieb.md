@@ -71,25 +71,29 @@ der Oberfläche eingetragen.
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=Europe/Berlin
-      # Adresse oder Netz des Reverse-Proxys vor requests.example.com, siehe unten
-      # - FORWARDED_ALLOW_IPS=172.18.0.0/16
+      # Adresse des Reverse-Proxys vor requests.example.com, siehe unten
+      # - FORWARDED_ALLOW_IPS=172.18.0.5
     volumes:
       - ${INSTALL_DIRECTORY}/config/filmarr:/config
     ports:
       - "8586:8586"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID]
     restart: unless-stopped
 ```
 
 - Filmarr bekommt nur `/config`. Einen Medienordner braucht es nicht, es fasst keine
   Mediendateien an.
 - Der Container startet als root, gibt `/config` an `PUID:PGID` und läuft dann als dieser
-  Benutzer.
+  Benutzer. Die drei Zeilen vor `restart` nehmen ihm alle Rechte, die er dafür nicht braucht
+  ([installation.md](installation.md#rechte-des-containers)).
 - Der Healthcheck steckt im Image (`/healthz`). Optional: `FILMARR_LOG_LEVEL=DEBUG`,
   `FILMARR_LOG_FORMAT=json`.
-- `FORWARDED_ALLOW_IPS`: Hinter dem Reverse-Proxy die Adresse oder das Netz des Proxys
-  eintragen (Vorgabe `127.0.0.1`). Erst dann sieht Filmarr `https` und die echte Adresse des
+- `FORWARDED_ALLOW_IPS`: Hinter dem Reverse-Proxy die Adresse des Proxys eintragen, nie `*`
+  (Vorgabe `127.0.0.1`). Erst dann sieht Filmarr `https` und die echte Adresse des
   Browsers ([anmeldung.md](anmeldung.md#hinter-einem-reverse-proxy)). Die Zeile im Beispiel ist
-  ein Platzhalter für ein Docker-Netz.
+  ein Platzhalter.
 
 Starten und jede Änderung am Eintrag übernehmen: `yams start filmarr`.
 

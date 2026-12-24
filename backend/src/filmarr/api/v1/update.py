@@ -22,7 +22,6 @@ from filmarr.api.deps import (
 )
 from filmarr.connections import get_update_checker
 from filmarr.context import AppContext
-from filmarr.core.auth import AuthMethod
 from filmarr.core.events import record
 from filmarr.core.settings import InvalidSettingError, UnknownSettingError
 from filmarr.core.settings.sections.updates import UpdatesSettings
@@ -245,11 +244,6 @@ async def install_update(
     before and goes back if the new version does not run. Only for admins who are signed in
     themselves, not with the API key. 409 if ``arr`` takes no requests here, is busy, or the
     version is not one of the newer releases."""
-    if user.method is AuthMethod.API_KEY:
-        raise HTTPException(
-            http_status.HTTP_403_FORBIDDEN,
-            "Ein Update kann nur ein angemeldeter Admin starten, nicht der API-Key",
-        )
     known = await get_update_checker(context).state()
     if body.version not in {release.version for release in known.newer}:
         raise HTTPException(

@@ -10,6 +10,7 @@ import type {
 	ConnectionKindInfo
 } from '#lib/api/connections.ts';
 import type { Text } from '#lib/i18n/translate.ts';
+import { sameServer } from '#lib/settings/form.ts';
 import { hasCategories } from './kinds.ts';
 
 export interface ConnectionForm {
@@ -144,6 +145,15 @@ export function formErrors(
 		const hasPassword = Boolean(form.password) || keepsPassword;
 		if (hasPassword && !form.username.trim()) {
 			errors.username = { key: 'connections.error.username' };
+		}
+	}
+
+	// A stored credential stays with its server, for another one it has to be typed again.
+	if (connection && baseUrl && !sameServer(connection.base_url, baseUrl)) {
+		const again: Text = { key: 'settings.error.secretAgain' };
+		if (keepsKey && !form.api_key.trim()) errors.api_key = again;
+		if (connection.password_set && !form.password_removed && !form.password) {
+			errors.password = again;
 		}
 	}
 	return errors;

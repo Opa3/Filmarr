@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from filmarr.config import Settings
 from filmarr.context import AppContext
-from filmarr.core.auth import AuthService, Principal
+from filmarr.core.auth import AuthService, Principal, Session
 from filmarr.core.crypto import SecretCipher
 from filmarr.core.settings import SettingsStore
 from filmarr.jobs import JobQueue
@@ -80,3 +80,18 @@ def current_user(
 
 AuthDep = Annotated[AuthService, Depends(get_auth)]
 CurrentUserDep = Annotated[Principal, Depends(current_user)]
+
+
+def fresh_login(request: Request, auth: AuthDep) -> None:
+    """403 ``sign_in_again`` when the login via Keycloak is older than a few minutes
+    (``AuthService.is_fresh``). The web UI then offers to sign in again."""
+    session: Session | None = getattr(request.state, "session", None)
+    if session is not None and not auth.is_fresh(session):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            {"code": "sign_in_again", "message": "sign in via Keycloak again for this"},
+        )
+
+
+FreshLogin = Depends(fresh_login)
+"""For what outlives a session, in ``dependencies`` of the route."""

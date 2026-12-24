@@ -48,9 +48,10 @@ from filmarr.core.hermes.caller import (
 )
 from filmarr.core.hermes.decisions import DECISION_TOOLS, DELETE_TOOLS, DecisionTools
 from filmarr.core.hermes.follow import follow
+from filmarr.core.hermes.limits import Hourly
 from filmarr.core.hermes.status import STATUS_TOOLS, StatusTools
 from filmarr.core.hermes.subtitles import SUBTITLE_TOOLS, SubtitleTools
-from filmarr.core.hermes.texts import listing, say
+from filmarr.core.hermes.texts import label, listing, say
 from filmarr.core.settings import SettingsStore
 from filmarr.core.settings.sections.hermes import (
     HermesLanguage,
@@ -82,6 +83,8 @@ logger = logging.getLogger(__name__)
 
 MANAGER_NAMES = {TitleKind.MOVIE: "Radarr", TitleKind.SERIES: "Sonarr"}
 OVERVIEW_LENGTH = 300
+CANCELLATIONS_PER_HOUR = 20
+"""For each person, or for the agent itself when it does not tell people apart."""
 """Seerr's overview is a paragraph; the agent needs enough to tell two hits apart."""
 _OPEN_REQUEST = frozenset({RequestStatus.PENDING, RequestStatus.APPROVED, RequestStatus.FAILED})
 _FOLLOWED_RESULTS = frozenset({"requested", "already_requested", "nothing_to_request"})
@@ -217,6 +220,7 @@ class HermesTools:
         self._sessions = session_factory
         self._store = settings_store
         self._services = services
+        self._cancellations = Hourly(CANCELLATIONS_PER_HOUR, clock)
         status = StatusTools(
             session_factory=session_factory,
             settings_store=settings_store,
@@ -325,10 +329,7 @@ class HermesTools:
         return say(self._language, key, **params)
 
     def _label(self, title: str, kind: TitleKind, year: int | None) -> str:
-        kind_word = self._say(f"kind.{kind.value}")
-        if year is None:
-            return self._say("label.no_year", title=title, kind=kind_word)
-        return self._say("label", title=title, kind=kind_word, year=year)
+        return label(self._language, title, kind.value, year)
 
     @asynccontextmanager
     async def _seerr(self) -> AsyncIterator[RequestPortal]:
@@ -568,6 +569,8 @@ class HermesTools:
                 raise ToolError(self._say("error.declined", request_id=request.id))
             if _arrived(request):
                 raise ToolError(self._say("error.arrived", title=label))
+            if not self._cancellations.take(str(caller.person_id)):
+                raise ToolError(self._say("error.cancel_limit", limit=CANCELLATIONS_PER_HOUR))
             try:
                 await seerr.delete_request(request.id)
             except PortalNotFoundError:

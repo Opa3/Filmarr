@@ -21,7 +21,8 @@ export const audioarr: SectionDef = {
 			name: 'api_key',
 			kind: 'secret',
 			label: 'connections.audioarr.apiKey',
-			help: 'connections.audioarr.apiKey.hint'
+			help: 'connections.audioarr.apiKey.hint',
+			sentTo: ['url']
 		},
 		{
 			name: 'public_url',

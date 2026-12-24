@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, apiRequest, readCookie, setUnauthorizedHandler } from './client.ts';
+import {
+	ApiError,
+	apiRequest,
+	readCookie,
+	setSignInAgainHandler,
+	setUnauthorizedHandler
+} from './client.ts';
 
 function respond(status: number, body?: unknown): typeof fetch {
 	return vi.fn(async () =>
@@ -119,6 +125,21 @@ describe('session handling', () => {
 
 		expect(handler).not.toHaveBeenCalled();
 		expect((error as ApiError).code).toBe('invalid_credentials');
+	});
+
+	it('says when the login is too old for a change', async () => {
+		const handler = vi.fn();
+		setSignInAgainHandler(handler);
+		const refuse = (code: string) =>
+			apiRequest('/auth/api-key', {
+				method: 'POST',
+				fetch: respond(403, { detail: { code, message: '...' } })
+			}).catch((e: unknown) => e);
+
+		await refuse('other');
+		expect(handler).not.toHaveBeenCalled();
+		expect(((await refuse('sign_in_again')) as ApiError).status).toBe(403);
+		expect(handler).toHaveBeenCalledOnce();
 	});
 
 	it('reads cookies by name', () => {

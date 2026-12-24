@@ -17,13 +17,21 @@ services:
     image: ghcr.io/opa3/filmarr:${FILMARR_VERSION:-0.7.0} # a fixed version, never main
     container_name: filmarr
     restart: unless-stopped
+    # Filmarr handles names and answers from the internet. It gets no more rights than it needs:
+    # as root it only gives /config to PUID:PGID, then it runs as that user for good.
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID]
+    read_only: true
+    tmpfs: ["/tmp"]
+    pids_limit: 512
     environment:
       PUID: "${PUID:-1000}"
       PGID: "${PGID:-1000}"
       TZ: "${TZ:-Europe/Berlin}"
-      # Behind a reverse proxy: address or network of the proxy, so Filmarr sees https and the
-      # real address of the browser (docs/anmeldung.md).
-      # FORWARDED_ALLOW_IPS: "172.18.0.0/16"
+      # Behind a reverse proxy: its address, so Filmarr sees https and the real address of the
+      # browser. Never "*": then everyone can choose that address (docs/anmeldung.md).
+      # FORWARDED_ALLOW_IPS: "172.18.0.2"
     ports:
       - "8586:8586"
     volumes:

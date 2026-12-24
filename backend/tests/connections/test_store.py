@@ -215,12 +215,43 @@ async def test_changes_are_tried_with_the_stored_key(
 ) -> None:
     connection = await create_connection(session, secrets, radarr_draft())
 
-    config = changed_config(connection, secrets, ConnectionChanges(base_url="http://other:7878"))
+    moved = ConnectionChanges(base_url="http://radarr:7878/films")
+    config = changed_config(connection, secrets, moved)
 
-    assert config.base_url == "http://other:7878"
+    assert config.base_url == "http://radarr:7878/films"
     assert config.api_key is not None
     assert config.api_key.get_secret_value() == RADARR_KEY
     assert connection.base_url == "http://radarr:7878"
+
+
+@pytest.mark.parametrize(
+    "address", ["http://other:7878", "https://radarr:7878", "http://radarr:7879"]
+)
+async def test_a_stored_credential_stays_with_its_server(
+    session: AsyncSession, secrets: SecretCipher, address: str
+) -> None:
+    connection = await create_connection(
+        session,
+        secrets,
+        ConnectionDraft(
+            kind=ServiceKind.QBITTORRENT,
+            base_url="http://radarr:7878",
+            username="alex",
+            password=SecretStr("a-password-0123456789"),
+        ),
+    )
+    moved = ConnectionChanges(base_url=address)
+
+    with pytest.raises(InvalidConnectionError) as tested:
+        changed_config(connection, secrets, moved)
+    with pytest.raises(InvalidConnectionError) as saved:
+        await update_connection(session, secrets, connection, moved)
+
+    assert set(tested.value.errors) == set(saved.value.errors) == {"password"}
+    assert connection.base_url == "http://radarr:7878"
+    for password in (SecretStr("another-one-0123456789"), None):
+        entered = ConnectionChanges(base_url=address, password=password)
+        assert changed_config(connection, secrets, entered).base_url == address
 
 
 # -------------------------------------------------------------------------------- change
