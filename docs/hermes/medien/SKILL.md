@@ -1,7 +1,7 @@
 ---
 name: medien
 description: Start here when Filmarr and AudioARR are both connected and a message does not say whether it means a film, a series or an audiobook, for example a title wish ("hol mir Dune"), a question where things stand ("was lädt gerade?", "wo bleibt …?"), a request to cancel one ("brich Dune ab") or a reply that does not show which app it answers. Decides which app is meant, asks only when it stays unclear, answers questions about both apps in one go, then follows the skill filmarr or audioarr.
-version: 1.1.0
+version: 1.2.0
 metadata:
   hermes:
     tags: [media, films, movies, series, tv, audiobooks, filmarr, audioarr]
@@ -63,9 +63,10 @@ Go through these rules in order. The first one that decides wins.
      Beck" can be the narrator. Only "Staffel" decides for a TV series, "Band" for books.
    - Words of both media: the one to be fetched wins, not the one named as reference: "den Film
      zum Buch" is a film, "das Hörbuch zum Film" an audiobook.
-   - Music, podcasts, e-books ("zum Lesen", Kindle) and games cannot be requested here: say so
-     and request nothing. Where an e-book stands, `mcp_audioarr_get_status` may know: AudioARR's
-     own app can offer e-books.
+   - Music, podcasts and games cannot be requested here: say so and request nothing.
+   - An e-book ("als E-Book", "zum Lesen", Kindle) is AudioARR's when `mcp_audioarr_request_ebook`
+     is there (skill `audioarr`, "E-books"). Without that tool it cannot be requested here: say so.
+     Where an e-book stands, `mcp_audioarr_get_status` may know.
 2. **The conversation says it.** A follow-up that points back and names no title of its own stays
    with the medium of the turn before: "und den zweiten Teil auch", "die nächste Staffel", "nimm
    die englische Fassung". A message with a new title ("und Shogun?") is no follow-up: go on
