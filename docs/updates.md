@@ -9,9 +9,10 @@ steht oben in der Leiste „Update 0.7.0“, und auf der Systemseite zeigt die K
 - **was neu ist**: die Beschreibung jedes Releases seit der laufenden Version (bis zu zehn,
   das neueste aufgeklappt), so wie sie auf GitHub steht, mit Link dorthin.
 
-Filmarr **installiert nichts**. Die neue Version kommt wie immer über den Compose-Eintrag
-([betrieb.md](betrieb.md#image-und-versionen)); die Karte nimmt nur das Suchen, Abtippen und
-Nachlesen ab. Der Hinweis ist nur für Admins sichtbar.
+Filmarr **installiert nichts von selbst**. Die neue Version kommt über den Compose-Eintrag
+([betrieb.md](betrieb.md#image-und-versionen)); die Karte nimmt das Suchen, Abtippen und Nachlesen
+ab. Mit `arr` auf dem Server gibt es statt der Zeile einen
+[Knopf](#per-knopf-installieren-mit-arr). Der Hinweis ist nur für Admins sichtbar.
 
 ## Einschalten
 
@@ -29,6 +30,43 @@ Der Hinweis ist **aus**, bis man ihn einschaltet. Ein Token ist dafür nicht nö
 
 Ein eingetragenes Token liegt verschlüsselt in `/config` wie alle anderen Zugangsdaten, wird nie
 angezeigt und geht nur an `api.github.com`.
+
+## Per Knopf installieren (mit arr)
+
+Läuft Filmarr in einer Installation von [arr](https://github.com/Opa3/arr), kann die Karte die neue
+Version auch **installieren**: „Jetzt aktualisieren“, noch einmal bestätigen, zusehen. Einschalten,
+einmal auf dem Server (kennt `arr` den Befehl noch nicht, vorher `sudo arr self-update`):
+
+```bash
+sudo arr updater on
+```
+
+Das schaltet auch den Update-Hinweis ein. Ohne `arr` (YAMS, eigenes Compose) bleibt es bei der Zeile
+für den Compose-Eintrag.
+
+Filmarr selbst **bekommt keinen Docker-Zugang**: Es ist oft aus dem Internet erreichbar, und wer
+Docker steuert, dem gehört der Server. Es legt nur eine kleine Datei in einen Ordner, „bitte bring
+mich auf Version X“. `arr` prüft auf dem Server bei GitHub, ob X veröffentlicht und neuer ist, und
+macht den Rest:
+
+1. das Image laden, Filmarr läuft solange weiter,
+2. Filmarr anhalten und die Einstellungen samt Datenbank kopieren,
+3. die neue Version starten und bis zu fünf Minuten warten, bis sie antwortet,
+4. **läuft sie nicht, zurück**: alte Version, Einstellungen von vorher. Die Karte zeigt dann den
+   Grund und die letzten Zeilen aus dem Log.
+
+Die Karte zeigt die Schritte. Während Filmarr neu startet, ist es kurz nicht erreichbar; die Seite
+wartet und lädt sich danach neu. Man kann sie auch schließen, das Update läuft auf dem Server weiter.
+
+Drücken dürfen nur Admins, die selbst angemeldet sind. Der API-Key darf den Stand lesen, aber kein
+Update starten. Wer es angestoßen hat, steht im Verlauf (`system.update`).
+
+| Karte sagt | Was tun |
+| --- | --- |
+| arr hat sich noch nicht gemeldet | auf dem Server `sudo arr updater`: läuft der Dienst? `sudo arr updater on` legt ihn neu an. „Auftrag zurückziehen“ nimmt die Bitte zurück |
+| Das Image dieser Version gibt es noch nicht | direkt nach einem Release baut GitHub es noch; später noch einmal versuchen |
+| Das Image ist … fest eingetragen | in `compose.custom.yaml` steht ein eigenes Image; `arr` lässt es in Ruhe |
+| Die neue Version stürzte beim Start ab | die alte läuft wieder. Die Meldung aufklappen; das ganze Log liegt auf dem Server unter `/opt/arr/updater/filmarr/` |
 
 ## Wie oft Filmarr fragt
 
@@ -68,11 +106,22 @@ Die Karte nennt den Grund, darunter steht GitHubs Antwort:
   `needs_token`, `token_rejected`, `rate_limited`, `unreachable`, `invalid`), `current`,
   `update_available`, `latest`, `newer` (neueste zuerst, mit `version`, `name`, `notes`,
   `published_at`, `url`), `image`, `compose_line`, `service`, `checked_at`.
+- `GET /api/v1/system/update/install` (Admin oder API-Key): `available` (`arr` nimmt hier Aufträge
+  an), `request_id` und `requested_at` (ein Auftrag, den `arr` noch nicht genommen hat), `job` (das
+  laufende oder letzte Update: `id`, `old`, `new`, `state`, `step`, `code`, `detail`, `started_at`,
+  `finished_at`).
+- `POST /api/v1/system/update/install` mit `{"version": "0.8.0"}` (nur angemeldete Admins): 202 mit
+  der `request_id`; 409, wenn `arr` hier keine Aufträge annimmt, schon eins läuft oder die Version
+  nicht unter `newer` steht. `DELETE` zieht einen Auftrag zurück, solange `arr` ihn nicht hat.
+- Zwischen Filmarr und `arr` liegen zwei Ordner: `/arr/inbox` (hier schreibt Filmarr
+  `request.json`) und `/arr/status` (nur lesbar, hier schreibt `arr` `status.json`). Das Format steht
+  bei `arr` in `docs/entwicklung.md`. `FILMARR_ARR_DIR` verlegt beide für Versuche.
 - Einstellungen: Abschnitt `updates` (`enabled`, aus; `github_token`, geheim). Der Test
   (`POST /api/v1/system/update/test`, Antwort wie bei den Verbindungstests) liest die Releases mit den Werten des Formulars und
   nennt die neueste Version; er speichert nichts.
-- Code: `backend/src/filmarr/core/updates/` (Suchen und Vergleichen),
+- Code: `backend/src/filmarr/core/updates/` (Suchen und Vergleichen; `installer.py`: der Auftrag),
   `integrations/github/releases.py` (die Abfrage), `api/v1/update.py`, in der Oberfläche `lib/updates/` (Hinweis,
-  Darstellung der Beschreibung) und `lib/system/UpdatesCard.svelte`.
+  Darstellung der Beschreibung, Verlauf eines Updates), `lib/system/UpdatesCard.svelte` und
+  `UpdateInstall.svelte`.
 - AudioARR hat denselben Hinweis, dort für sich selbst (`ghcr.io/opa3/audioarr`). Das Token ist
   je App ein eigenes: es gilt nur für das Repository, für das man es angelegt hat.

@@ -99,7 +99,8 @@ ersetzt den Container. Ohne YAMS: `docker compose pull filmarr && docker compose
 Die Migrationen laufen beim Start, vorher legt Filmarr eine Kopie der Datenbank an (siehe
 unten). Die Einstellungen, Verbindungen und der Verlauf bleiben, sie liegen in `/config`.
 Ob es eine neue Version gibt, zeigt Filmarr selbst, wenn man den [Update-Hinweis](updates.md)
-einschaltet.
+einschaltet. In einer Installation von `arr` macht das ein
+[Knopf auf der Systemseite](updates.md#per-knopf-installieren-mit-arr), mit Sicherung und Rückweg.
 
 `docker compose` direkt (für `run`, `exec` und `stop` weiter unten) braucht auf YAMS beide
 Dateien. Im Installationsordner von YAMS:
