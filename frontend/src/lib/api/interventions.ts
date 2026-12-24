@@ -31,6 +31,7 @@ export const interventionOptions = [
 	'remove',
 	'wait',
 	'search',
+	'replace_file',
 	'pick_release',
 	'approve',
 	'decline',
@@ -230,6 +231,28 @@ export function previewImport(id: number): Promise<ImportFile[]> {
 	return apiRequest<ImportFile[]>(`/problems/${id}/import`);
 }
 
+/** What "delete and search again" would delete and block now. */
+export interface Replacement {
+	/** `null`: there is no file, only the search is left. */
+	file: {
+		/** For `file_id`: only this file is deleted. */
+		id: number;
+		name: string | null;
+		quality: string | null;
+		size_bytes: number;
+		/** Every episode in the file (`S01E02`); empty for a film. */
+		episodes: string[];
+	} | null;
+	/** The release the file came from. `null`: the service does not know it any more. */
+	release: string | null;
+	/** The release goes on the blocklist; `false` with a `release`: it is on it already. */
+	blocks: boolean;
+}
+
+export function previewReplacement(id: number): Promise<Replacement> {
+	return apiRequest<Replacement>(`/problems/${id}/replace`);
+}
+
 export interface SubtitleHit {
 	/** For `subtitle_id`: valid for 30 minutes. */
 	id: string;
@@ -254,6 +277,8 @@ export interface ActionChoice {
 	reason?: string;
 	/** `comment`: the answer to the report, sent to Seerr. */
 	comment?: string;
+	/** `replace_file`: `file.id` of `previewReplacement`; `null` when it found none. */
+	file_id?: number | null;
 }
 
 export interface ActionResult {
@@ -327,6 +352,7 @@ export const failureCodes = [
 	'not_offered',
 	'invalid',
 	'expired',
+	'changed',
 	'not_allowed',
 	'no_connection',
 	'gone',
@@ -344,7 +370,10 @@ export interface Failure {
 	code: FailureCode | null;
 	/** What the service or Filmarr said, in English. */
 	message: string | null;
-	/** `removed`: the old download is already removed and blocked, the new one did not come. */
+	/**
+	 * What was done before it failed. `removed`: the old download is already removed and blocked,
+	 * the new one did not come. `file_deleted`: the file is gone, the search did not start.
+	 */
 	done: string | null;
 	/** Seerr's reason for a refusal. */
 	reason: string | null;

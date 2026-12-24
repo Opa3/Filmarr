@@ -170,3 +170,24 @@ def test_a_stuck_download_without_a_title_links_the_interventions() -> None:
     assert english is not None
     assert english.message.startswith("The download of “Severance.S02.1080p” had stood still")
     assert english.link == f"{BASE}/problems"
+
+
+def test_a_replaced_file_says_whether_another_is_on_its_way() -> None:
+    facts: dict[str, object] = {"kind": "movie", "name": "Arrival", "year": 2016}
+
+    def message(**data: object) -> str:
+        replaced = event("action.file_replaced", "Satz.", {**facts, "service": "radarr", **data})
+        english = render(replaced, language=Language.EN, base_url=BASE)
+        assert english is not None and english.group is Group.ACTIVITY
+        return english.message.removeprefix("system ")
+
+    assert message(deleted=True, blocklisted=True, search=True) == (
+        "deleted the file of “Arrival” (film, 2016) and blocked its release, "
+        "Radarr searches for another"
+    )
+    assert message(deleted=True, search=False, error="unreachable").endswith(
+        "the file of “Arrival” (film, 2016); the new search failed"
+    )
+    assert message(deleted=False, search=True) == (
+        "had Radarr search for “Arrival” (film, 2016) again"
+    )

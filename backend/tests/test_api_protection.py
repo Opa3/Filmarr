@@ -273,6 +273,8 @@ def test_a_reader_reaches_exactly_the_listed_routes(app: FastAPI) -> None:
     assert not reader_may("GET", "/api/v1/titles/1/sync")
     assert not reader_may("POST", "/api/v1/titles/1")
     assert not reader_may("GET", "/api/v1/problems/1/releases")
+    assert not reader_may("GET", "/api/v1/problems/1/replace")
+    assert not reader_may("GET", "/api/v1/blocklist")
     assert not reader_may("GET", "/api/v1/requests/../settings")
 
 

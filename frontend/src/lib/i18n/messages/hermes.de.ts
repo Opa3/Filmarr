@@ -122,6 +122,9 @@ const messages = {
 	'hermes.tool.remove_download':
 		'Entfernt den Download eines Eingriffs samt Dateien im Download-Programm.',
 	'hermes.tool.scan_library': 'Lässt Jellyfin seine Bibliotheken neu einlesen.',
+	'hermes.tool.answer_report':
+		'Antwortet auf ein Problem, das jemand in Seerr gemeldet hat, mit den Worten aus dem Chat.',
+	'hermes.tool.resolve_report': 'Markiert ein gemeldetes Problem in Seerr als erledigt.',
 	'hermes.tool.put_off_decision': 'Stellt einen Eingriff für einige Stunden zurück.',
 	'hermes.tool.pause_downloads':
 		'Hält die Downloads der Filme und Serien in SABnzbd und qBittorrent an.',

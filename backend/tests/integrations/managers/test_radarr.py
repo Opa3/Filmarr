@@ -552,6 +552,24 @@ async def test_history_events_radarr_does_not_know(api: FakeArr, radarr: Radarr)
         await radarr.history_since(datetime(2026, 12, 9, 20, 0))
 
 
+async def test_a_download_is_marked_as_failed_and_its_file_deleted(
+    api: FakeArr, radarr: Radarr
+) -> None:
+    api.on("GET", "/history/movie", fixture(ServiceKind.RADARR, "history")["records"])
+    api.on("POST", "/history/failed/501")
+    api.on("DELETE", "/moviefile/31")
+
+    history = await radarr.history_for_movie(14)
+    files = {record.id: record.file_id for record in history}
+    # Only an import names the file it became.
+    assert files == {504: None, 503: 31, 502: None, 501: None}
+
+    await radarr.mark_failed(501)
+    assert (api.last.method, api.last.url.path) == ("POST", f"{api.root}/history/failed/501")
+    await radarr.delete_movie_file(31)
+    assert (api.last.method, api.last.url.path) == ("DELETE", f"{api.root}/moviefile/31")
+
+
 # -------------------------------------------------------------------- wanted and calendar
 
 

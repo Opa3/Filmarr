@@ -22,6 +22,8 @@ const actionEvents: Record<string, Tone> = {
 	'action.release_grabbed': 'busy',
 	'action.download_removed': 'muted',
 	'action.search_started': 'busy',
+	'action.file_replaced': 'busy',
+	'action.release_unblocked': 'muted',
 	'action.library_scanned': 'busy',
 	'action.subtitles_searched': 'busy',
 	'action.subtitle_downloaded': 'busy',
@@ -78,6 +80,13 @@ export function describeIntervention(
 			},
 			tone: entry.data.files === false ? 'warn' : actionEvents[type],
 			detail: []
+		};
+	}
+	if (type === 'action.file_replaced' && entry.data.search === false) {
+		return {
+			text: { key: 'interventions.event.action.file_replaced.failed' },
+			tone: 'warn',
+			detail
 		};
 	}
 	if (type in actionEvents) {

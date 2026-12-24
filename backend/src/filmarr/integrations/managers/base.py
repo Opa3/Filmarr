@@ -565,6 +565,8 @@ class HistoryRecord(ManagerModel):
     dropped_path: str | None = None
     """Where the import took the file from."""
     imported_path: str | None = None
+    file_id: int | None = None
+    """An import: the file it became (``MediaFile.id``)."""
 
 
 # ------------------------------------------------------------------------------- commands
@@ -997,6 +999,13 @@ class MediaManager(ServiceAdapter, Protocol):
         """Everything that happened at or after ``since``, in one answer."""
         ...
 
+    async def mark_failed(self, grab_id: int) -> None:
+        """Say that a download was no good although it was imported: its release goes on the
+        blocklist, and the service looks for another one if it is set up to do so after a
+        failed download. ``grab_id``: the entry ``GRABBED`` of the history. The entry of the
+        import will not do: the service answers 200 and blocks nothing (Radarr 7.0)."""
+        ...
+
     # ----------------------------------------------------------------------- commands
 
     async def search_missing(self) -> Command:
@@ -1146,6 +1155,11 @@ class MovieManager(MediaManager, Protocol):
     ) -> None:
         """Take a film out of the library. ``delete_files`` has to be given: with it the
         folder of the film is deleted from disk. ``add_exclusion``: lists never add it again."""
+        ...
+
+    async def delete_movie_file(self, file_id: int) -> None:
+        """Delete the file of a film from disk. The film stays in the library, without a file;
+        while it is monitored, Radarr takes the next release it finds."""
         ...
 
 

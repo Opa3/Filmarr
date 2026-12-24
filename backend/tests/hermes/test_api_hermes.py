@@ -43,6 +43,8 @@ async def test_the_page_learns_where_the_agent_connects_and_which_tools_it_gets(
         ("retry", False, "decisions"),
         ("remove_download", False, "decisions"),
         ("scan_library", False, "decisions"),
+        ("answer_report", False, "decisions"),
+        ("resolve_report", False, "decisions"),
         ("put_off_decision", False, "decisions"),
         ("pause_downloads", False, "decisions"),
         ("resume_downloads", False, "decisions"),

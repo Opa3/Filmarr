@@ -4,7 +4,8 @@ The services of the demo report a little trouble of their own: Sonarr's root fol
 of space and one indexer of Prowlarr is blocked after failures. The interactive search finds a
 handful of releases for every title, some of them rejected with the service's reason, and the
 stuck import of "The Zone of Interest" holds a film and a sample. Loading, importing or
-removing anything stays "not in the demo": the world does not change by a decision.
+removing anything stays "not in the demo": the world does not change by a decision. Only the
+blocklists do: a release that is lifted is gone from them.
 """
 
 from datetime import timedelta
@@ -20,10 +21,13 @@ from filmarr.integrations.indexers.base import (
     IndexerProtocol,
 )
 from filmarr.integrations.managers.base import (
+    BlocklistEntry,
     DiskSpace,
     DownloadProtocol,
     HealthLevel,
     HealthMessage,
+    HistoryEvent,
+    HistoryRecord,
     ImportCandidate,
     Language,
     Quality,
@@ -293,3 +297,67 @@ def import_candidates(world: DemoWorld, download_id: str) -> list[ImportCandidat
             rejections=(Rejection(reason="Sample"),),
         ),
     ]
+
+
+def old_history(world: DemoWorld) -> list[HistoryRecord]:
+    """What Radarr still knows of "Inception", the film with the reported problem. It is older
+    than anything the sync reads, so only a look at the film itself brings it up."""
+    release = "Inception.2010.German.DL.1080p.BluRay.x264-DEMO"
+    download = "SABnzbd_nzo_inception"
+    return [
+        HistoryRecord(
+            id=901 + number,
+            event=event,
+            date=world.ago(days=20, minutes=40 - 40 * number),
+            movie_id=8,
+            download_id=download,
+            source_title=release,
+            quality=BLURAY_1080,
+            file_id=8 if event is HistoryEvent.IMPORTED else None,
+        )
+        for number, event in enumerate((HistoryEvent.GRABBED, HistoryEvent.IMPORTED))
+    ]
+
+
+def blocklist(world: DemoWorld, *, series: bool) -> list[BlocklistEntry]:
+    """What Radarr and Sonarr do not load any more, newest first."""
+    usenet, torrent = DownloadProtocol.USENET, DownloadProtocol.TORRENT
+    entries = (
+        [
+            BlocklistEntry(
+                id=1,
+                source_title="Dark.S03E04.German.DL.1080p.NF.WEB.h264-NUKED",
+                date=world.ago(days=9),
+                series_id=2,
+                episode_ids=(2304,),
+                protocol=usenet,
+                indexer="DemoIndexer",
+                message="Unpacking failed, archive requires a password",
+                quality=WEB_1080,
+            )
+        ]
+        if series
+        else [
+            BlocklistEntry(
+                id=3,
+                source_title="Perfect.Days.2023.German.DL.1080p.WEB.h264-NUKED",
+                date=world.ago(hours=5),
+                movie_id=11,
+                protocol=usenet,
+                indexer="DemoIndexer",
+                message="Aborted, cannot be completed - https://sabnzbd.org/not-complete",
+                quality=WEB_1080,
+            ),
+            BlocklistEntry(
+                id=2,
+                source_title="Arrival.2016.MULTi.1080p.BluRay.x264-DEMO",
+                date=world.ago(days=20),
+                movie_id=1,
+                protocol=torrent,
+                indexer="DemoTracker",
+                message="Manually marked as failed",
+                quality=BLURAY_1080,
+            ),
+        ]
+    )
+    return [entry for entry in entries if (series, entry.id) not in world.unblocked]

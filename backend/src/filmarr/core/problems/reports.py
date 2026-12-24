@@ -147,6 +147,7 @@ async def _candidate(
         "episode": issue.episode,
         "seasons": _seasons(issue),
         "title_kind": TitleKind.MOVIE.value if movie else TitleKind.SERIES.value,
+        "has_file": instance.has_file if movie and instance is not None else None,
         "media_name": media_name,
     }
     return Candidate(

@@ -6,12 +6,14 @@
 		readHistoryShow,
 		type HistoryShow
 	} from '#lib/activity/history.ts';
+	import BlockedReleases from '#lib/activity/BlockedReleases.svelte';
 	import QueueRow from '#lib/activity/QueueRow.svelte';
 	import { totalSpeed } from '#lib/activity/speed.ts';
 	import { addressParams } from '#lib/address.ts';
 	import { listHistory, listQueue, type QueueEntry } from '#lib/api/activity.ts';
 	import { getOverview } from '#lib/api/overview.ts';
 	import type { HistoryEntry } from '#lib/api/titles.ts';
+	import { access } from '#lib/auth/access.svelte.ts';
 	import Card from '#lib/components/Card.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import RowList from '#lib/components/RowList.svelte';
@@ -173,6 +175,10 @@
 			</p>
 		{/if}
 	</Card>
+
+	{#if !access.readOnly}
+		<BlockedReleases />
+	{/if}
 
 	<Card title={t('activity.history.title')} text={t('activity.history.text')}>
 		<label class="grid w-56 max-w-full gap-1.5">

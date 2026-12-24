@@ -20,12 +20,15 @@ from filmarr.integrations.base import (
 from filmarr.integrations.download_clients.base import DownloadClient, UsenetClient
 from filmarr.integrations.indexers.base import IndexerInfo, IndexerManager, IndexerTestResult
 from filmarr.integrations.managers.base import (
+    BlocklistEntry,
     Command,
     CommandStatus,
     DiskSpace,
     Episode,
     EpisodeFile,
     HealthMessage,
+    HistoryEvent,
+    HistoryRecord,
     ImportCandidate,
     ImportChoice,
     ImportMode,
@@ -39,7 +42,7 @@ from filmarr.integrations.managers.base import (
     SeriesManager,
 )
 from filmarr.integrations.mediaserver.base import LibraryScan, MediaServer, ScanResult
-from filmarr.integrations.portal.base import RequestPortal
+from filmarr.integrations.portal.base import PortalNotFoundError, RequestPortal
 from filmarr.integrations.subtitles.base import HealthIssue, SubtitleCandidate, SubtitleManager
 
 NOW = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
@@ -65,6 +68,8 @@ class FakeManager:
     shows: dict[int, Series] = field(default_factory=dict)
     files: list[EpisodeFile] = field(default_factory=list)
     listed_episodes: list[Episode] = field(default_factory=list)
+    past: list[HistoryRecord] = field(default_factory=list)
+    blocked: list[BlocklistEntry] = field(default_factory=list)
     calls: list[tuple[str, Any]] = field(default_factory=list)
     refuse: set[str] = field(default_factory=set)
     """Calls that answer HTTP 400."""
@@ -127,6 +132,48 @@ class FakeManager:
     async def refresh_downloads(self) -> Command:
         self.calls.append(("refresh", None))
         return command("RefreshMonitoredDownloads")
+
+    async def history_for_movie(
+        self, movie_id: int, *, event: HistoryEvent | None = None
+    ) -> list[HistoryRecord]:
+        return [record for record in self.past if record.movie_id == movie_id]
+
+    async def history_for_series(
+        self,
+        series_id: int,
+        *,
+        season_number: int | None = None,
+        event: HistoryEvent | None = None,
+    ) -> list[HistoryRecord]:
+        return [record for record in self.past if record.series_id == series_id]
+
+    async def mark_failed(self, grab_id: int) -> None:
+        self._refused("mark_failed")
+        self.calls.append(("mark_failed", grab_id))
+
+    async def blocklist(self, *, page: int = 1, page_size: int = 50) -> Page[BlocklistEntry]:
+        self._refused("blocklist")
+        self.calls.append(("blocklist", (page, page_size)))
+        start = (page - 1) * page_size
+        return Page(
+            items=tuple(self.blocked[start : start + page_size]),
+            page=page,
+            page_size=page_size,
+            total=len(self.blocked),
+        )
+
+    async def remove_from_blocklist(self, entry_ids: Sequence[int]) -> None:
+        self.calls.append(("remove_from_blocklist", list(entry_ids)))
+        self.blocked = [entry for entry in self.blocked if entry.id not in entry_ids]
+
+    async def delete_movie_file(self, file_id: int) -> None:
+        self._refused("delete_movie_file")
+        self.calls.append(("delete_movie_file", file_id))
+
+    async def search_episodes(self, episode_ids: Sequence[int]) -> Command:
+        self._refused("search_episodes")
+        self.calls.append(("search_episodes", list(episode_ids)))
+        return command("EpisodeSearch")
 
     async def search_movies(self, movie_ids: Sequence[int]) -> Command:
         self.calls.append(("search_movies", list(movie_ids)))
@@ -290,6 +337,28 @@ class FakeClient:
         return count
 
 
+@dataclass
+class FakePortal:
+    """Seerr, for the reported problems. Deciding requests is tested against ``FakeSeerr``."""
+
+    calls: list[tuple[str, Any]] = field(default_factory=list)
+    gone: bool = False
+
+    async def resolve_issue(self, issue_id: int, *, acting_user_id: int | None = None) -> None:
+        self._there()
+        self.calls.append(("resolve_issue", issue_id))
+
+    async def comment_issue(
+        self, issue_id: int, message: str, *, acting_user_id: int | None = None
+    ) -> None:
+        self._there()
+        self.calls.append(("comment_issue", (issue_id, message)))
+
+    def _there(self) -> None:
+        if self.gone:
+            raise PortalNotFoundError("Seerr: no such issue", status_code=404)
+
+
 def config(kind: ServiceKind, connection_id: int = 1) -> ConnectionConfig:
     return ConnectionConfig(
         id=connection_id,
@@ -309,6 +378,7 @@ class FakeServices:
     bazarr_fake: FakeBazarr = field(default_factory=FakeBazarr)
     jellyfin_fake: FakeJellyfin = field(default_factory=FakeJellyfin)
     prowlarr_fake: FakeProwlarr = field(default_factory=FakeProwlarr)
+    seerr_fake: FakePortal = field(default_factory=FakePortal)
     sabnzbd_switch: FakeClient = field(default_factory=FakeClient)
     qbittorrent_switch: FakeClient = field(default_factory=FakeClient)
     missing: set[ServiceKind] = field(default_factory=set)
@@ -336,7 +406,7 @@ class FakeServices:
         return _yield(cast(SeriesManager, self.sonarr_fake))
 
     def seerr(self) -> AbstractAsyncContextManager[RequestPortal]:
-        raise AssertionError("the decisions are tested against FakeSeerr")
+        return _yield(cast(RequestPortal, self.seerr_fake))
 
     def jellyfin(self) -> AbstractAsyncContextManager[MediaServer]:
         return _yield(cast(MediaServer, self.jellyfin_fake))

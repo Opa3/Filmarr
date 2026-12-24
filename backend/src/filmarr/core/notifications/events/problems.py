@@ -166,6 +166,15 @@ def _english_action(event: Event) -> str:
             return text
         case actions.SEARCH_STARTED:
             return f"{who} had {_service(event)} search for {label} again"
+        case actions.FILE_REPLACED:
+            if not event.data.get("deleted"):
+                return f"{who} had {_service(event)} search for {label} again"
+            text = f"{who} deleted the file of {label}"
+            if event.data.get("blocklisted"):
+                text += " and blocked its release"
+            if event.data.get("search"):
+                return f"{text}, {_service(event)} searches for another"
+            return f"{text}; the new search failed"
         case actions.LIBRARY_SCANNED:
             return f"{who} had Jellyfin scan its libraries for {label}"
         case actions.SUBTITLES_SEARCHED:
@@ -205,6 +214,9 @@ def _actions() -> tuple[EventSpec, ...]:
         actions.RELEASE_GRABBED: Localized(de="Anderes Release geladen", en="Other release loaded"),
         actions.DOWNLOAD_REMOVED: Localized(de="Download entfernt", en="Download removed"),
         actions.SEARCH_STARTED: Localized(de="Suche angestoßen", en="Search started"),
+        actions.FILE_REPLACED: Localized(
+            de="Datei gelöscht und neu gesucht", en="File deleted and searched again"
+        ),
         actions.LIBRARY_SCANNED: Localized(de="Bibliothek gescannt", en="Library scanned"),
         actions.SUBTITLES_SEARCHED: Localized(de="Untertitel gesucht", en="Subtitles searched"),
         actions.SUBTITLE_DOWNLOADED: Localized(de="Untertitel geladen", en="Subtitles loaded"),
