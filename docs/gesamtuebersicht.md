@@ -44,7 +44,7 @@ Geduld; eine Minute später, beim nächsten Laden der Seite, versucht sie es ern
 ```json
 {
   "app": "filmarr",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "stuck": { "total": 3, "items": [ … ] },
   "loading": { "total": 1, "items": [ … ] },
   "recent": { "total": 12, "items": [ … ] }
