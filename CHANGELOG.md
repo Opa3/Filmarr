@@ -8,6 +8,17 @@ Diese Datei wird nicht von Hand bearbeitet: Jeder Pull Request legt einen Schnip
 
 ## Unveröffentlicht
 
+## 0.8.1 – 2026-12-24
+
+Der gemeinsame Hermes-Skill `medien` kann jetzt auch E-Books. Filmarr selbst läuft unverändert.
+Keine Migration.
+
+### Geändert
+
+- **E-Books im Chat.** Der gemeinsame Skill `medien` (1.2.0) reicht den Wunsch nach einem E-Book
+  an AudioARR weiter, sobald AudioARR E-Books über den Agenten anfragen kann. Den Skill neu nach
+  Hermes kopieren, danach `/reset`.
+
 ## 0.8.0 – 2026-12-24
 
 Kaputte Dateien mit einem Klick ersetzen, eine Sperrliste zum Ansehen, Hermes mit denselben

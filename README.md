@@ -14,7 +14,7 @@ Aussehen ([Entscheidung 0002](docs/adr/0002-verhaeltnis-zu-audioarr.md)).
 [docs/anleitung.md](docs/anleitung.md) an: Einrichten Schritt für Schritt, alle Seiten, Hermes
 im Chat, Pflege.
 
-**Stand:** Release 0.8.0 (24.12.2026), alles aus dem Plan außer den optionalen Paketen:
+**Stand:** Release 0.8.1 (24.12.2026), alles aus dem Plan außer den optionalen Paketen:
 Verbindungen zu allen acht Diensten, Abgleich und Spur jedes Titels, Übersicht, Filme & Serien,
 Anfragen, Aktivität, Kalender, Untertitel, Wiedergaben mit „Nicht mehr angeschaut“, Aufräumen,
 Eingriffe (auch über Hermes), Statistik, Systemseite, Benachrichtigungen mit Wochenübersicht,
@@ -26,8 +26,8 @@ gesammelt erledigen, „Einrichtung prüfen“, Suche in den Einstellungen, Eins
 übernehmen, Farbthemen, Update-Hinweis und Vorschläge mit Hörbüchern; neu in 0.6.0 Problemmeldungen
 aus Seerr, Fortschritt beim Jellyfin-Scan und Aufräumen auch für Titel, die nur in Jellyfin liegen;
 0.7.0 macht vor allem Anmeldung, API-Key und Hermes sicherer; neu in 0.8.0 „Löschen und neu suchen“
-und die Sperrliste. Was sich je Version ändert, steht in
-[CHANGELOG.md](CHANGELOG.md).
+und die Sperrliste; mit 0.8.1 reicht `medien` auch E-Book-Wünsche an AudioARR weiter. Was sich je
+Version ändert, steht in [CHANGELOG.md](CHANGELOG.md).
 
 Hier liegen Code, CI und die technische Dokumentation unter [`docs/`](docs/).
 
