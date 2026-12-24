@@ -1,6 +1,6 @@
 [project]
 name = "filmarr"
-version = "0.7.0"
+version = "0.8.0"
 description = "Control centre for films and series in front of Seerr, Radarr, Sonarr, Jellyfin and the download stack"
 license = "MIT"
 requires-python = ">=3.13"

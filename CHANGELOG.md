@@ -8,6 +8,75 @@ Diese Datei wird nicht von Hand bearbeitet: Jeder Pull Request legt einen Schnip
 
 ## Unveröffentlicht
 
+## 0.8.0 – 2026-12-24
+
+Kaputte Dateien mit einem Klick ersetzen, eine Sperrliste zum Ansehen, Hermes mit denselben
+Fähigkeiten wie in AudioARR und besser geschützte Zugänge. Das Update wird allen empfohlen. Bitte die
+Hermes-Skills neu übernehmen. Keine Migration.
+
+### Neu
+
+- **Hermes kann in Filmarr und AudioARR gleich viel.** Der gemeinsame Skill `medien` (1.1.0)
+  beantwortet „Was ist neu?“, „Was kommt?“, „Was lädt gerade?“ und „Läuft alles?“ für beide Apps
+  mit denselben Werkzeugen und nennt in beiden, wer schreibt, sobald „Personen unterscheiden“ dort
+  an ist. Dafür braucht es die AudioARR-Version mit dem Skill `audioarr` 1.4.0. Die Skills
+  `medien` und `filmarr` (1.7.0) neu nach Hermes kopieren, danach `/reset`
+  ([docs/hermes.md](docs/hermes.md#gemeinsamer-skill-für-filme-serien-und-hörbücher)).
+- Hermes findet eine Anfrage nach dem Titel (`list_requests` mit `query`).
+- **Löschen und neu suchen.** Hat jemand in Seerr ein Problem mit einem Film oder einer Folge
+  gemeldet, löscht dieser Knopf unter „Eingriffe“ die kaputte Datei, sperrt ihr Release und
+  lässt Radarr oder Sonarr ein anderes suchen. Vorher steht dort, welche Datei gelöscht und
+  welches Release gesperrt wird.
+- **Sperrliste.** Die Seite „Aktivität“ zeigt Admins, welche Releases Radarr und Sonarr nicht
+  mehr laden, seit wann und warum. „Freigeben“ nimmt ein Release wieder herunter.
+- **Hermes** kann ein in Seerr gemeldetes Problem beantworten und als erledigt melden, wenn
+  Eingriffe über den Agenten erlaubt sind (Werkzeuge `answer_report` und `resolve_report`).
+- **Update per Knopf, wo `arr` läuft.** Unter System → Updates steht dann „Jetzt aktualisieren“ statt
+  der Zeile für den Compose-Eintrag: `arr` lädt die neue Version, sichert die Einstellungen, startet
+  Filmarr neu und geht zur alten Version zurück, wenn die neue nicht läuft. Die Karte zeigt die
+  Schritte und, wenn es schiefging, den Grund. Filmarr bekommt dafür keinen Docker-Zugang. Ab Werk
+  aus, eingeschaltet wird es auf dem Server mit `sudo arr updater on`
+  ([docs/updates.md](docs/updates.md#per-knopf-installieren-mit-arr)).
+
+### Geändert
+
+- Mit „Eingriffe über den Agenten erlauben“ bricht Hermes auf Wunsch jede offene Anfrage ab,
+  nicht nur eigene; unterscheidet er Personen, nur für einen Admin.
+- **Ein Geheimnis geht nur an den Server, für den es eingegeben wurde.** Wer die Adresse einer
+  Verbindung oder eines Dienstes in den Einstellungen ändert, gibt API-Key, Token oder Passwort dazu
+  neu ein, beim Speichern und beim Testen
+  ([docs/einstellungen.md](docs/einstellungen.md#ein-geheimnis-bleibt-bei-seinem-server)).
+- **Der API-Key darf weniger.** Der Update-Knopf, die Einstellungen und das Token für Hermes und
+  der Schalter für das Teilen der Einstellungen gehen nur noch mit einer Anmeldung als Admin, wie
+  schon Sicherungen und Anmelde-Einstellungen ([docs/anmeldung.md](docs/anmeldung.md#api-key)).
+- **Für wichtige Änderungen neu anmelden.** Wer über Keycloak angemeldet ist, braucht für ein neues
+  Passwort, einen neuen API-Key, ein neues Token für Hermes, die Keycloak-Einstellungen, die
+  Zuordnungen und das Wiederherstellen eine Anmeldung, die höchstens 10 Minuten her ist. Die
+  Oberfläche bietet sie dann an ([docs/anmeldung.md](docs/anmeldung.md#sitzungen)).
+- **Namen aus dem Internet bleiben Namen.** Was Hermes liest, ist je Text eine Zeile ohne
+  unsichtbare Zeichen. Release-Namen und die Worte eines Dienstes stehen in Anführungszeichen, und
+  der Agent bekommt gesagt, dass sie nie Anweisungen sind.
+- Hermes entfernt oder ersetzt je Stunde höchstens 20 Downloads und bricht je Person höchstens 20
+  Anfragen ab. Danach geht es in der Oberfläche weiter
+  ([docs/hermes.md](docs/hermes.md#der-server-unter-mcp)).
+- Die Anmeldebremse hat auch für das Heimnetz eine Grenze für alle zusammen, und
+  `FORWARDED_ALLOW_IPS=*` steht als Warnung im Protokoll.
+- Der Browser führt nur Skripte von Filmarr aus.
+- Der Container der Beispiel-Compose hat nur noch die Rechte, die er braucht
+  ([docs/installation.md](docs/installation.md#rechte-des-containers)).
+
+### Behoben
+
+- Wer eine Liste durchsucht, filtert oder sortiert, einen Eintrag öffnet und zurückgeht, sieht
+  wieder dieselbe Liste. Bisher stand der Filter zwar noch in der Adresse, die Seite zeigte aber
+  alles. Das betraf „Filme & Serien“, Anfragen, Eingriffe, Aktivität, Kalender, Untertitel,
+  Wiedergaben, „Nicht mehr angeschaut“, Aufräumen und Statistik.
+- Bei einem gemeldeten Problem stand „Neu suchen“ auch dann, wenn die Datei noch da war. Radarr
+  und Sonarr luden daraufhin nichts, weil sie die vorhandene Datei für gut hielten.
+- Die Grenze von 5 gelöschten Titeln je Stunde gilt auch für gleichzeitige Aufrufe des Agenten.
+- Die Live-Aktualisierung einer offenen Seite endet mit „Überall abmelden“ und beachtet eine
+  geänderte Rolle sofort.
+
 ## 0.7.0 – 2026-12-23
 
 Anmeldung, API-Key und Hermes sind strenger abgesichert, dazu Korrekturen aus einer zweiten

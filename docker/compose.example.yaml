@@ -14,7 +14,7 @@ name: filmarr
 
 services:
   filmarr:
-    image: ghcr.io/opa3/filmarr:${FILMARR_VERSION:-0.7.0} # a fixed version, never main
+    image: ghcr.io/opa3/filmarr:${FILMARR_VERSION:-0.8.0} # a fixed version, never main
     container_name: filmarr
     restart: unless-stopped
     # Filmarr handles names and answers from the internet. It gets no more rights than it needs:
