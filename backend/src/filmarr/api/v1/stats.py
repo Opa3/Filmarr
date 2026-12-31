@@ -419,6 +419,7 @@ class PeopleStatsOut(BaseModel):
     room: list[RoomOut]
     """What each asked for and is on the disk; not bound to the span."""
     outdated: Literal["off", "stale"] | None
+    watched_read_at: datetime | None
 
 
 class AmountOut(BaseModel):
@@ -505,7 +506,7 @@ async def get_people_stats(
     requests take."""
     now = utcnow()
     numbers = await people_numbers(session, period=period, zone=_zone(zone), now=now)
-    outdated, _ = await watched_outdated(
+    outdated, read_at = await watched_outdated(
         session, enabled=store.get(PlaybackSettings).enabled, now=now
     )
     return PeopleStatsOut(
@@ -553,6 +554,7 @@ async def get_people_stats(
             for room in numbers.room
         ],
         outdated=outdated,
+        watched_read_at=read_at,
     )
 
 

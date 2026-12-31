@@ -42,11 +42,6 @@ export function readPeriod(params: Pick<URLSearchParams, 'get'>): StatsPeriod {
 	return statsPeriods.find((period) => period === value) ?? defaultPeriod;
 }
 
-/** The address for a period; the default needs none. */
-export function periodSearch(period: StatsPeriod): string {
-	return period === defaultPeriod ? '' : `?period=${period}`;
-}
-
 /** Whole numbers with the locale's grouping: 12.345 / 12,345. */
 export function formatCount(value: number, locale: string): string {
 	return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);

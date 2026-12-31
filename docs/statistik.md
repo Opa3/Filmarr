@@ -1,15 +1,26 @@
-# Statistik: Bestand, Downloads, Anfragen und Wiedergaben
+# Statistik: Bestand, Downloads, Anfragen, Wiedergaben, Personen und Technik
 
-Die Seite „Statistik“ unter „Betrieb“ zeigt, was Radarr und Sonarr halten und was geladen
-wurde (FP-19.1, #91), wer was angefragt hat und was geschaut wurde (FP-19.2, #92). Sie liest nur
-Filmarrs eigene Tabellen und fragt keinen Dienst. Code: `backend/src/filmarr/api/v1/stats.py`,
+Die Seite „Statistik“ unter „Betrieb“ hat drei Reiter. **Übersicht** zeigt, was Radarr und
+Sonarr halten und was geladen wurde (FP-19.1, #91), wer was angefragt hat und was geschaut wurde
+(FP-19.2, #92). **Personen** zeigt, wer wie lange geschaut hat, was Jellyfin dafür umrechnen
+musste und wie viel Platz die Anfragen einer Person belegen. **Technik** zeigt Upload und
+Download, die Qualität der Indexer und wie sich die Platten füllen. Die Seite liest nur
+Filmarrs eigene Tabellen und fragt dafür keinen Dienst. Code: `backend/src/filmarr/api/v1/stats.py`,
 `backend/src/filmarr/core/stats/` (`library.py` Bestand, `downloads.py` Downloads, `requests.py`
-Anfragen, `watching.py` Wiedergaben, `periods.py` die Zeiträume), `frontend/src/routes/stats/`,
-Bausteine in `frontend/src/lib/stats/` (`StatTile`, `BarList`, `StackedColumns`,
-`RequestSection`, `WatchSection`, `figures.ts`), API-Aufrufe in `frontend/src/lib/api/stats.ts`.
+Anfragen, `watching.py` Wiedergaben, `people.py` Personen, `traffic.py` Upload, Download und
+Indexer, `storage.py` Speicher, `sampling.py` und `jobs/handlers/stats.py` das Ablesen,
+`periods.py` die Zeiträume), `frontend/src/routes/stats/`, Bausteine in `frontend/src/lib/stats/`
+(`StatTile`, `BarList`, `StackedColumns`, `RequestSection`, `WatchSection`, `PeopleTab`,
+`TechTab`, `StatsTabs`, `PeriodSelect`, `figures.ts`, `people.ts`, `tabs.ts`), API-Aufrufe in
+`frontend/src/lib/api/stats.ts`.
 
-Unter dem Bestand steht die Wahl des Zeitraums. Sie gilt für Downloads, Anfragen und
-Wiedergaben, nicht für den Bestand und nicht für „Nie gesehen“.
+Die Reiter und der Zeitraum stehen in der Adresse (`?tab=people`, `?tab=tech`,
+`?period=days`). **Personen** und **Technik** nennen Konten, Geräte und Clients und sind nur für
+Admins: Leser sehen die Reiter nicht, und der Server verweigert ihnen die Zahlen.
+
+Auf der Übersicht steht unter dem Bestand die Wahl des Zeitraums. Sie gilt für Downloads,
+Anfragen und Wiedergaben, nicht für den Bestand und nicht für „Nie gesehen“. Auf den anderen
+Reitern steht sie oben.
 
 ## Bestand
 
@@ -91,8 +102,8 @@ Filme und Folgen.
 
 - **Wiedergaben:** Filme und Folgen getrennt.
 - **Konten:** wie viele Konten im Zeitraum etwas geschaut haben. Wer was schaut, ist privat: die
-  Statistik nennt nur Zahlen von Konten, nie ihre Namen, und wie alles unter `/api` sehen sie nur
-  Admins.
+  Übersicht nennt nur Zahlen von Konten, nie ihre Namen (Namen stehen im Reiter „Personen“), und
+  wie alles unter `/api` sehen sie nur Admins.
 - **Bis zum Ende:** Wiedergaben, die Jellyfin als zu Ende geschaut meldet.
 - **Meistgesehene Filme** und **Meistgesehene Serien:** je acht, nach Zahl der Wiedergaben im
   Zeitraum (`plays_per_title`); bei Serien zählt jede Folge. Darunter, wie viele Konten den Titel
@@ -105,12 +116,83 @@ Filme und Folgen.
 - Die Seite lädt neu, wenn Filmarr das Aktivitätsprotokoll oder die Stände der Konten liest, nicht
   bei jedem Blick auf die laufenden Wiedergaben (alle 30 Sekunden).
 
+## Personen
+
+Eine Person ist, was [personen.md](personen.md) sagt: ihr Konto in Jellyfin, mit dem sie schaut,
+und ihr Konto in Seerr, mit dem sie anfragt. Ein Konto, das niemandem gehört, steht unter seinem
+eigenen Namen. Alles beruht auf dem Verlauf der Wiedergaben; ist dieser Verlauf abgeschaltet oder
+wird er gerade nicht gelesen, sagt die Seite das.
+
+### Schauzeit und Daten
+
+Aus den laufenden Wiedergaben, die Filmarr alle 30 Sekunden ansieht. Bei jedem Blick wächst
+`watched_seconds` um die Zeit seit dem letzten (höchstens 90 Sekunden; was beim letzten Blick
+pausiert war, zählt nicht). Die Daten sind Bitrate mal Schauzeit: die der Umwandlung, wenn
+Jellyfin umrechnet, sonst die der Spuren der Datei. Sie sind **geschätzt**. „Unterwegs“ ist, was
+an eine Adresse außerhalb des Heimnetzes ging (private Bereiche und Link-Local zählen als
+daheim). Wiedergaben, die Filmarr nicht laufen sah, zählen Start bis Ende, höchstens so lang wie
+der Film; kennt Filmarr sie nur aus dem Stand eines Kontos, zählt keine Zeit.
+
+Grenzen:
+
+- Steht ein Reverse-Proxy vor Jellyfin und kennt Jellyfin ihn nicht (Netzwerk → „Bekannte
+  Proxys“), sieht Jellyfin alle Zuschauer als lokal.
+- Adressen von Tailscale und anderen VPN mit `100.64.0.0/10` zählen als unterwegs.
+- Daten und die Art der Wiedergabe gibt es erst ab der Installation dieser Version; die Seite
+  nennt das Datum.
+
+### Direkt oder umgerechnet
+
+Anteile an der Schauzeit mit bekannter Art: **direkt** (auch ein Umpacken in einen anderen
+Container), **nur Ton umgerechnet** (`DirectStream`) und **Bild umgerechnet** (`Transcode`, das
+kostet den Server). Darunter je Person und Gerät, für die umgerechnet wurde, der häufigste Grund.
+Jellyfins Gründe (`VideoCodecNotSupported` und so weiter) fasst die Seite zu wenigen Wörtern
+zusammen. „Umgerechnet“ meint hier immer Jellyfins Wiedergabe, nicht das Verkleinern mit Tdarr.
+
+### Platz pro Person
+
+Die Titel, die eine Person in Seerr angefragt hat (abgelehnte nicht) und die auf der Platte
+liegen, mit ihrer Größe. Bei Serien zählen die angefragten Staffeln. Fragen zwei dasselbe an,
+zählt es bei beiden. „Davon nie angeschaut“ heißt: von niemandem auf dem Server. Titel, die
+Jellyfin nicht kennt, zählen nicht als nie angeschaut. Nicht an den Zeitraum gebunden.
+
+## Technik
+
+Alle fünf Minuten liest der Job `stats.sample` die Download-Clients und die Platten ab, weil
+kein Dienst diese Zahlen über die Zeit behält. Es gibt keinen Schalter dafür.
+
+### Upload und Download
+
+Je Torrent bzw. Download merkt sich Filmarr, wie viel er zuletzt geladen und hochgeladen hatte
+(`traffic_marks`), und zählt den Zuwachs auf den Tag (`traffic_days`, Tage in UTC) mit Client,
+Kategorie und Indexer. Gezählt wird nur, was in einer Kategorie von Radarr oder Sonarr liegt oder
+lag; Torrents, die nur Ton oder Bücher enthalten, nicht (die zählt AudioARR). Nach der
+Installation beginnt das Zählen bei dem, was die Clients dann schon haben: nur der Zuwachs zählt.
+Ein Download, den ein Client 90 Tage nicht mehr zeigt, wird vergessen. Bei SABnzbd gibt es nur
+Geladenes. Ratio ist hochgeladen durch geladen.
+
+### Indexer-Qualität
+
+Aus dem Verlauf (`events`): je Indexer die gestarteten Downloads (`release.grabbed`), wie viele
+importiert wurden und wie viele fehlschlugen. **Erfolgreich** ist importiert durch importiert plus
+fehlgeschlagen; laufende und selbst entfernte Downloads zählen weder so noch so. Die Dauer ist
+der Median vom Start bis zum Import.
+
+### Speicher-Verlauf
+
+Je Tag ein Stand der Platten mit den Stammordnern (`disk_days`, dieselben Zahlen wie beim
+Anteil unter „Belegt“). **Zuwachs pro Woche** ist die Steigung der Ausgleichsgerade über die
+letzten 30 Tage, nur über Stände mit derselben Plattengröße; **Voll in** ist der freie Platz
+geteilt durch den Zuwachs pro Tag. Beides ab drei Tagen Daten; wächst nichts (unter 1 MB am Tag),
+gibt es keine Prognose, und über ein Jahr hinaus steht nur „in über einem Jahr“.
+
 ## API
 
 Alles nur für Admins, wie alles unter `/api`. `period` und `tz` gelten für Downloads, Anfragen
 und Wiedergaben gleich. `/requests` und `/watching` sagen, wer was angefragt und geschaut hat:
 sie bleiben auch dann Admins vorbehalten, wenn andere Logins die Seite sehen dürfen. Verweigert
-der Server sie (403), lässt die Seite diese beiden Abschnitte weg und zeigt den Rest.
+der Server sie (403), lässt die Seite diese beiden Abschnitte weg und zeigt den Rest. Dasselbe
+gilt für die vier Aufrufe der Reiter „Personen“ und „Technik“.
 
 - `GET /api/v1/stats/library`: `disk_bytes` (die Festplatten zusammen, `null`: unbekannt) und
   `kinds` mit je Art (`movie`, `series`) `titles`, `with_files`,
@@ -129,10 +211,22 @@ der Server sie (403), lässt die Seite diese beiden Abschnitte weg und zeigt den
   `completed`, `movies` und `series` (je `title_id`, `name`, `year`, `plays`, `people`,
   `last_at`), `in_library` und `never` je Art, `never_longest` (je `title_id`, `kind`, `name`,
   `year`, `there_since`) und `since` (älteste Wiedergabe). Keine Namen von Konten.
+- `GET /api/v1/stats/people?period=…&tz=…`: `viewers` (je `name`, `movie_seconds`,
+  `episode_seconds`, `plays`, `last_at`, `bytes`, `remote_bytes`, `methods`, `reason`), `devices`
+  (nur umgerechnete), `methods`, `reason`, `bytes`, `remote_bytes`, `measured_since`, `room`
+  (je `name`, `titles`, `size_bytes`, `unwatched_titles`, `unwatched_bytes`), `outdated`,
+  `watched_read_at`.
+- `GET /api/v1/stats/traffic?period=…&tz=…`: `buckets` (je `start`, `downloaded`, `uploaded`),
+  Summen, `categories`, `indexers` (leerer Name: unbekannt) und `since`.
+- `GET /api/v1/stats/indexers?period=…&tz=…`: `indexers` (je `name`, `downloads`, `succeeded`,
+  `failed`, `median_seconds`, `uploaded`).
+- `GET /api/v1/stats/storage?period=…&tz=…`: `buckets` (je `start`, `used_bytes`),
+  `total_bytes`, `used_bytes`, `library_bytes`, `growth_per_week`, `days_to_full`, `since`.
 
 ## Farben
 
-Usenet ist Blau (`chart-1`), Torrent Orange (`chart-2`), „Unbekannt“ grau (`fg-faint`); ein Balken
+Usenet ist Blau (`chart-1`), Torrent Orange (`chart-2`), ebenso Geladen Blau und Hochgeladen
+Orange (dort nebeneinander, weil sie sich nicht addieren), „Unbekannt“ grau (`fg-faint`); ein Balken
 für eine einzelne Reihe hat die Farbe des Textes (`accent`). Blau und Orange sind mit dem Prüfer
 des Skills `dataviz` für helles (`#257de0`, `#d9621f`) und dunkles Design (`#338ced`, `#e76624`)
 geprüft: unterscheidbar bei Farbfehlsichtigkeit, mindestens 3:1 Kontrast zur Fläche. Säulen sind
@@ -158,7 +252,11 @@ keine Verläufe, kein Leuchten.
 - Meistgesehen getrennt nach Filmen und Serien, weil bei Serien jede Folge zählt und sie Filme
   sonst immer verdrängen.
 - „Nie gesehen“ ohne Zeitraum, sortiert nach dem frühesten bekannten Datum in Jellyfin.
-- Konten nur als Zahl, ohne Namen.
+- Auf der Übersicht Konten nur als Zahl, ohne Namen; Namen nur im Reiter „Personen“ für Admins.
+- Drei Reiter in der Adresse; Personen und Technik für Leser ausgeblendet.
+- Daten geschätzt aus Bitrate mal Schauzeit; „unterwegs“ nach der Adresse, die Jellyfin sieht.
+- Upload und Download ohne Kopie in Jellyfin oder im Router: nur was die Clients melden.
+- Das Ablesen läuft immer, alle fünf Minuten, ohne Schalter.
 
 ## Für den Probebetrieb offen
 
@@ -173,3 +271,7 @@ keine Verläufe, kein Leuchten.
 - Ob die Namen in Seerr die Personen gut genug trennen, solange ihre Konten noch keiner Person
   zugeordnet sind.
 - Ob 4K-Anfragen vorkommen: sie zählen wie andere, auch wenn die 4K-Fassung später kommt.
+- Ob echte Jellyfin-Clients Bitrate und Gründe so nennen wie der Server im Test (nachgesehen an
+  Jellyfin 12.4, nicht mit allen Apps), und ob ein Proxy die Adressen verdeckt.
+- Ob die Zähler von qBittorrent und SABnzbd auf einer echten Installation zu dem passen, was
+  geladen wurde; getestet ist das Ablesen nur mit Beispieldaten.
