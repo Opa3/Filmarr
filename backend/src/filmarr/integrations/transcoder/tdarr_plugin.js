@@ -18,16 +18,15 @@ const TARGETS = { 1080: [1920, 1080], 720: [1280, 720] };
 // A file only just above the target (1088 lines, 1998 pixels wide) is left alone.
 const TOLERANCE = 1.1;
 
-const QUALITY = {
-  libx264: { high: 19, medium: 21, small: 24 },
-  libx265: { high: 21, medium: 23, small: 26 },
-  h264_qsv: { high: 20, medium: 23, small: 26 },
-  hevc_qsv: { high: 22, medium: 25, small: 28 },
-  h264_vaapi: { high: 20, medium: 23, small: 26 },
-  hevc_vaapi: { high: 22, medium: 25, small: 28 },
-  h264_nvenc: { high: 21, medium: 24, small: 27 },
-  hevc_nvenc: { high: 23, medium: 26, small: 29 },
+// Average video bit rate in kbit/s; two hours of "medium" 1080p H.264 with 5.1 sound are about
+// 5 GB. A bit rate and not a quality number: the same number gives very different sizes from one
+// encoder to the next, and Quick Sync's left a clean film with about 2 Mbit/s.
+const BITRATES = {
+  1080: { h264: { high: 8000, medium: 5000, small: 3000 }, hevc: { high: 5500, medium: 3500, small: 2000 } },
+  720: { h264: { high: 4500, medium: 3000, small: 1800 }, hevc: { high: 3000, medium: 2000, small: 1200 } },
 };
+// A source that already has a low bit rate gets no more than this part of it, to end up smaller.
+const SOURCE_SHARE = 0.7;
 
 const IMAGE_SUBTITLES = ['hdmv_pgs_subtitle', 'dvd_subtitle', 'dvb_subtitle', 'xsub'];
 const STYLED_SUBTITLES = ['ass', 'ssa'];
@@ -111,6 +110,13 @@ function subtitleArguments(subtitles, container) {
   return args;
 }
 
+// The bit rate of the whole file in kbit/s, 0 when the size or the duration is unknown.
+function sourceRate(file) {
+  const bytes = Number((file.statSync || {}).size) || Number(file.file_size) * 1048576;
+  const seconds = Number(file.duration) || Number(((file.ffProbeData || {}).format || {}).duration);
+  return bytes > 0 && seconds > 0 ? (bytes * 8) / seconds / 1000 : 0;
+}
+
 /*
  * What to do with a file: {done: true} (nothing above the target), {skip: reason}, or everything
  * about the conversion that does not depend on the hardware.
@@ -120,7 +126,8 @@ function plan(file, given) {
   const video = streamsOf(file, 'video').find((s) => !isCover(s));
   if (!video || !video.width || !video.height) return { skip: 'no_video' };
 
-  const [maxWidth, maxHeight] = TARGETS[inputs.target] || TARGETS[1080];
+  const resolution = TARGETS[inputs.target] ? inputs.target : '1080';
+  const [maxWidth, maxHeight] = TARGETS[resolution];
   if (video.width <= maxWidth * TOLERANCE && video.height <= maxHeight * TOLERANCE) return { done: true };
 
   const dovi = (video.side_data_list || []).find((d) => d.side_data_type === 'DOVI configuration record');
@@ -132,6 +139,10 @@ function plan(file, given) {
   const hdr = transfer === 'smpte2084' || transfer === 'arib-std-b67';
   const codec = inputs.video === 'h265' ? 'hevc' : 'h264';
   const keepHdr = hdr && codec === 'hevc' && inputs.keep_hdr === 'true';
+  const rates = BITRATES[resolution][codec];
+  const wanted = rates[inputs.quality] || rates.medium;
+  const whole = sourceRate(file);
+  const kbps = whole ? Math.min(wanted, Math.round(whole * SOURCE_SHARE)) : wanted;
 
   const audios = streamsOf(file, 'audio');
   const convertAudio = inputs.audio !== 'copy';
@@ -175,7 +186,7 @@ function plan(file, given) {
     transfer,
     primaries: video.color_primaries,
     space: video.color_space,
-    quality: ['high', 'medium', 'small'].includes(inputs.quality) ? inputs.quality : 'medium',
+    kbps,
     maps,
     streamArgs,
     dropped: subtitles.length - kept.length,
@@ -184,70 +195,65 @@ function plan(file, given) {
 
 /* The ways to convert, best first. Each is tried on the file before it is used. */
 function pipelines(target) {
-  const { width, height, codec, hdr, keepHdr, transfer, quality } = target;
+  const { width, height, codec, hdr, keepHdr, transfer, kbps } = target;
   const size = `w=${width}:h=${height}`;
   const toneMap = hdr && !keepHdr;
   const deep = keepHdr ? 'p010' : 'nv12';
-  // The graphics unit can only tone map HDR10; HLG goes the software way.
-  const hardwareToneMap = !toneMap || transfer === 'smpte2084';
   const list = [];
 
+  const rate = [`-b:v ${kbps}k`, `-maxrate:v ${2 * kbps}k`, `-bufsize:v ${4 * kbps}k`];
+  const main10 = keepHdr ? ['-profile:v main10'] : [];
   const encoder = (name, extra) => ({ name, args: [`-c:v ${name}`, ...extra] });
-  const level = (name) => QUALITY[name][quality];
-  const qsv = () => {
-    const name = `${codec}_qsv`;
-    return encoder(name, ['-preset slow', `-global_quality ${level(name)}`, ...(keepHdr ? ['-profile:v main10'] : [])]);
-  };
-  const vaapi = () => {
-    const name = `${codec}_vaapi`;
-    return encoder(name, [`-qp ${level(name)}`, ...(keepHdr ? ['-profile:v main10'] : [])]);
-  };
-  const nvenc = () => {
-    const name = `${codec}_nvenc`;
-    const extra = ['-preset p5', `-cq ${level(name)}`, '-b:v 0'];
-    return encoder(name, [...extra, ...(keepHdr ? ['-profile:v main10'] : [])]);
-  };
+  const qsv = () => encoder(`${codec}_qsv`, ['-preset slow', ...rate, ...main10]);
+  const vaapi = () => encoder(`${codec}_vaapi`, [...rate, ...main10]);
+  const nvenc = () => encoder(`${codec}_nvenc`, ['-preset p5', '-rc vbr', ...rate, ...main10]);
   const software = () => {
     const name = codec === 'hevc' ? 'libx265' : 'libx264';
-    const extra = ['-preset medium', `-crf ${level(name)}`];
+    const extra = ['-preset medium', ...rate];
     if (name === 'libx264') extra.push('-profile:v high');
     return encoder(name, extra);
   };
 
-  if (hardwareToneMap) {
-    const bt709 = 'out_color_matrix=bt709:out_color_primaries=bt709:out_color_transfer=bt709';
-    list.push({
-      id: 'qsv',
-      input: ['-hwaccel qsv', `-qsv_device ${RENDER_NODE}`, '-hwaccel_output_format qsv'],
-      filter: `vpp_qsv=${size}:format=${deep}${toneMap ? `:tonemap=1:${bt709}` : ''}`,
-      encoder: qsv(),
+  // The processor's HDR to SDR filters, for a picture that is already small.
+  const toneMappers = [
+    'tonemapx=tonemap=bt2390:desat=0:peak=100:t=bt709:m=bt709:p=bt709:format=yuv420p',
+    'zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,' +
+      'tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p',
+  ];
+  const qsvDecode = ['-hwaccel qsv', `-qsv_device ${RENDER_NODE}`, '-hwaccel_output_format qsv'];
+  const vaapiDecode = ['-hwaccel vaapi', `-hwaccel_device ${RENDER_NODE}`, '-hwaccel_output_format vaapi'];
+  const cudaDecode = ['-hwaccel cuda', '-hwaccel_output_format cuda'];
+
+  if (toneMap) {
+    // Intel's own tone mapping comes out dark, and vpp_qsv leaves it out for a file without
+    // mastering data while labelling the result SDR. So the graphics unit decodes and scales,
+    // the processor tone maps, the graphics unit encodes.
+    toneMappers.forEach((mapper) => {
+      const onProcessor = `format=p010,hwdownload,format=p010le,${mapper},format=nv12`;
+      list.push({ id: 'qsv', input: qsvDecode, filter: `vpp_qsv=${size}:${onProcessor}`, encoder: qsv() });
+      list.push({
+        id: 'vaapi',
+        input: [`-vaapi_device ${RENDER_NODE}`, '-hwaccel vaapi', '-hwaccel_output_format vaapi'],
+        filter: `scale_vaapi=${size}:${onProcessor},hwupload`,
+        encoder: vaapi(),
+      });
     });
-    list.push({
-      id: 'vaapi',
-      input: ['-hwaccel vaapi', `-hwaccel_device ${RENDER_NODE}`, '-hwaccel_output_format vaapi'],
-      filter: toneMap
-        ? `scale_vaapi=${size}:format=p010,tonemap_vaapi=format=nv12:matrix=bt709:primaries=bt709:transfer=bt709`
-        : `scale_vaapi=${size}:format=${deep}`,
-      encoder: vaapi(),
-    });
-    list.push({
-      id: 'nvenc',
-      input: ['-hwaccel cuda', '-hwaccel_output_format cuda'],
-      filter: toneMap
-        ? `scale_cuda=${size},tonemap_cuda=tonemap=bt2390:format=yuv420p:p=bt709:t=bt709:m=bt709`
-        : `scale_cuda=${size}:format=${keepHdr ? 'p010le' : 'yuv420p'}`,
-      encoder: nvenc(),
-    });
+    // NVIDIA tone maps HDR10 well on its own.
+    if (transfer === 'smpte2084') {
+      const filter = `scale_cuda=${size},tonemap_cuda=tonemap=bt2390:format=yuv420p:p=bt709:t=bt709:m=bt709`;
+      list.push({ id: 'nvenc', input: cudaDecode, filter, encoder: nvenc() });
+    }
+  } else {
+    list.push({ id: 'qsv', input: qsvDecode, filter: `vpp_qsv=${size}:format=${deep}`, encoder: qsv() });
+    list.push({ id: 'vaapi', input: vaapiDecode, filter: `scale_vaapi=${size}:format=${deep}`, encoder: vaapi() });
+    const filter = `scale_cuda=${size}:format=${keepHdr ? 'p010le' : 'yuv420p'}`;
+    list.push({ id: 'nvenc', input: cudaDecode, filter, encoder: nvenc() });
   }
 
   // Scale first: tone mapping then only has a quarter of the pixels to work on.
   const scale = `scale=${width}:${height}:flags=lanczos`;
   const software8 = toneMap
-    ? [
-        `${scale},tonemapx=tonemap=bt2390:desat=0:peak=100:t=bt709:m=bt709:p=bt709:format=yuv420p`,
-        `${scale},zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,` +
-          'tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p',
-      ]
+    ? toneMappers.map((mapper) => `${scale},${mapper}`)
     : [`${scale},format=${keepHdr ? 'yuv420p10le' : 'yuv420p'}`];
   const hardwarePixels = keepHdr ? 'p010le' : 'nv12';
 
@@ -366,6 +372,7 @@ const plugin = (file, librarySettings, inputs, otherArguments, execFile) => {
     height: target.height,
     hdr: target.hdr,
     keep_hdr: target.keepHdr,
+    kbps: target.kbps,
     container: target.container,
     dropped_subtitles: target.dropped,
   });

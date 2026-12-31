@@ -163,13 +163,28 @@ Sonst bleibt er; der Verlauf sagt, warum.
 | Video | H.264 | spielt jeder Browser ohne Umrechnen; H.265 ist kleiner, muss aber auf manchen Geräten beim Abspielen umgewandelt werden |
 | Ton | AAC | spielt jeder Browser; 5.1 bleibt 5.1, mehr Kanäle werden 5.1. **Atmos und DTS-HD gehen dabei verloren**: Wer eine Anlage dafür hat, wählt „Unverändert lassen“ |
 | Dateiformat | behalten | MP4 bleibt MP4, sonst MKV. „MP4“ spielt ohne Umpacken im Browser |
-| Qualität | mittel | hoch, mittel, klein |
+| Qualität | mittel | hoch, mittel, klein: wie groß die Datei wird, siehe unten |
 | HDR behalten | aus | nur bei H.265; aus wird HDR zu SDR, das sieht auf jedem Bildschirm richtig aus |
 
 Alle Ton- und Untertitelspuren bleiben (nur Teletext und Closed Captions fallen weg, die passen in
 kein Zielformat). Eine Datei mit Bild-Untertiteln (PGS) oder gestalteten Untertiteln (ASS) bleibt
 auch bei „MP4“ eine MKV. Dolby Vision geht beim Umrechnen verloren; Dateien ohne HDR10-Grundlage
 (Profil 5) bleiben, wie sie sind.
+
+### Qualität und Größe
+
+Die Qualität legt fest, wie viel Datenrate das Bild bekommt, und damit die Größe. Die Werte gelten
+für jeden Encoder, ob Grafikkarte oder Prozessor:
+
+| Film von zwei Stunden | Hoch | Mittel | Klein |
+| --- | --- | --- | --- |
+| 1080p, H.264 | etwa 8 GB | etwa 5 GB | etwa 3 GB |
+| 1080p, H.265 | etwa 5,5 GB | etwa 3,5 GB | etwa 2 GB |
+
+Dazu kommt jede weitere Tonspur (5.1 etwa 0,4 GB). 720p braucht gut die Hälfte. Hat die Quelle
+selbst wenig Datenrate, nimmt Filmarr höchstens 70 % davon, damit die Datei kleiner wird. Eine
+andere Qualität gilt für alles, was danach verkleinert wird; fertige Dateien bleiben, ihr Original
+ist gelöscht.
 
 ## Radarr und Sonarr: kein neuer 4K-Download
 
@@ -197,6 +212,10 @@ VA-API, NVENC, zuletzt der Prozessor), und nimmt das Erste. Welchen Encoder es n
 der laufenden Datei: `…_qsv`, `…_vaapi` oder `…_nvenc` ist die Grafikkarte, `libx264` und
 `libx265` sind der Prozessor. Sind in Tdarr keine Worker eingestellt, stellt Filmarr je einen für
 Prozessor und Grafikkarte ein.
+
+Bei HDR-Filmen, die zu SDR werden, rechnet der Prozessor die Farben um, weil die Umrechnung der
+Intel-Grafik zu dunkel werden kann. Dekodieren und Kodieren macht weiter die Grafikkarte (bei
+NVIDIA und HDR10 auch die Farben). Das dauert etwas länger als bei Filmen ohne HDR.
 
 ## Wenn nichts passiert
 

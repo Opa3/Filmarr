@@ -85,8 +85,54 @@ test('more than 5.1 becomes 5.1 AAC, AAC up to 5.1 and "copy" are left', () => {
 
 test('the graphics unit comes first, the processor last', () => {
   assert.deepEqual(ids(plan(file([video()]))), ['qsv', 'vaapi', 'nvenc', 'cpu+qsv', 'cpu+vaapi', 'cpu+nvenc', 'cpu']);
-  // HLG is not tone mapped by the graphics units.
-  assert.equal(ids(plan(file([video({ color_transfer: 'arib-std-b67' })])))[0], 'cpu+qsv');
+});
+
+test('HDR is tone mapped by the processor, between decoding and encoding on the graphics unit', () => {
+  for (const transfer of ['smpte2084', 'arib-std-b67']) {
+    const list = pipelines(plan(file([video({ color_transfer: transfer })])));
+    const [qsv, vaapi] = list;
+    assert.deepEqual([qsv.id, vaapi.id], ['qsv', 'vaapi'], transfer);
+    assert.match(qsv.filter, /^vpp_qsv=w=1920:h=1080:format=p010,hwdownload,format=p010le,tonemapx=/);
+    assert.match(vaapi.filter, /^scale_vaapi=w=1920:h=1080:format=p010,hwdownload,format=p010le,tonemapx=.*,hwupload$/);
+    assert.equal(qsv.encoder.name, 'h264_qsv');
+    // Intel's own tone mapping comes out dark, and vpp_qsv leaves it out without mastering data.
+    for (const { filter } of list) assert.doesNotMatch(filter, /vpp_qsv=[^,]*tonemap=|tonemap_vaapi/);
+  }
+  // NVIDIA tone maps HDR10 well on its own.
+  assert.match(pipelines(plan(file([video(hdr)]))).find((p) => p.id === 'nvenc').filter, /tonemap_cuda=/);
+});
+
+const sized = (kbps, seconds = 7200) => ({
+  ...file([video()]),
+  duration: seconds,
+  file_size: (kbps * 1000 * seconds) / 8 / 1048576,
+});
+
+test('the quality setting chooses a video bit rate, by codec and resolution', () => {
+  const kbps = (inputs) => plan(file([video()]), inputs).kbps;
+  assert.deepEqual([kbps({ quality: 'high' }), kbps({}), kbps({ quality: 'small' })], [8000, 5000, 3000]);
+  assert.equal(kbps({ video: 'h265' }), 3500);
+  assert.equal(kbps({ target: '720' }), 3000);
+});
+
+test('a source with a low bit rate is not asked for more than a part of it', () => {
+  assert.equal(plan(sized(4000)).kbps, 2800);
+  assert.equal(plan(sized(40000)).kbps, 5000);
+});
+
+test('every way to convert aims for that bit rate, none for a quality number', () => {
+  // A quality number gives very different sizes from one encoder to the next.
+  for (const source of [file([video()]), file([video(hdr)])]) {
+    for (const inputs of [{}, { video: 'h265', keep_hdr: 'true' }]) {
+      const target = plan(source, inputs);
+      const rate = `-b:v ${target.kbps}k -maxrate:v ${2 * target.kbps}k -bufsize:v ${4 * target.kbps}k`;
+      for (const { encoder } of pipelines(target)) {
+        const args = encoder.args.join(' ');
+        assert.ok(args.includes(rate), `${encoder.name}: ${args}`);
+        assert.doesNotMatch(args, /-global_quality|-qp |-cq |-crf /);
+      }
+    }
+  }
 });
 
 test('the plugin takes the first way that works on the file', () => {

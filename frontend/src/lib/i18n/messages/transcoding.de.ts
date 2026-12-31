@@ -195,7 +195,8 @@ const messages = {
 	'transcoding.container.keep': 'Behalten (MP4 bleibt MP4, sonst MKV)',
 	'transcoding.container.mp4': 'MP4',
 	'transcoding.settings.quality': 'Qualität',
-	'transcoding.settings.quality.hint': 'Höher heißt größere Dateien.',
+	'transcoding.settings.quality.hint':
+		'Ein Film von zwei Stunden wird in 1080p mit H.264 etwa 8 GB (Hoch), 5 GB (Mittel) oder 3 GB (Klein) groß, mit H.265 oder 720p kleiner.',
 	'transcoding.quality.high': 'Hoch',
 	'transcoding.quality.medium': 'Mittel',
 	'transcoding.quality.small': 'Klein',
