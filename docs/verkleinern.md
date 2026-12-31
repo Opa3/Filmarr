@@ -3,7 +3,8 @@
 Wer 4K nicht braucht, holt sich damit Platz zurück: Filmarr lässt
 [Tdarr](https://tdarr.io) Filme und Folgen auf höchstens 1080p (oder 720p) umrechnen, prüft die
 neue Datei und ersetzt erst dann das Original. Auf Wunsch geschieht das von selbst: neue Downloads
-gleich nach dem Import, Torrents nach ihrer Seedzeit, der vorhandene Bestand nachts.
+gleich nach dem Import, Torrents nach ihrer Seedzeit, der vorhandene Bestand nachts. Auf Wunsch
+auch bei [großen Dateien](#große-dateien), die schon 1080p sind, etwa bei Remux-Dateien.
 
 **Standardmäßig aus.** Eingeschaltet verkleinert Filmarr zunächst nur, was du selbst auswählst.
 Von selbst erst, wenn du die Automatik dazuschaltest. So lässt sich alles an ein paar Filmen
@@ -98,7 +99,8 @@ Jellyfin verkleinert Filmarr mit dieser Einstellung nichts.
 ## Was mit einer Datei passiert
 
 1. **Finden.** Filmarr liest in Radarr und Sonarr, welche Dateien breiter oder höher als das
-   Ziel sind (erst ab 10 % darüber, 1088 Zeilen bleiben also).
+   Ziel sind (erst ab 10 % darüber, 1088 Zeilen bleiben also), und, wenn eingeschaltet, welche
+   [viel Platz pro Stunde brauchen](#große-dateien).
 2. **Warten**, bis sie dran ist (unten: wann).
 3. **Umrechnen.** Filmarr reiht sie in Tdarr ein, immer nur eine. Die neue Datei entsteht im
    Arbeitsordner, das Original bleibt unberührt.
@@ -145,7 +147,7 @@ Nach dem Verkleinern hält der Torrent noch das große Original fest; der Platz 
 er weg ist. Mit „Torrent danach löschen“ (Vorgabe an) nimmt Filmarr ihn samt seinen Dateien aus
 qBittorrent, aber nur, wenn
 
-- alle seine Dateien über der Zielauflösung verkleinert sind,
+- alle seine Dateien, die zu verkleinern sind, verkleinert sind,
 - die Seedzeit erreicht ist,
 - er in der Kategorie von Radarr oder Sonarr liegt (oder in einer, die bei der Verbindung zu
   qBittorrent eingetragen ist),
@@ -185,6 +187,24 @@ Dazu kommt jede weitere Tonspur (5.1 etwa 0,4 GB). 720p braucht gut die Hälfte.
 selbst wenig Datenrate, nimmt Filmarr höchstens 70 % davon, damit die Datei kleiner wird. Eine
 andere Qualität gilt für alles, was danach verkleinert wird; fertige Dateien bleiben, ihr Original
 ist gelöscht.
+
+### Große Dateien
+
+Auch eine Datei in 1080p kann sehr groß sein, ein Remux braucht oft über 10 GB pro Stunde. Mit
+**„Auch große Dateien verkleinern“** (Vorgabe aus) nimmt Filmarr auch Dateien, die nicht über der
+Zielauflösung liegen, sobald sie mindestens so viele GB pro Stunde brauchen wie eingestellt
+(Vorgabe 5, erlaubt 2 bis 50). Die übliche Größe eines 1080p-Downloads, 2 bis 5 GB pro Stunde,
+bleibt damit meist unberührt.
+
+- Die Auflösung bleibt, nichts wird hochgerechnet. Die Datei bekommt die Datenrate der gewählten
+  Qualität wie oben, Ton, HDR und Dateiformat richten sich nach den Einstellungen.
+- Die Spieldauer kommt aus der Datei selbst, wie Radarr und Sonarr sie lesen. Fehlt sie, zählt
+  die Datei nicht.
+- **Nichts wird zweimal verkleinert**, auch wenn eine verkleinerte Datei noch über der Grenze
+  liegt (etwa bei „Hoch“ mit unverändertem Ton): Filmarr merkt sich, was es geschrieben hat, und
+  markiert die neue Videospur mit „Filmarr“. Eine niedrigere Zielauflösung gilt für solche
+  Dateien trotzdem.
+- Einzelne Titel nimmst du wie sonst mit „Nie verkleinern“ aus.
 
 ## Radarr und Sonarr: kein neuer 4K-Download
 
@@ -259,7 +279,7 @@ So wird gerechnet:
 
 ## Was gespeichert wird
 
-`transcode_items` hält jede Film- und Folgendatei über der Zielauflösung, mit Stand, Grund und
+`transcode_items` hält jede Film- und Folgendatei, die zu verkleinern ist, mit Stand, Grund und
 Größe vorher und nachher, dazu für die Statistik, wann die neue Datei fertig war und wie lange
 die Datei spielt; `transcode_exclusions` die Titel, die nie verkleinert werden;
 `transcode_status` in einer Zeile, warum gerade nichts läuft. Im Verlauf (`events`):
@@ -290,7 +310,8 @@ Nicht abgestimmt, im Probebetrieb prüfen:
 - Vorgaben: H.264 mit AAC, Dateiformat behalten, Qualität mittel, Seedzeit 72 Stunden, Fenster
   02:00 bis 06:00, Automatik aus, „Torrent danach löschen“ an.
 - Immer nur eine Datei gleichzeitig.
-- Nur was mindestens 10 % über dem Ziel liegt.
+- Nur was mindestens 10 % über dem Ziel liegt, oder, wenn eingeschaltet, was mindestens so viel
+  pro Stunde braucht wie die Grenze (Vorgabe aus, 5 GB).
 - Wer „Jetzt verkleinern“ drückt, will nicht auf Zeitfenster oder Seedzeit warten, aber nie
   gegen eine laufende Wiedergabe rechnen.
 - Ist das Ergebnis größer als das Original, bleibt das Original („Bleibt so“, kein Fehler).

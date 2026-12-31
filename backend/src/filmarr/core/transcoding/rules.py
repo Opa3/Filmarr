@@ -3,6 +3,7 @@ when to convert them and whether a result may replace its original."""
 
 import re
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import time
 from pathlib import PurePosixPath
 
@@ -11,6 +12,7 @@ from filmarr.core.settings.sections.transcoding import TranscodingSettings
 from filmarr.integrations.managers.base import MediaFile
 from filmarr.integrations.transcoder.base import ConvertOptions, MediaSummary
 
+GIB = 1024**3
 FRAMES = {1080: (1920, 1080), 720: (1280, 720)}
 TOLERANCE = 1.1
 """A file only just above the target (1088 lines, 1998 pixels wide) is not converted."""
@@ -18,6 +20,16 @@ DURATION_SLACK = 3.0
 """Seconds a converted file may differ in length (or 1 %, whatever is more)."""
 _HDR = ("smpte2084", "arib-std-b67")
 _HASH = re.compile(r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$")
+
+
+@dataclass(frozen=True)
+class Limits:
+    """Which files are converted."""
+
+    target: int
+    """Files above this resolution."""
+    large: int = 0
+    """Files at it that take at least this many GB an hour, 0: none."""
 
 
 def above(width: int, height: int, target: int) -> bool:
@@ -34,6 +46,22 @@ def dimensions(file: MediaFile) -> tuple[int, int]:
             return int(width), int(height)
     lines = file.quality.resolution if file.quality else None
     return 0, lines or 0
+
+
+def limits(settings: TranscodingSettings) -> Limits:
+    large = settings.large_gb_per_hour if settings.large_files else 0
+    return Limits(settings.target_resolution, large)
+
+
+def large(file: MediaFile, limit: int) -> bool:
+    """Whether the file takes at least ``limit`` GB an hour (0: no limit)."""
+    seconds = file.duration_seconds or 0
+    return bool(limit and seconds) and file.size_bytes * 3600 >= limit * GIB * seconds
+
+
+def wanted(file: MediaFile, limits: Limits) -> bool:
+    """Whether the file is one to convert."""
+    return above(*dimensions(file), limits.target) or large(file, limits.large)
 
 
 def is_torrent(download_id: str | None) -> bool:
@@ -87,6 +115,7 @@ def options(settings: TranscodingSettings) -> ConvertOptions:
         container=settings.container,
         quality=settings.quality,
         keep_hdr="true" if settings.keep_hdr else "false",
+        large_gb_per_hour=str(limits(settings).large),
     )
 
 

@@ -64,6 +64,22 @@ def test_durations_are_read_as_dotnet_writes_them(
 @pytest.mark.parametrize(
     ("written", "expected"),
     [
+        ("1:58:03", 7083),
+        ("44:58", 2698),
+        ("0:00", None),
+        ("1:2:3:4", None),
+        ("soon", None),
+        (870, None),
+        (None, None),
+    ],
+)
+def test_the_run_time_of_a_file_is_read(written: object, expected: int | None) -> None:
+    assert arr.run_time(written) == expected
+
+
+@pytest.mark.parametrize(
+    ("written", "expected"),
+    [
         (7, 7),
         (8589934592.0, 8589934592),
         (0, 0),

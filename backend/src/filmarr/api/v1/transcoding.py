@@ -28,6 +28,7 @@ from filmarr.core.settings.sections.transcoding import TranscodingSettings
 from filmarr.core.stats.periods import Period
 from filmarr.core.stats.savings import Largest, Tally, savings_numbers
 from filmarr.core.transcoding import queries
+from filmarr.core.transcoding.rules import limits
 from filmarr.db.base import utcnow
 from filmarr.db.models.titles import Title, TitleKind
 from filmarr.db.models.transcoding import TranscodeState
@@ -72,6 +73,8 @@ class OverviewOut(BaseModel):
     automatic_new: bool
     automatic_existing: bool
     target_resolution: int
+    large_gb_per_hour: int
+    """Files at the target are converted too from this many GB an hour, 0: none."""
     waiting: str | None
     """Why nothing is converted: ``no_tdarr``, ``unreachable``, ``credentials``,
     ``streaming``, ``jellyfin`` (cannot say who watches), ``window``, ``seeding``,
@@ -215,6 +218,7 @@ async def get_overview(context: ContextDep, session: SessionDep) -> OverviewOut:
         automatic_new=settings.automatic_new,
         automatic_existing=settings.automatic_existing,
         target_resolution=settings.target_resolution,
+        large_gb_per_hour=limits(settings).large,
         waiting=current.waiting if current and settings.enabled else None,
         detail=current.detail if current and settings.enabled else None,
         checked_at=current.checked_at if current else None,
@@ -340,7 +344,7 @@ async def get_title(title_id: int, context: ContextDep, session: SessionDep) -> 
 async def convert_title(
     title_id: int, context: ContextDep, session: SessionDep, user: CurrentUserDep
 ) -> TitleOut:
-    """Convert every file of this title that is above the target, as soon as nobody watches.
+    """Convert every file of this title that is found for it, as soon as nobody watches.
     Ends an exclusion."""
     _enabled(context)
     await _require_title(session, title_id)

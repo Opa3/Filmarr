@@ -305,6 +305,8 @@ class MediaFile(ManagerModel):
     release_group: str | None = None
     resolution: str | None = None
     """From the file itself: ``1920x1080``."""
+    duration_seconds: int | None = None
+    """How long the file plays, from the file itself."""
     custom_format_score: int | None = None
     quality_cutoff_not_met: bool = False
 

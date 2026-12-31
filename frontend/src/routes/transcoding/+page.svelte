@@ -25,7 +25,7 @@
 	import ItemRow from '#lib/transcoding/ItemRow.svelte';
 	import Savings from '#lib/transcoding/Savings.svelte';
 	import { readView, savingsSearch, type View } from '#lib/transcoding/savings.ts';
-	import { openCount, stateLine } from '#lib/transcoding/words.ts';
+	import { intro, nothingOpen, openCount, stateLine } from '#lib/transcoding/words.ts';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Shrink, TriangleAlert } from '@lucide/svelte';
@@ -159,6 +159,7 @@
 	$effect(() => reloadOnLive(refresh, { events: ['transcoding.'] }));
 
 	const line = $derived(overview ? stateLine(overview) : null);
+	const scope = $derived(overview ? intro(overview) : null);
 	const unused = $derived(
 		overview !== null &&
 			!overview.enabled &&
@@ -174,7 +175,8 @@
 		if (group === 'done') return t('transcoding.empty.done');
 		if (group === 'left') return t('transcoding.empty.left');
 		if (overview?.enabled && overview.discovered_at === null) return t('transcoding.empty.reading');
-		return t('transcoding.empty.open', { resolution: overview?.target_resolution ?? 1080 });
+		const none = nothingOpen(overview ?? { target_resolution: 1080, large_gb_per_hour: 0 });
+		return t(none.key, none.params);
 	});
 	const groups = $derived(
 		(['open', 'done', 'left'] as const).map((value) => ({
@@ -184,10 +186,7 @@
 	);
 </script>
 
-<PageHeader
-	title={t('transcoding.title')}
-	note={overview ? t('transcoding.intro', { resolution: overview.target_resolution }) : undefined}
->
+<PageHeader title={t('transcoding.title')} note={scope ? t(scope.key, scope.params) : undefined}>
 	{#snippet actions()}
 		<a href={resolve('/settings/transcoding')} class={button.quiet}
 			>{t('transcoding.settingsLink')}</a

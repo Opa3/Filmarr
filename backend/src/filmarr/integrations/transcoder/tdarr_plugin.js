@@ -1,5 +1,6 @@
 /*
- * Filmarr's Tdarr plugin: convert a video that is larger than the target resolution down to it.
+ * Filmarr's Tdarr plugin: convert a video that is larger than the target resolution down to it,
+ * and, when asked, one at the target that takes more room per hour than a limit.
  *
  * Filmarr uploads this file to Tdarr as a local plugin and overwrites it on every change, so do
  * not edit it there. It needs nothing but Node and the ffmpeg of the Tdarr node: no community
@@ -27,6 +28,9 @@ const BITRATES = {
 };
 // A source that already has a low bit rate gets no more than this part of it, to end up smaller.
 const SOURCE_SHARE = 0.7;
+// The video of a converted file is named so (MKV and MP4 both keep the name). Its size never
+// makes it a candidate again.
+const HANDLER = 'Filmarr';
 
 const IMAGE_SUBTITLES = ['hdmv_pgs_subtitle', 'dvd_subtitle', 'dvb_subtitle', 'xsub'];
 const STYLED_SUBTITLES = ['ass', 'ssa'];
@@ -49,7 +53,7 @@ const details = () => ({
   Name: 'Filmarr: verkleinern',
   Type: 'Video',
   Operation: 'Transcode',
-  Description: 'Uploaded by Filmarr. Converts videos above the target resolution down to it.',
+  Description: 'Uploaded by Filmarr. Converts videos that are bigger than wanted.',
   Version: '1.00',
   Tags: 'pre-processing,ffmpeg,qsv,vaapi,nvenc',
   Inputs: [
@@ -59,6 +63,7 @@ const details = () => ({
     input('container', 'keep', 'keep or mp4'),
     input('quality', 'medium', 'high, medium or small'),
     input('keep_hdr', 'false', 'true keeps HDR (h265 only)'),
+    input('large_gb_per_hour', '0', 'also convert a file at the target from this many GB an hour, 0: never'),
   ],
 });
 
@@ -117,8 +122,20 @@ function sourceRate(file) {
   return bytes > 0 && seconds > 0 ? (bytes * 8) / seconds / 1000 : 0;
 }
 
+// Whether the file takes at least `large_gb_per_hour` GB an hour.
+function tooHeavy(file, inputs) {
+  const limit = Number(inputs.large_gb_per_hour) || 0;
+  return limit > 0 && sourceRate(file) >= (limit * 1024 ** 3 * 8) / 3600 / 1000;
+}
+
+// Written by Filmarr: by the mark on the video, or because Tdarr asks about its own output,
+// which has no mark when ffmpeg did not keep it.
+const wasConverted = (file, video) =>
+  String(file.file || file._id).includes('-TdarrCacheFile-') ||
+  Object.entries(video.tags || {}).some(([key, value]) => key.toLowerCase() === 'handler_name' && value === HANDLER);
+
 /*
- * What to do with a file: {done: true} (nothing above the target), {skip: reason}, or everything
+ * What to do with a file: {done: true} (nothing to make smaller), {skip: reason}, or everything
  * about the conversion that does not depend on the hardware.
  */
 function plan(file, given) {
@@ -128,18 +145,24 @@ function plan(file, given) {
 
   const resolution = TARGETS[inputs.target] ? inputs.target : '1080';
   const [maxWidth, maxHeight] = TARGETS[resolution];
-  if (video.width <= maxWidth * TOLERANCE && video.height <= maxHeight * TOLERANCE) return { done: true };
+  const fits = video.width <= maxWidth * TOLERANCE && video.height <= maxHeight * TOLERANCE;
+  // A file at the target is only converted for its size, and only once.
+  if (fits && (!tooHeavy(file, inputs) || wasConverted(file, video))) return { done: true };
 
   const dovi = (video.side_data_list || []).find((d) => d.side_data_type === 'DOVI configuration record');
   // Without a compatible base layer (profile 5) the colours would come out wrong: leave it.
   if (dovi && Number(dovi.dv_bl_signal_compatibility_id) === 0) return { skip: 'dolby_vision' };
 
-  const factor = Math.min(maxWidth / video.width, maxHeight / video.height);
+  const factor = Math.min(1, maxWidth / video.width, maxHeight / video.height);
+  const width = even(video.width * factor);
+  const height = even(video.height * factor);
   const transfer = video.color_transfer;
   const hdr = transfer === 'smpte2084' || transfer === 'arib-std-b67';
   const codec = inputs.video === 'h265' ? 'hevc' : 'h264';
   const keepHdr = hdr && codec === 'hevc' && inputs.keep_hdr === 'true';
-  const rates = BITRATES[resolution][codec];
+  // A file below the target (only converted for its size) gets the bit rate of its own size.
+  const hd = width <= TARGETS[720][0] * TOLERANCE && height <= TARGETS[720][1] * TOLERANCE;
+  const rates = BITRATES[hd ? 720 : resolution][codec];
   const wanted = rates[inputs.quality] || rates.medium;
   const whole = sourceRate(file);
   const kbps = whole ? Math.min(wanted, Math.round(whole * SOURCE_SHARE)) : wanted;
@@ -173,13 +196,14 @@ function plan(file, given) {
       format,
     ),
     ...clearTags('v:0', video),
+    `-metadata:s:v:0 handler_name=${HANDLER}`,
   ];
 
   return {
     codec,
     container,
-    width: even(video.width * factor),
-    height: even(video.height * factor),
+    width,
+    height,
     videoIndex: video.index,
     hdr,
     keepHdr,

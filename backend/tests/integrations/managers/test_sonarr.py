@@ -194,6 +194,7 @@ async def test_episodes_of_a_series_or_a_season(api: FakeArr, sonarr: Sonarr) ->
         "1920x1080",
         2147483648,
     )
+    assert first.file.duration_seconds == 2698  # "44:58"
     assert first.file.quality is not None
     assert (first.file.quality.name, first.file.quality.source) == ("WEBDL-1080p", "web")
     assert first.series is None

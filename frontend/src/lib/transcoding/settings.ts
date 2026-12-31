@@ -76,6 +76,22 @@ export const transcodingSettings: SectionDef = {
 			options: choices('resolution', ['1080', '720'])
 		},
 		{
+			name: 'large_files',
+			kind: 'toggle',
+			label: 'transcoding.settings.large',
+			help: 'transcoding.settings.large.hint'
+		},
+		{
+			name: 'large_gb_per_hour',
+			kind: 'number',
+			label: 'transcoding.settings.largeFrom',
+			help: 'transcoding.settings.largeFrom.hint',
+			min: 2,
+			max: 50,
+			step: 1,
+			when: { field: 'large_files', equals: true }
+		},
+		{
 			name: 'video_codec',
 			kind: 'select',
 			label: 'transcoding.settings.videoCodec',

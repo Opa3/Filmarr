@@ -28,6 +28,8 @@ class ConvertOptions(BaseModel):
     """``high``, ``medium`` or ``small``."""
     keep_hdr: str = "false"
     """``true``: HDR stays HDR (h265 only)."""
+    large_gb_per_hour: str = "0"
+    """A file at the target is converted too from this many GB an hour, ``0``: never."""
 
 
 class FileState(StrEnum):

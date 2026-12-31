@@ -46,11 +46,19 @@ WEB_1080 = Quality(id=3, name="WEBDL-1080p", source="webdl", resolution=1080)
 HASH = "A" * 40
 
 
-def media_file(file_id: int, path: str, *, size: int = 60 * GIB, uhd: bool = True) -> MediaFile:
+def media_file(
+    file_id: int,
+    path: str,
+    *,
+    size: int = 60 * GIB,
+    uhd: bool = True,
+    seconds: int | None = None,
+) -> MediaFile:
     return MediaFile(
         id=file_id,
         path=path,
         size_bytes=size,
+        duration_seconds=seconds,
         quality=REMUX_4K if uhd else WEB_1080,
         resolution="3840x2160" if uhd else "1920x1080",
         added_at=datetime(2026, 12, 1, tzinfo=UTC),
@@ -69,6 +77,14 @@ def movie(movie_id: int = 1, *, uhd: bool = True, title: str = "Dune") -> Movie:
         root_folder_path="/data/movies",
         file=media_file(movie_id * 10, path, uhd=uhd),
     )
+
+
+def large_film(movie_id: int = 1, *, title: str = "Dune") -> Movie:
+    """A 1080p film of two hours and 24 GB: 12 GB an hour."""
+    film = movie(movie_id, uhd=False, title=title)
+    assert film.file is not None
+    file = film.file.model_copy(update={"size_bytes": 24 * GIB, "duration_seconds": 7200})
+    return film.model_copy(update={"file": file})
 
 
 def summary(width: int = 3840, height: int = 1600, size: int = 60 * GIB, **values: Any) -> Any:

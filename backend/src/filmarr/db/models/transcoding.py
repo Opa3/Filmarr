@@ -1,8 +1,9 @@
 """Converting big files down with Tdarr: which files, how far, and which titles never.
 
-``transcode_items`` holds every film and episode file that is above the target resolution, from
-the moment Filmarr finds it until it is converted (and after, for the space it saved). Rows of
-files that are gone or small enough by other means are removed while they still wait.
+``transcode_items`` holds every film and episode file to convert (above the target resolution, or
+at it and too large), from the moment Filmarr finds it until it is converted (and after, for the
+space it saved). Rows of files that are gone or small enough by other means are removed while
+they still wait.
 """
 
 from __future__ import annotations

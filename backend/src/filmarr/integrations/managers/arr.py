@@ -165,6 +165,19 @@ def span(value: object) -> timedelta | None:
     return -result if match["sign"] else result
 
 
+def run_time(value: object) -> int | None:
+    """``mediaInfo.runTime`` in seconds: ``1:58:03``, or ``44:58`` under an hour."""
+    if not isinstance(value, str):
+        return None
+    parts = value.strip().split(":")
+    if len(parts) not in (2, 3) or not all(part.isdigit() for part in parts):
+        return None
+    seconds = 0
+    for part in parts:
+        seconds = seconds * 60 + int(part)
+    return seconds or None
+
+
 def obj(value: object) -> Json:
     return value if isinstance(value, dict) else {}
 
@@ -322,6 +335,7 @@ def parse_media_file(value: object) -> MediaFile | None:
     file_id = number(raw.get("id"))
     if file_id is None:
         return None
+    info = obj(raw.get("mediaInfo"))
     return MediaFile(
         id=file_id,
         relative_path=text(raw.get("relativePath")),
@@ -331,7 +345,8 @@ def parse_media_file(value: object) -> MediaFile | None:
         quality=parse_quality(raw.get("quality")),
         languages=parse_languages(raw),
         release_group=text(raw.get("releaseGroup")),
-        resolution=text(obj(raw.get("mediaInfo")).get("resolution")),
+        resolution=text(info.get("resolution")),
+        duration_seconds=run_time(info.get("runTime")),
         custom_format_score=number(raw.get("customFormatScore")),
         quality_cutoff_not_met=flag(raw.get("qualityCutoffNotMet")),
     )
