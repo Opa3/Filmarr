@@ -974,6 +974,7 @@ async def test_the_handlers_of_this_version_register_themselves(
         "problems.reports",
         "problems.services",
         "quality.sync",
+        "stats.sample",
         "sync.fast",
         "sync.medium",
         "sync.slow",
