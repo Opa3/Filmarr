@@ -16,6 +16,9 @@ export interface TranscodingSettings {
 	series: boolean;
 	/** Lines: 720 or 1080. */
 	target_resolution: number;
+	/** Also convert files at the target that take this many GB an hour (`large_gb_per_hour`). */
+	large_files: boolean;
+	large_gb_per_hour: number;
 	video_codec: 'h264' | 'h265';
 	audio: 'aac' | 'copy';
 	container: 'keep' | 'mp4';
@@ -38,7 +41,7 @@ export type TranscodeState =
 
 export type TranscodeGroup = 'open' | 'done' | 'left';
 
-/** One film or episode file above the target. */
+/** One film or episode file to convert. */
 export interface TranscodeItem {
 	id: number;
 	title_id: number | null;
@@ -72,6 +75,8 @@ export interface TranscodingOverview {
 	automatic_new: boolean;
 	automatic_existing: boolean;
 	target_resolution: number;
+	/** Files at the target are converted too from this many GB an hour; 0: none. */
+	large_gb_per_hour: number;
 	/** Why nothing is converted right now; `null`: something runs, or nothing was checked yet. */
 	waiting: string | null;
 	detail: string | null;

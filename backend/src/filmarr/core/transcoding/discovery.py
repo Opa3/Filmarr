@@ -1,7 +1,8 @@
-"""Which files are above the target: read from Radarr and Sonarr, kept in ``transcode_items``."""
+"""Which files to convert, above the target or large at it: read from Radarr and Sonarr, kept in
+``transcode_items``."""
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
 from datetime import datetime
@@ -10,7 +11,7 @@ from typing import Protocol
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from filmarr.core.transcoding.rules import above, dimensions
+from filmarr.core.transcoding.rules import Limits, above, dimensions, wanted
 from filmarr.db.models.titles import Title, TitleInstance, TitleKind
 from filmarr.db.models.transcoding import TranscodeItem, TranscodeState
 from filmarr.integrations.managers.base import MediaFile, Movie, MovieManager, SeriesManager
@@ -29,7 +30,7 @@ class Libraries(Protocol):
 
 @dataclass(frozen=True)
 class Found:
-    """A file above the target."""
+    """A file to convert."""
 
     kind: TitleKind
     service_id: int
@@ -41,14 +42,16 @@ class Found:
     width: int
     height: int
     added_at: datetime | None
+    above: bool
+    """Above the target resolution; else it is only here for its size."""
 
 
 def _found(
-    kind: TitleKind, service_id: int, name: str, label: str, file: MediaFile, target: int
+    kind: TitleKind, service_id: int, name: str, label: str, file: MediaFile, limits: Limits
 ) -> Found | None:
-    width, height = dimensions(file)
-    if not file.path or not above(width, height, target):
+    if not file.path or not wanted(file, limits):
         return None
+    width, height = dimensions(file)
     return Found(
         kind=kind,
         service_id=service_id,
@@ -60,6 +63,7 @@ def _found(
         width=width,
         height=height,
         added_at=file.added_at,
+        above=above(width, height, limits.target),
     )
 
 
@@ -73,37 +77,39 @@ def episode_label(numbers: Sequence[tuple[int, int]]) -> str:
     return label
 
 
-def _movie(movie: Movie, target: int) -> list[Found]:
+def _movie(movie: Movie, limits: Limits) -> list[Found]:
     if movie.id is None or movie.file is None:
         return []
-    entry = _found(TitleKind.MOVIE, movie.id, movie.title, "", movie.file, target)
+    entry = _found(TitleKind.MOVIE, movie.id, movie.title, "", movie.file, limits)
     return [] if entry is None else [entry]
 
 
-async def find_movies(radarr: MovieManager, target: int) -> list[Found]:
-    return [found for movie in await radarr.movies() for found in _movie(movie, target)]
+async def find_movies(radarr: MovieManager, limits: Limits) -> list[Found]:
+    return [found for movie in await radarr.movies() for found in _movie(movie, limits)]
 
 
-async def find_movie(radarr: MovieManager, movie_id: int, target: int) -> list[Found]:
-    return _movie(await radarr.movie(movie_id), target)
+async def find_movie(radarr: MovieManager, movie_id: int, limits: Limits) -> list[Found]:
+    return _movie(await radarr.movie(movie_id), limits)
 
 
-async def find_episodes(sonarr: SeriesManager, target: int) -> list[Found]:
+async def find_episodes(sonarr: SeriesManager, limits: Limits) -> list[Found]:
     found = []
     for series in await sonarr.all_series():
         if series.id is None or series.episode_file_count == 0:
             continue
-        found += await find_series(sonarr, series.id, series.title, target)
+        found += await find_series(sonarr, series.id, series.title, limits)
     return found
 
 
-async def find_series(sonarr: SeriesManager, series_id: int, name: str, target: int) -> list[Found]:
-    """The files of one series above the target. The episodes are only asked for when there
-    are such files (they name what is in a file)."""
+async def find_series(
+    sonarr: SeriesManager, series_id: int, name: str, limits: Limits
+) -> list[Found]:
+    """The files of one series to convert. The episodes are only asked for when there are such
+    files (they name what is in a file)."""
     big = {
         file.id: file
         for file in await sonarr.episode_files(series_id)
-        if file.path and above(*dimensions(file), target)
+        if file.path and wanted(file, limits)
     }
     if not big:
         return []
@@ -117,7 +123,7 @@ async def find_series(sonarr: SeriesManager, series_id: int, name: str, target: 
     for file_id, file in big.items():
         held = numbers.get(file_id)
         label = episode_label(held) if held else f"S{file.season_number:02}"
-        entry = _found(TitleKind.SERIES, series_id, name, label, file, target)
+        entry = _found(TitleKind.SERIES, series_id, name, label, file, limits)
         if entry is not None:
             found.append(entry)
     return found
@@ -125,6 +131,17 @@ async def find_series(sonarr: SeriesManager, series_id: int, name: str, target: 
 
 def _same_size(a: int, b: int | None) -> bool:
     return b is not None and abs(a - b) <= max(1024 * 1024, b // 100)
+
+
+def _own_output(entry: Found, rows: Iterable[TranscodeItem]) -> bool:
+    """Whether Filmarr wrote this file. Radarr and Sonarr often give it a new number, and it
+    must not come up again for its size."""
+    return any(
+        row.service_id == entry.service_id
+        and entry.path == (row.new_path or row.path)
+        and _same_size(entry.size_bytes, row.size_after)
+        for row in rows
+    )
 
 
 async def store(
@@ -153,8 +170,10 @@ async def store(
     )
     seen = set()
     for entry in found:
-        seen.add(entry.file_id)
         row = rows.get(entry.file_id)
+        if row is None and not entry.above and _own_output(entry, rows.values()):
+            continue
+        seen.add(entry.file_id)
         if row is None:
             row = TranscodeItem(
                 connection_id=connection_id,

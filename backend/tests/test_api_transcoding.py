@@ -167,3 +167,13 @@ async def test_unknown_titles_and_files_are_404(app: FastAPI, client: httpx.Asyn
     assert (await client.get("/api/v1/transcoding/titles/99")).status_code == 404
     assert (await client.put("/api/v1/transcoding/titles/99/exclusion")).status_code == 404
     assert (await client.post("/api/v1/transcoding/items/99/convert")).status_code == 404
+
+
+async def test_the_overview_tells_the_limit_for_large_files(
+    app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    off = (await client.get("/api/v1/transcoding")).json()
+    await app.state.settings_store.update(TranscodingSettings, {"large_files": True})
+    on = (await client.get("/api/v1/transcoding")).json()
+
+    assert (off["large_gb_per_hour"], on["large_gb_per_hour"]) == (0, 5)

@@ -34,8 +34,10 @@ from tests.transcoding.fakes import (
     HASH,
     FakeServices,
     converted,
+    large_film,
     media_file,
     movie,
+    summary,
     torrent,
 )
 
@@ -547,3 +549,85 @@ async def test_switching_off_stops_the_running_conversion(world: World) -> None:
 
     assert world.services.tdarr_.discarded == [PATH]
     assert (await world.item()).state is TranscodeState.WAITING
+
+
+async def _rows(world: World) -> list[TranscodeItem]:
+    async with world.sessions() as session:
+        return list(await session.scalars(select(TranscodeItem).order_by(TranscodeItem.file_id)))
+
+
+async def test_a_large_file_at_the_target_counts_only_when_switched_on(world: World) -> None:
+    world.services.radarr_.films[2] = large_film(2, title="Small")  # 12 GB an hour
+    await world.tick()
+    assert [row.name for row in await _rows(world)] == ["Dune"]
+
+    await world.change(large_files=True)
+    await world.tick()
+    assert [row.name for row in await _rows(world)] == ["Dune", "Small"]
+
+    await world.change(large_gb_per_hour=13)
+    await world.tick()
+    assert [row.name for row in await _rows(world)] == ["Dune"]
+
+
+async def test_large_episodes_count_too(world: World) -> None:
+    services = world.services
+    services.sonarr_.shows[7] = Series(id=7, title="Show", episode_file_count=2)
+    large = media_file(70, "/data/tv/Show/S01E01.mkv", size=6 * GIB, uhd=False, seconds=2700)
+    usual = media_file(71, "/data/tv/Show/S01E02.mkv", size=2 * GIB, uhd=False, seconds=2700)
+    services.sonarr_.files[7] = [
+        EpisodeFile(**dict(file), series_id=7, season_number=1) for file in (large, usual)
+    ]
+    services.sonarr_.numbers[7] = [_episode(1, 1, 70), _episode(2, 2, 71)]
+    await world.change(large_files=True)
+
+    await world.tick()
+
+    assert [(row.file_id, row.label) for row in await _rows(world)] == [
+        (10, ""),
+        (70, "S01E01"),
+    ]
+
+
+@pytest.mark.parametrize(("switched_on", "told"), [(False, "0"), (True, "8")])
+async def test_tdarr_is_told_the_limit(world: World, switched_on: bool, told: str) -> None:
+    await world.change(large_files=switched_on, large_gb_per_hour=8)
+    await world.request()
+
+    await world.tick()
+
+    _, options, _ = world.services.tdarr_.prepared[0]
+    assert options.large_gb_per_hour == told
+
+
+async def test_a_converted_large_file_is_not_taken_up_again(world: World) -> None:
+    tdarr, radarr = world.services.tdarr_, world.services.radarr_
+    radarr.films = {1: large_film()}
+    await world.change(large_files=True)
+    await world.request()
+    await world.tick()
+    # High quality with the audio kept: the new file still takes more than 5 GB an hour.
+    values: dict[str, Any] = {"duration": 7200.0, "color_transfer": "bt709"}
+    tdarr.files[PATH] = FileProgress(
+        state=FileState.READY,
+        original=summary(1920, 1080, 24 * GIB, **values),
+        output=summary(1920, 1080, 11 * GIB, video_codec="h264", **values),
+        encoder="h264_qsv",
+    )
+    await world.tick()
+    await world.tick()
+    radarr.replace_file(1, size=11 * GIB)  # Radarr gives the new file a new number
+    await world.tick()
+
+    await world.converter.discover_now()
+
+    assert [(row.file_id, row.state) for row in await _rows(world)] == [(10, TranscodeState.DONE)]
+
+    # A new download in its place is another file.
+    radarr.replace_file(1, size=30 * GIB)
+    await world.converter.discover_now()
+
+    assert [(row.file_id, row.state) for row in await _rows(world)] == [
+        (10, TranscodeState.DONE),
+        (12, TranscodeState.WAITING),
+    ]

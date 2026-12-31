@@ -10,6 +10,8 @@ const settings: TranscodingSettings = {
 	movies: true,
 	series: true,
 	target_resolution: 1080,
+	large_files: false,
+	large_gb_per_hour: 5,
 	video_codec: 'h264',
 	audio: 'aac',
 	container: 'keep',

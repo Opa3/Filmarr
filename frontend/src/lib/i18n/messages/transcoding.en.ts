@@ -5,6 +5,8 @@ const messages: Record<keyof typeof de, string> = {
 	'transcoding.tab': 'Shrink',
 	'transcoding.title': 'Shrink',
 	'transcoding.intro': 'Tdarr converts everything above {resolution}p down.',
+	'transcoding.introLarge':
+		'Tdarr converts down everything above {resolution}p and everything from {limit} GB an hour.',
 	'transcoding.settingsLink': 'Settings',
 	'transcoding.off.title': 'Shrinking is switched off',
 	'transcoding.off.text':
@@ -91,6 +93,8 @@ const messages: Record<keyof typeof de, string> = {
 	'transcoding.group.left': 'Left out',
 	'transcoding.empty.reading': 'Filmarr is still reading the files of Radarr and Sonarr.',
 	'transcoding.empty.open': 'No file is larger than {resolution}p.',
+	'transcoding.empty.openLarge':
+		'No file is larger than {resolution}p, and none takes {limit} GB an hour or more.',
 	'transcoding.empty.rest': 'Nothing is open besides what runs right now.',
 	'transcoding.empty.done': 'Nothing has been converted yet.',
 	'transcoding.empty.left': 'No file was left out or has failed.',
@@ -148,8 +152,8 @@ const messages: Record<keyof typeof de, string> = {
 	'transcoding.error.unreachable': 'A service could not be asked: {reason}',
 
 	'transcoding.card.title': 'Shrink',
-	'transcoding.card.text': 'Files of this title above the target resolution.',
-	'transcoding.card.none': 'No file is larger than the target resolution.',
+	'transcoding.card.text': 'Files of this title that can be made smaller.',
+	'transcoding.card.none': 'There is nothing to make smaller for this title.',
 	'transcoding.card.excluded': 'This title is never converted.',
 	'transcoding.card.convert': 'Convert all now',
 	'transcoding.card.all': 'See all files',
@@ -173,6 +177,12 @@ const messages: Record<keyof typeof de, string> = {
 	'transcoding.settings.resolution': 'Highest resolution',
 	'transcoding.settings.resolution.hint':
 		'Anything larger is converted down to this. Radarr and Sonarr do not download the title larger again afterwards.',
+	'transcoding.settings.large': 'Also convert large files',
+	'transcoding.settings.large.hint':
+		'Also files that are not above the highest resolution but take a lot of room, for example a 1080p remux. The resolution stays. What was converted is not converted again.',
+	'transcoding.settings.largeFrom': 'From how many GB an hour',
+	'transcoding.settings.largeFrom.hint':
+		'A 1080p remux often takes over 10 GB an hour, a usual 1080p download 2 to 5 GB.',
 	'transcoding.resolution.720': '720p (HD)',
 	'transcoding.resolution.1080': '1080p (Full HD)',
 	'transcoding.settings.videoCodec': 'Video',

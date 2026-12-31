@@ -280,6 +280,7 @@ async def test_films_of_the_library(api: FakeArr, radarr: Radarr) -> None:
     file = nordlicht.file
     assert file is not None
     assert (file.id, file.size_bytes, file.resolution) == (31, 8589934592, "1920x804")
+    assert file.duration_seconds == 7083  # "1:58:03"
     assert file.relative_path == "Nordlicht (2024) WEBDL-1080p.mkv"
     assert file.quality is not None
     assert (file.quality.name, file.quality.source, file.quality.resolution) == (

@@ -30,9 +30,11 @@ from filmarr.core.transcoding.discovery import (
     store,
 )
 from filmarr.core.transcoding.rules import (
+    Limits,
     check_result,
     in_window,
     is_torrent,
+    limits,
     map_path,
     options,
     with_container,
@@ -185,7 +187,7 @@ class Converter:
         self._zone = zone
         self._lock = asyncio.Lock()
         self._nudged = False
-        self._target: int | None = None
+        self._limits: Limits | None = None
         self._released_at: datetime | None = None
 
     def nudge(self) -> None:
@@ -256,7 +258,7 @@ class Converter:
     async def _switched_off(self) -> Tick:
         """Stop what runs and finish what was replaced. Writes nothing when there is nothing
         to do, as the job looks here every two minutes."""
-        self._target = None  # switched on again, the files are read at once
+        self._limits = None  # switched on again, the files are read at once
         async with self._session_factory() as session:
             status = await session.get(TranscodeStatus, 1)
             if status is not None and (status.new_since or status.waiting or status.detail):
@@ -337,7 +339,7 @@ class Converter:
     def _discovery_due(
         self, settings: TranscodingSettings, discovered_at: datetime | None, now: datetime
     ) -> bool:
-        if discovered_at is None or self._target != settings.target_resolution:
+        if discovered_at is None or self._limits != limits(settings):
             return True
         if self._nudged:
             every = DISCOVER_NUDGED
@@ -349,8 +351,7 @@ class Converter:
 
     async def _discover(self, settings: TranscodingSettings) -> None:
         self._nudged = False
-        self._target = settings.target_resolution
-        target = settings.target_resolution
+        self._limits = wanted = limits(settings)
         for kind, service in (
             (TitleKind.MOVIE, ServiceKind.RADARR),
             (TitleKind.SERIES, ServiceKind.SONARR),
@@ -362,10 +363,10 @@ class Converter:
             try:
                 if kind is TitleKind.MOVIE:
                     async with self._services.radarr() as radarr:
-                        found = await find_movies(radarr, target)
+                        found = await find_movies(radarr, wanted)
                 else:
                     async with self._services.sonarr() as sonarr:
-                        found = await find_episodes(sonarr, target)
+                        found = await find_episodes(sonarr, wanted)
             except (IntegrationError, LookupError) as error:
                 logger.warning("Converting: cannot read the files of %s: %s", config.name, error)
                 continue
@@ -389,7 +390,7 @@ class Converter:
             await self._discover_title(title_id)
 
     async def _discover_title(self, title_id: int) -> None:
-        target = self.settings.target_resolution
+        wanted = limits(self.settings)
         async with self._session_factory() as session:
             title = await session.get(Title, title_id)
             if title is None:
@@ -411,10 +412,10 @@ class Converter:
                 continue
             if kind is TitleKind.MOVIE:
                 async with self._services.radarr() as radarr:
-                    found = await find_movie(radarr, service_id, target)
+                    found = await find_movie(radarr, service_id, wanted)
             else:
                 async with self._services.sonarr() as sonarr:
-                    found = await find_series(sonarr, service_id, name, target)
+                    found = await find_series(sonarr, service_id, name, wanted)
             async with self._session_factory() as session:
                 await store(session, config.id, kind, found, service_id=service_id)
                 await session.commit()
@@ -584,7 +585,7 @@ class Converter:
             if row is not None:
                 await session.delete(row)
                 await session.commit()
-        self._target = None
+        self._limits = None
 
     async def _protect(
         self, item: TranscodeItem, settings: TranscodingSettings

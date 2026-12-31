@@ -4,6 +4,8 @@ const messages = {
 	'transcoding.tab': 'Verkleinern',
 	'transcoding.title': 'Verkleinern',
 	'transcoding.intro': 'Alles über {resolution}p wird mit Tdarr verkleinert.',
+	'transcoding.introLarge':
+		'Alles über {resolution}p und alles ab {limit} GB pro Stunde wird mit Tdarr verkleinert.',
 	'transcoding.settingsLink': 'Einstellungen',
 	'transcoding.off.title': 'Verkleinern ist ausgeschaltet',
 	'transcoding.off.text':
@@ -93,6 +95,8 @@ const messages = {
 	'transcoding.group.left': 'Ausgelassen',
 	'transcoding.empty.reading': 'Filmarr liest die Dateien von Radarr und Sonarr noch ein.',
 	'transcoding.empty.open': 'Keine Datei ist größer als {resolution}p.',
+	'transcoding.empty.openLarge':
+		'Keine Datei ist größer als {resolution}p, keine braucht {limit} GB pro Stunde oder mehr.',
 	'transcoding.empty.rest': 'Außer dem, was gerade läuft, ist nichts offen.',
 	'transcoding.empty.done': 'Noch ist nichts verkleinert.',
 	'transcoding.empty.left': 'Keine Datei wurde ausgelassen oder ist fehlgeschlagen.',
@@ -152,8 +156,8 @@ const messages = {
 	'transcoding.error.unreachable': 'Ein Dienst ließ sich nicht fragen: {reason}',
 
 	'transcoding.card.title': 'Verkleinern',
-	'transcoding.card.text': 'Dateien dieses Titels über der Zielauflösung.',
-	'transcoding.card.none': 'Keine Datei ist größer als die Zielauflösung.',
+	'transcoding.card.text': 'Dateien dieses Titels, die sich verkleinern lassen.',
+	'transcoding.card.none': 'Bei diesem Titel gibt es nichts zu verkleinern.',
 	'transcoding.card.excluded': 'Dieser Titel wird nie verkleinert.',
 	'transcoding.card.convert': 'Alle jetzt verkleinern',
 	'transcoding.card.all': 'Alle Dateien ansehen',
@@ -177,6 +181,12 @@ const messages = {
 	'transcoding.settings.resolution': 'Höchste Auflösung',
 	'transcoding.settings.resolution.hint':
 		'Was größer ist, wird auf diese Auflösung verkleinert. Radarr und Sonarr laden den Titel danach nicht wieder größer.',
+	'transcoding.settings.large': 'Auch große Dateien verkleinern',
+	'transcoding.settings.large.hint':
+		'Auch Dateien, die nicht über der höchsten Auflösung liegen, aber viel Platz brauchen, zum Beispiel ein 1080p-Remux. Die Auflösung bleibt. Schon Verkleinertes wird nicht noch einmal umgerechnet.',
+	'transcoding.settings.largeFrom': 'Ab wie viel GB pro Stunde',
+	'transcoding.settings.largeFrom.hint':
+		'Ein 1080p-Remux braucht oft über 10 GB pro Stunde, ein üblicher 1080p-Download 2 bis 5 GB.',
 	'transcoding.resolution.720': '720p (HD)',
 	'transcoding.resolution.1080': '1080p (Full HD)',
 	'transcoding.settings.videoCodec': 'Video',

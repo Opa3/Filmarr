@@ -45,6 +45,10 @@ class TranscodingSettings(SettingsSection):
 
     target_resolution: int = 1080
     """Files above this are converted down to it: 720 or 1080 lines."""
+    large_files: bool = False
+    """Also convert files at the target that take more than ``large_gb_per_hour``."""
+    large_gb_per_hour: int = Field(default=5, ge=2, le=50)
+    """GB per hour of playing: a 1080p remux takes about 10, a usual download 2 to 5."""
     video_codec: Literal["h264", "h265"] = "h264"
     """``h264`` plays in every browser; ``h265`` is smaller."""
     audio: Literal["aac", "copy"] = "aac"

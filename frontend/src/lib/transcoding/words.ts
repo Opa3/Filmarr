@@ -52,6 +52,23 @@ export function why(item: Item, when: (iso: string) => string): Text | null {
 	return hasMessage(key) ? { key } : null;
 }
 
+type Scope = Pick<TranscodingOverview, 'target_resolution' | 'large_gb_per_hour'>;
+
+function scoped(key: 'transcoding.intro' | 'transcoding.empty.open', scope: Scope): Text {
+	const params = { resolution: scope.target_resolution, limit: scope.large_gb_per_hour };
+	return { key: scope.large_gb_per_hour ? `${key}Large` : key, params };
+}
+
+/** What gets converted, under the title of the page. */
+export function intro(scope: Scope): Text {
+	return scoped('transcoding.intro', scope);
+}
+
+/** The list is empty: there is no such file. */
+export function nothingOpen(scope: Scope): Text {
+	return scoped('transcoding.empty.open', scope);
+}
+
 export interface Line {
 	text: MessageKey;
 	/** Where to change it, if the person can. */

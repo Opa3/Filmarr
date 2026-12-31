@@ -1,7 +1,7 @@
 import type { TranscodeItem } from '#lib/api/transcoding.ts';
-import { hasMessage } from '#lib/i18n/index.svelte.ts';
+import { hasMessage, t } from '#lib/i18n/index.svelte.ts';
 import { describe, expect, it } from 'vitest';
-import { badge, canConvert, openCount, stateLine, why } from './words.ts';
+import { badge, canConvert, intro, nothingOpen, openCount, stateLine, why } from './words.ts';
 
 function item(values: Partial<TranscodeItem> = {}): TranscodeItem {
 	return {
@@ -175,5 +175,21 @@ describe('openCount', () => {
 	it('counts what still waits, not what runs', () => {
 		expect(openCount({ waiting: 2, seeding: 1, running: 1, replacing: 1, done: 9 })).toBe(3);
 		expect(openCount({})).toBe(0);
+	});
+});
+
+describe('what gets converted', () => {
+	const said = (text: ReturnType<typeof intro>) => t(text.key, text.params);
+
+	it('names the limit for large files only when it is on', () => {
+		const off = { target_resolution: 1080, large_gb_per_hour: 0 };
+		const on = { target_resolution: 1080, large_gb_per_hour: 6 };
+
+		for (const sentence of [intro, nothingOpen]) {
+			expect(said(sentence(off))).toContain('1080p');
+			expect(said(sentence(off))).not.toContain('GB');
+			expect(said(sentence(on))).toContain('1080p');
+			expect(said(sentence(on))).toContain('6 GB');
+		}
 	});
 });

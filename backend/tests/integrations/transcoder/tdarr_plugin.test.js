@@ -155,3 +155,48 @@ test('when no way works the file is left, and the report says why', () => {
   assert.equal(answer.processFile, false);
   assert.match(answer.infoLog, /FILMARR \{"result":"skip","reason":"no_encoder"\}/);
 });
+
+// Two hours, 24 GB: 12 GB an hour.
+const heavy = (extra = {}, size = {}) => ({
+  ...file([video({ width: 1920, height: 1080, codec_name: 'h264', ...size, ...extra }), audio()]),
+  duration: 7200,
+  file_size: 24 * 1024,
+});
+const limit = { large_gb_per_hour: '5' };
+
+test('a file at the target is converted for its size only when a limit is set', () => {
+  assert.deepEqual(plan(heavy()), { done: true });
+  assert.deepEqual(plan(heavy(), { large_gb_per_hour: '0' }), { done: true });
+  assert.deepEqual(plan(heavy(), { large_gb_per_hour: '13' }), { done: true });
+  const found = plan(heavy(), limit);
+  assert.deepEqual([found.width, found.height, found.kbps], [1920, 1080, 5000]);
+  // Without a duration nobody knows how much room an hour takes.
+  assert.deepEqual(plan({ ...heavy(), duration: undefined }, limit), { done: true });
+});
+
+test('a large file is never scaled up and gets the bit rate of its own size', () => {
+  const found = plan(heavy({}, { width: 1280, height: 720 }), limit);
+  assert.deepEqual([found.width, found.height, found.kbps], [1280, 720, 3000]);
+  const scope = plan(heavy({}, { width: 1920, height: 800 }), limit);
+  assert.deepEqual([scope.width, scope.height, scope.kbps], [1920, 800, 5000]);
+});
+
+test('the converted video is marked as Filmarr\'s', () => {
+  for (const found of [plan(file([video()])), plan(heavy(), limit)]) {
+    assert.ok(found.streamArgs.includes('-metadata:s:v:0 handler_name=Filmarr'), found.streamArgs.join(' '));
+  }
+});
+
+test('what Filmarr converted is never converted again for its size', () => {
+  // High quality with the audio kept can still be above the limit: it must not go round again.
+  // MKV writes the mark in capitals.
+  for (const tags of [{ HANDLER_NAME: 'Filmarr' }, { handler_name: 'Filmarr' }]) {
+    assert.deepEqual(plan(heavy({ tags }), limit), { done: true });
+  }
+  // Tdarr asks the plugin again about its own output, before Filmarr replaces anything.
+  const output = { ...heavy(), file: '/temp/Film-TdarrCacheFile-ab12.mkv' };
+  assert.deepEqual(plan(output, limit), { done: true });
+  // A lower target is another matter.
+  assert.equal(plan(heavy({ tags: { HANDLER_NAME: 'Filmarr' } }), { target: '720' }).height, 720);
+  assert.deepEqual(plan(heavy({ tags: { handler_name: 'VideoHandler' } }), limit).height, 1080);
+});
