@@ -47,7 +47,7 @@ Ohne einen Klick von dir ändert Filmarr nichts in den Diensten.
 
    | Zeile | Bedeutung |
    | --- | --- |
-   | `image` | Das Image mit fester Version. Für ein Update nur diese Nummer erhöhen, nie `main` oder `latest` eintragen. |
+   | `image` | Das Image mit fester Version. Für ein Update nur diese Nummer erhöhen. Nie `main`; [`latest`](betrieb.md#latest-statt-fester-version) geht, wenn immer das neueste Release laufen soll. |
    | `container_name` | Unter diesem Namen erreichen die anderen Container Filmarr, etwa als `http://filmarr:8586` für die Webhooks von Radarr. |
    | `PUID`, `PGID` | Benutzer und Gruppe aus der `.env` von YAMS, wie bei den anderen Diensten. Ihnen gehört der Ordner `/config`. |
    | `TZ` | Zeitzone für Zeiten in der Oberfläche, im Protokoll und für die tägliche Sicherung. |

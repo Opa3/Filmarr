@@ -14,7 +14,8 @@ Compose-Eintrag einträgt.
 
 Die CI lädt jedes Image von `main` und jedes Versions-Tag nach `ghcr.io/opa3/filmarr`
 ([ci.md](ci.md#image-tags)): `main` und `sha-<commit>` für den Stand von `main`, `1.2.3` und
-`1.2` für ein Release. Im Betrieb steht immer eine feste Version, nie `main`.
+`1.2` für ein Release, `latest` für das höchste veröffentlichte Release. Im Betrieb steht eine
+feste Version oder [`latest`](#latest-statt-fester-version), nie `main`.
 
 So entsteht ein Release:
 
@@ -31,8 +32,21 @@ So entsteht ein Release:
    (der Text ist der neue Abschnitt aus `CHANGELOG.md`, URL-kodiert). `target=main` gehört
    immer dazu, sonst kann das Tag auf einem anderen Stand landen. Das Tag entsteht erst beim
    Veröffentlichen auf GitHub.
-4. Die CI prüft, dass Tag und Version zusammenpassen, und lädt `1.2.3` und `1.2` hoch. Danach
-   prüfen: Der Lauf des Tags ist grün, und das Release zeigt den Text vollständig.
+4. Die CI prüft, dass Tag und Version zusammenpassen, lädt `1.2.3` und `1.2` hoch und setzt
+   `latest` auf das höchste Release. Danach prüfen: Der Lauf des Tags ist grün, und das Release
+   zeigt den Text vollständig.
+
+### `latest` statt fester Version
+
+Statt der Nummer lässt sich `ghcr.io/opa3/filmarr:latest` eintragen. `latest` ist immer das
+höchste veröffentlichte Release, nie der Stand von `main` und nie eine Vorabversion. Docker holt
+dafür aber nicht von selbst etwas Neues: Ein Update ist dann
+`docker compose pull filmarr && docker compose up -d filmarr`. Soll jedes `up` das neueste
+Release holen, kommt `pull_policy: always` in den Eintrag.
+
+- Ein Update ändert keine Nummer mehr: vorher [CHANGELOG.md](../CHANGELOG.md) lesen.
+- Zurück geht es nur, wenn statt `latest` wieder die vorige Nummer im Eintrag steht
+  ([Zurück auf eine ältere Version](#zurück-auf-eine-ältere-version)).
 
 ## Zugang zum Image
 

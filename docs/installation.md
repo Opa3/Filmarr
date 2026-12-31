@@ -159,7 +159,8 @@ iPhone Filmarr zuerst zum Home-Bildschirm hinzufügen.
 
 **Update:** `FILMARR_VERSION` in der `.env` setzen oder die Version in `compose.yaml` erhöhen,
 dann `docker compose pull && docker compose up -d`. Vorher [CHANGELOG.md](../CHANGELOG.md)
-lesen.
+lesen. Mit `FILMARR_VERSION=latest` bleibt die Nummer weg, und `pull` holt immer das neueste
+Release ([betrieb.md](betrieb.md#latest-statt-fester-version)).
 
 **Prüfen:** `docker compose config` zeigt die fertige Konfiguration mit allen Werten aus der
 `.env`. Die CI prüft die Beispiel-Compose bei jedem Lauf auf diese Weise.
