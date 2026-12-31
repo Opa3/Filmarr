@@ -84,6 +84,10 @@ class TranscodeItem(TimestampMixin, Base):
     eta: Mapped[str | None] = mapped_column(String(32))
     encoder: Mapped[str | None] = mapped_column(String(32))
     queued_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    converted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    """When Tdarr had the new file ready (waiting for a viewer to leave comes after)."""
+    duration_seconds: Mapped[float | None] = mapped_column(Float)
+    """Playing time of the file, for how fast it was converted."""
     replaced_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     new_path: Mapped[str | None] = mapped_column(String(1000))

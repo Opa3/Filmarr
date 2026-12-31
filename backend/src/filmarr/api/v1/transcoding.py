@@ -3,6 +3,7 @@
 title.
 
 * ``GET /transcoding`` the state, what runs, how many files wait and how much room was gained.
+* ``GET /transcoding/stats`` what was gained: films and episodes, week by week, the biggest ones.
 * ``GET /transcoding/items`` the files, page by page: ``open``, ``done`` or ``left``.
 * ``POST /transcoding/scan`` reads the files of Radarr and Sonarr again now.
 * ``POST /transcoding/items/{id}/convert`` converts one file now.
@@ -13,15 +14,19 @@ A file asked for with ``convert`` ignores the night window and the seed time of 
 still waits while someone watches.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 
 from filmarr.api.deps import ContextDep, CurrentUserDep, SessionDep
+from filmarr.api.v1.stats import PeriodQuery, ZoneQuery
 from filmarr.connections import get_connections
 from filmarr.core.settings.sections.transcoding import TranscodingSettings
+from filmarr.core.stats.periods import Period
+from filmarr.core.stats.savings import Largest, Tally, savings_numbers
 from filmarr.core.transcoding import queries
 from filmarr.db.base import utcnow
 from filmarr.db.models.titles import Title, TitleKind
@@ -88,6 +93,56 @@ class PageOut(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class SavedTallyOut(BaseModel):
+    files: int
+    before_bytes: int
+    after_bytes: int
+    seconds: float
+    """Converting time of the ``timed`` files it is known for."""
+    timed: int
+
+
+class SavedBucketOut(BaseModel):
+    start: date
+    """First day of the day, week (Monday) or month."""
+    files: int
+    films: int
+    """Bytes saved."""
+    episodes: int
+
+
+class SavedFileOut(BaseModel):
+    title_id: int | None
+    kind: TitleKind
+    name: str
+    label: str
+    before_bytes: int
+    after_bytes: int
+
+
+class SavingsOut(BaseModel):
+    period: Period
+    zone: str
+    films: SavedTallyOut
+    episodes: SavedTallyOut
+    earlier_films: int
+    """Bytes saved on films before the first bucket."""
+    earlier_episodes: int
+    buckets: list[SavedBucketOut]
+    largest: list[SavedFileOut]
+    """The five files that gained the most."""
+    speed: float | None
+    """Playing time over converting time: 4 means four times as fast as watching."""
+    gpu_files: int
+    """Converted with the graphics unit (Quick Sync, VA-API, NVENC)."""
+    cpu_files: int
+    open_files: int
+    open_bytes: int
+    expected_bytes: int | None
+    """What the open files may gain if they shrink like the others did (from 3 files on)."""
+    since: datetime | None
 
 
 class TitleOut(BaseModel):
@@ -169,6 +224,64 @@ async def get_overview(context: ContextDep, session: SessionDep) -> OverviewOut:
         excluded=found.excluded,
         open_bytes=found.open_bytes,
         saved_bytes=found.saved_bytes,
+    )
+
+
+def _tally(tally: Tally) -> SavedTallyOut:
+    return SavedTallyOut(
+        files=tally.files,
+        before_bytes=tally.before_bytes,
+        after_bytes=tally.after_bytes,
+        seconds=tally.seconds,
+        timed=tally.timed,
+    )
+
+
+def _saved_file(entry: Largest) -> SavedFileOut:
+    return SavedFileOut(
+        title_id=entry.title_id,
+        kind=entry.kind,
+        name=entry.name,
+        label=entry.label,
+        before_bytes=entry.before_bytes,
+        after_bytes=entry.after_bytes,
+    )
+
+
+@router.get("/stats")
+async def get_stats(
+    session: SessionDep, period: PeriodQuery = Period.WEEKS, zone: ZoneQuery = "UTC"
+) -> SavingsOut:
+    """How much room converting has gained, per day, week or month."""
+    try:
+        calendar = ZoneInfo(zone)
+    except (ZoneInfoNotFoundError, ValueError) as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unknown time zone") from error
+    numbers = await savings_numbers(session, period=period, zone=calendar, now=utcnow())
+    return SavingsOut(
+        period=numbers.period,
+        zone=zone,
+        films=_tally(numbers.films),
+        episodes=_tally(numbers.episodes),
+        earlier_films=numbers.earlier_films,
+        earlier_episodes=numbers.earlier_episodes,
+        buckets=[
+            SavedBucketOut(
+                start=bucket.start,
+                files=bucket.files,
+                films=bucket.films,
+                episodes=bucket.episodes,
+            )
+            for bucket in numbers.buckets
+        ],
+        largest=[_saved_file(entry) for entry in numbers.largest],
+        speed=numbers.speed,
+        gpu_files=numbers.gpu_files,
+        cpu_files=numbers.cpu_files,
+        open_files=numbers.open_files,
+        open_bytes=numbers.open_bytes,
+        expected_bytes=numbers.expected_bytes,
+        since=numbers.since,
     )
 
 
