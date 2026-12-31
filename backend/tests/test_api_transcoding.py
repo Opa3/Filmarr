@@ -90,6 +90,45 @@ async def test_the_overview_counts_the_files_and_the_room_gained(
     assert (done["total"], done["items"][0]["name"]) == (1, "Old")
 
 
+async def test_the_statistics_tell_what_was_gained(app: FastAPI, client: httpx.AsyncClient) -> None:
+    await _film(app)
+
+    answer = await client.get(
+        "/api/v1/transcoding/stats", params={"period": "months", "tz": "Europe/Berlin"}
+    )
+    unknown = await client.get("/api/v1/transcoding/stats", params={"tz": "Mars/Olympus"})
+
+    assert unknown.status_code == 422
+    stats = answer.json()
+    assert (stats["period"], stats["zone"], len(stats["buckets"])) == (
+        "months",
+        "Europe/Berlin",
+        12,
+    )
+    assert stats["films"] == {
+        "files": 1,
+        "before_bytes": 40_000_000_000,
+        "after_bytes": 10_000_000_000,
+        "seconds": 0.0,
+        "timed": 0,
+    }
+    assert stats["largest"] == [
+        {
+            "title_id": None,
+            "kind": "movie",
+            "name": "Old",
+            "label": "",
+            "before_bytes": 40_000_000_000,
+            "after_bytes": 10_000_000_000,
+        }
+    ]
+    assert (stats["open_files"], stats["open_bytes"], stats["expected_bytes"]) == (
+        1,
+        60_000_000_000,
+        None,
+    )
+
+
 async def test_a_title_can_be_excluded_and_asked_for_again(
     app: FastAPI, client: httpx.AsyncClient
 ) -> None:

@@ -329,6 +329,7 @@ class Converter:
             progress=None,
             eta=None,
             queued_at=None,
+            converted_at=None,
         )
 
     # --------------------------------------------------------------------------- discovery
@@ -501,11 +502,22 @@ class Converter:
                         eta=None,
                     )
                 case FileState.READY:
+                    if item.converted_at is None:
+                        await self._converted(item, progress, now)
                     if watching:
                         # Finished: keep the copy, replace the original once nobody watches.
                         await self._update(item.id, reason="held", progress=None, eta=None)
                     else:
                         await self._replace(tdarr, item, progress, settings)
+
+    async def _converted(self, item: TranscodeItem, progress: FileProgress, now: datetime) -> None:
+        """Keep how long it took and how long the file plays, for the statistics."""
+        original = progress.original
+        await self._update(
+            item.id,
+            converted_at=now,
+            duration_seconds=original.duration if original and original.duration > 0 else None,
+        )
 
     async def _replace(
         self,
@@ -915,6 +927,8 @@ class Converter:
             encoder=None,
             tdarr_path=path,
             queued_at=self._clock(),
+            converted_at=None,
+            duration_seconds=None,
         )
         return True
 
