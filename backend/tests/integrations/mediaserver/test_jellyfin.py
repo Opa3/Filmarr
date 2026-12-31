@@ -34,7 +34,7 @@ from filmarr.integrations.mediaserver.base import (
     WatchState,
     collect_pages,
 )
-from filmarr.integrations.mediaserver.jellyfin import Jellyfin
+from filmarr.integrations.mediaserver.jellyfin import Jellyfin, _remote
 from filmarr.integrations.registry import adapter_available, build_adapter
 from filmarr.logging import redact
 from tests.integrations.mediaserver.fake_jellyfin import (
@@ -826,6 +826,9 @@ async def test_a_session_without_details_is_still_a_session(
         "progress": None,
         "paused": False,
         "method": None,
+        "bitrate": None,
+        "remote": None,
+        "transcode_reasons": (),
         "last_activity_at": None,
     }
     assert (session.item.id, session.item.name) == (MOVIE_DUNE, "")
@@ -1602,3 +1605,46 @@ async def test_tasks_without_the_library_scan(fake: FakeJellyfin, server: Jellyf
 
     with pytest.raises(IntegrationResponseError, match="no library scan"):
         await server.scan_state()
+
+
+@pytest.mark.parametrize(
+    ("address", "remote"),
+    [
+        ("192.168.1.20", False),
+        ("10.0.0.4:52100", False),
+        ("::ffff:192.168.1.20", False),
+        ("[fe80::1%eth0]:443", False),
+        ("127.0.0.1", False),
+        ("9.9.9.9", True),
+        ("9.9.9.9:1234", True),
+        ("2620:fe::fe", True),
+        ("", None),
+        ("unknown", None),
+        (None, None),
+    ],
+)
+def test_where_a_player_is(address: str | None, remote: bool | None) -> None:
+    assert _remote(address) is remote
+
+
+async def test_a_session_says_its_bitrate_and_why_it_is_converted(
+    fake: FakeJellyfin, server: Jellyfin
+) -> None:
+    session = fake.sessions[0]
+    session["NowPlayingItem"]["MediaStreams"] = [
+        {"Type": "Video", "BitRate": 4_000_000},
+        {"Type": "Audio", "BitRate": 500_000},
+        {"Type": "Audio", "BitRate": 100_000, "IsExternal": True},
+    ]
+
+    (direct, *_) = await server.list_sessions()
+    assert (direct.bitrate, direct.transcode_reasons) == (4_500_000, ())
+
+    session["TranscodingInfo"] = {
+        "IsVideoDirect": False,
+        "Bitrate": 2_128_000,
+        "TranscodeReasons": ["VideoCodecNotSupported", "AudioCodecNotSupported"],
+    }
+    (converted, *_) = await server.list_sessions()
+    assert converted.bitrate == 2_128_000
+    assert converted.transcode_reasons == ("VideoCodecNotSupported", "AudioCodecNotSupported")
