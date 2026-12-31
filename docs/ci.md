@@ -58,7 +58,7 @@ zweite lädt danach das Image hoch, das den Start-Test gerade bestanden hat:
 | --- | --- |
 | Runner-Voraussetzungen prüfen | Docker und buildx sind da; nennt den Runner |
 | Version und Tags bestimmen | Liest die Version aus `backend/pyproject.toml`; bei einem Tag muss sie passen, sonst bricht der Lauf hier ab, bevor gebaut wird |
-| Formatierung, Linting, Typprüfung und Tests | `docker build --target check .`: Backend und Oberfläche parallel, dazu Beispiel-Compose und Schnipsel |
+| Formatierung, Linting, Typprüfung und Tests | `docker build --target check .`: Backend und Oberfläche (mit dem Plugin für Tdarr) parallel, dazu Beispiel-Compose und Schnipsel |
 | Image bauen | Das vollständige Image mit OCI-Labels (Quelle, Commit, Version) |
 | Start- und Health-Test | `scripts/smoke-test.sh`: wird gesund, läuft nicht als root, Oberfläche wird ausgeliefert, API lehnt ohne Anmeldung ab, erster Start mit dem Code aus dem Log, Sicherung, Neustart aus der Oberfläche, Dateien in `/config` gehören `PUID:PGID`, fährt sauber herunter |
 | Nach GHCR hochladen | nur im zweiten Job |

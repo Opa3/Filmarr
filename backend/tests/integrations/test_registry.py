@@ -50,7 +50,7 @@ def radarr_api(request: httpx.Request) -> httpx.Response:
 # ------------------------------------------------------------------------- the contract
 
 
-def test_the_eight_kinds_and_where_their_adapters_live() -> None:
+def test_the_nine_kinds_and_where_their_adapters_live() -> None:
     assert {kind.value: module for kind, module in ADAPTER_MODULES.items()} == {
         "radarr": "filmarr.integrations.managers.radarr",
         "sonarr": "filmarr.integrations.managers.sonarr",
@@ -60,6 +60,7 @@ def test_the_eight_kinds_and_where_their_adapters_live() -> None:
         "sabnzbd": "filmarr.integrations.download_clients.sabnzbd",
         "qbittorrent": "filmarr.integrations.download_clients.qbittorrent",
         "prowlarr": "filmarr.integrations.indexers.prowlarr",
+        "tdarr": "filmarr.integrations.transcoder.tdarr",
     }
     assert set(ADAPTER_MODULES) == set(ServiceKind)
 

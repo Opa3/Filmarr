@@ -37,6 +37,7 @@ Einzeln:
 cd backend && uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest
 cd frontend && pnpm format && pnpm lint && pnpm check && pnpm test
 python -m unittest discover -s scripts -p 'test_*.py' && python scripts/changelog.py check
+node --test backend/tests/integrations/transcoder/*.test.js    # Filmarrs Plugin für Tdarr
 ```
 
 Kein Test spricht mit einem echten Dienst ([teststrategie.md](teststrategie.md)).

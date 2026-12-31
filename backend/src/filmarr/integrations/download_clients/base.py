@@ -99,6 +99,8 @@ class TorrentDetails(BaseModel):
     """Bytes per second."""
     seeding_time: timedelta | None = None
     """How long the torrent has been seeded since it was complete."""
+    content_path: str | None = None
+    """Where the client keeps the files: the folder of the torrent, or its one file."""
     last_activity_at: datetime | None = None
     """When data was last downloaded or uploaded."""
 

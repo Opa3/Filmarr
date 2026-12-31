@@ -26,6 +26,7 @@
 	import { button } from '#lib/components/classes.ts';
 	import BrandMark from '#lib/components/BrandMark.svelte';
 	import { loadDashboardSwitch } from '#lib/dashboard/switch.svelte.ts';
+	import { loadTranscodingSwitch } from '#lib/transcoding/switch.svelte.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
 	import { pageTitle } from '#lib/title.svelte.ts';
 	import { navMark } from '#lib/tour/steps.ts';
@@ -119,6 +120,11 @@
 	// Whether the Gesamtübersicht is switched on, once per login; a reader cannot ask.
 	$effect(() => {
 		void loadDashboardSwitch(access.readOnly ? null : user);
+	});
+
+	// Whether converting with Tdarr is switched on, once per login; a reader cannot ask.
+	$effect(() => {
+		void loadTranscodingSwitch(access.readOnly ? null : user);
 	});
 
 	// Whether the AI features (suggestions, advice) are switched on, once per login; a reader

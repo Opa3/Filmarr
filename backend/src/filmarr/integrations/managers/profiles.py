@@ -28,6 +28,8 @@ type Json = Mapping[str, Any]
 GROUP_ID_BASE = 1000
 """Groups of a profile have numbers from here on, qualities below."""
 ANY_LANGUAGE = {"id": -1, "name": "Any"}
+_JUNK_SOURCES = frozenset({"unknown", "workprint", "cam", "telesync", "telecine", "televisionraw"})
+_JUNK_MODIFIERS = frozenset({"regional", "screener", "brdisk", "rawhd"})
 
 
 def _text(value: object) -> str | None:
@@ -302,3 +304,91 @@ def canonical_profile(wire: Json) -> dict[str, Any]:
         },
         "language": _number(language.get("id")) if isinstance(language, dict) else None,
     }
+
+
+# ---------------------------------------------------------------------- capped copies
+
+
+def _resolution(item: Json) -> int:
+    quality = item.get("quality")
+    return (_number(quality.get("resolution")) or 0) if isinstance(quality, dict) else 0
+
+
+def _single(quality: object, *, allowed: bool) -> dict[str, Any]:
+    return {"quality": quality, "items": [], "allowed": allowed}
+
+
+def _usable(item: Json, max_resolution: int) -> bool:
+    quality = item.get("quality")
+    if not isinstance(quality, dict):
+        return False
+    return (
+        0 < _resolution(item) <= max_resolution
+        and str(quality.get("source", "")).lower() not in _JUNK_SOURCES
+        and str(quality.get("modifier", "")).lower() not in _JUNK_MODIFIERS
+    )
+
+
+def capped_profile(profile: Json, max_resolution: int) -> dict[str, Any] | None:
+    """A copy of a profile (as ``GET /qualityprofile`` gives it) that allows nothing above
+    ``max_resolution``, named after it, or ``None`` where it allows nothing above anyway.
+
+    The qualities above leave their groups and keep their place in the order, only not allowed
+    any more: a file of such a quality still counts as better than anything allowed, so it is
+    neither replaced nor searched an upgrade for. Order, scores and switches stay.
+
+    Raises ``ValueError`` where nothing would be left to allow.
+    """
+    items = _items(profile.get("items"))
+    sharp = any(
+        item.get("allowed")
+        and (
+            _resolution(item) > max_resolution
+            or any(_resolution(m) > max_resolution for m in _items(item.get("items")))
+        )
+        for item in items
+    )
+    if not sharp:
+        return None
+    capped: list[dict[str, Any]] = []
+    for item in items:
+        if isinstance(item.get("quality"), dict):
+            allowed = bool(item.get("allowed")) and _resolution(item) <= max_resolution
+            capped.append(_single(item["quality"], allowed=allowed))
+            continue
+        members = _items(item.get("items"))
+        low = [m for m in members if _resolution(m) <= max_resolution]
+        high = [m for m in members if _resolution(m) > max_resolution]
+        if not high:
+            capped.append(dict(item))
+            continue
+        if len(low) > 1:
+            capped.append({**item, "items": low})
+        elif low:
+            capped.append(_single(low[0].get("quality"), allowed=bool(item.get("allowed"))))
+        capped.extend(_single(m.get("quality"), allowed=False) for m in high)
+
+    if not any(item["allowed"] for item in capped):
+        # A profile that only knew 4K: allow what is up to the maximum.
+        for item in capped:
+            members = _items(item.get("items"))
+            if _usable(item, max_resolution) or (
+                members and all(_usable(m, max_resolution) for m in members)
+            ):
+                item["allowed"] = True
+    ids = [
+        item["quality"].get("id") if isinstance(item.get("quality"), dict) else item.get("id")
+        for item in capped
+        if item["allowed"]
+    ]
+    if not ids:
+        raise ValueError(f"the profile has no quality up to {max_resolution}p")
+
+    name = str(profile.get("name") or "Profil")
+    suffix = f" (max {max_resolution}p)"
+    wire = {key: value for key, value in profile.items() if key != "id"}
+    wire["name"] = name if name.endswith(suffix) else f"{name}{suffix}"
+    wire["items"] = capped
+    if wire.get("cutoff") not in ids:
+        wire["cutoff"] = ids[-1]
+    return wire

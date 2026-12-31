@@ -7,7 +7,9 @@ import { setupSteps, stepIndex, stepProgress, stepSearch } from './steps.ts';
 describe('setup steps', () => {
 	it('connect every kind of service exactly once', () => {
 		const kinds = setupSteps.flatMap((step) => step.kinds ?? []);
-		expect([...kinds].sort()).toEqual([...connectionKinds].sort());
+		// Tdarr only serves the optional converting: the assistant leaves it to "Verbindungen".
+		const needed = connectionKinds.filter((kind) => kind !== 'tdarr');
+		expect([...kinds].sort()).toEqual(needed.sort());
 	});
 
 	it('begin with the welcome and end with the summary', () => {

@@ -451,6 +451,7 @@ async def test_a_torrent_that_downloads(qbittorrent: QBittorrent) -> None:
             "upload_speed": 120_000,
             "seeding_time": timedelta(0),
             "last_activity_at": datetime(2026, 12, 9, 21, 5, tzinfo=UTC),
+            "content_path": "/downloads/torrents/radarr/Big.Buck.Bunny.2008.1080p.BluRay.x264-DEMO",
         },
         "usenet": None,
     }
@@ -492,6 +493,7 @@ async def test_torrents_that_stand_seed_and_rest(qbittorrent: QBittorrent) -> No
         "upload_speed": 350_000,
         "seeding_time": timedelta(seconds=20_000),
         "last_activity_at": datetime(2026, 12, 9, 21, 5, tzinfo=UTC),
+        "content_path": "/downloads/torrents/radarr/Tears.of.Steel.2012.1080p.BluRay.x264-DEMO",
     }
 
     assert (stopped.progress, stopped.completed_at) == (0.5, None)
@@ -618,6 +620,7 @@ async def test_odd_values_do_not_break_a_torrent(
         "ratio": None,
         "seeding_time": None,
         "last_activity_at": None,
+        "content_path": "/downloads/torrents/radarr/Big.Buck.Bunny.2008.1080p.BluRay.x264-DEMO",
     }
     assert half_way.completed_at is None
 

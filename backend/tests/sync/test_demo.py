@@ -33,7 +33,8 @@ async def test_demo_mode_creates_a_connection_of_each_kind(demo_app: FastAPI) ->
     async with demo_app.state.session_factory() as session:
         connections = (await session.scalars(select(Connection))).all()
 
-    assert {connection.kind for connection in connections} == set(ServiceKind)
+    # Tdarr converts real files; the demo world has none.
+    assert {connection.kind for connection in connections} == set(ServiceKind) - {ServiceKind.TDARR}
     assert all(connection.base_url == demo_base_url(connection.kind) for connection in connections)
     assert ADAPTER_MODULES[ServiceKind.RADARR] == "filmarr.demo.adapters"
 

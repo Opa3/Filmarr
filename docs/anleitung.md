@@ -164,6 +164,15 @@ und Repacks“ auf „Do Not Prefer“ stellen, sonst geht eine Repack-Fassung v
 ändert diese Einstellung nicht, sie gilt für alle Profile). Wie die Regeln wirken:
 [qualitaet.md](qualitaet.md).
 
+### 9. Große Dateien verkleinern (wahlweise)
+
+Standardmäßig aus. Wer kein 4K braucht, lässt Tdarr große Filme und Folgen auf höchstens 1080p
+umrechnen; das Original wird erst ersetzt, wenn die neue Datei geprüft ist. Dafür braucht es
+Tdarr, am besten mit Grafikkarte, und unter **Einstellungen → Verkleinern** den Schalter. Erst an
+ein paar Filmen ausprobieren, dann die Automatik einschalten: neue Downloads gleich nach dem
+Import, Torrents nach der Seedzeit, der Bestand nachts und nie, während jemand schaut. Alle
+Schritte: [verkleinern.md](verkleinern.md).
+
 ## Im Alltag
 
 Beim ersten Öffnen nach dem Einrichten bietet Filmarr einen kurzen Rundgang an; neu starten
@@ -183,8 +192,9 @@ selbst.
 | **Aktivität** | Queue und Verlauf aller Titel. Dazwischen steht für Admins die **Sperrliste**: Releases, die Radarr und Sonarr nicht noch einmal laden, etwa nach „Sperren und neu suchen“. „Freigeben“ nimmt eins wieder herunter; gesucht wird dabei nicht. |
 | **Aufräumen** | Vorschläge, was Platz freigeben könnte: lange nicht oder nie angeschaut, oder groß und eine Weile nicht geschaut; Serien ganz oder je gesehener Staffel. Jeder Vorschlag sagt warum, wie viel frei würde und wer ihn gewünscht hat. Übergehen (kommt erst wieder, wenn sich etwas ändert) oder nach Nachfrage mit den Dateien löschen, auch einzelne Staffeln. Von selbst wird nichts gelöscht. Seedende Torrents halten den Platz, bis sie entfernt sind. Die Schwellen: **Einstellungen → Aufräumen**. |
 | **Statistik** | Bestand nach Art und Qualität, Downloads je Zeitraum nach Usenet und Torrent. |
+| **Verkleinern** | Nur wenn eingeschaltet: was Tdarr gerade umrechnet, wie viel Platz gewonnen ist, was offen ist und was ausgelassen wurde ([verkleinern.md](verkleinern.md)). |
 | **System** | Updates ([updates.md](updates.md)), Meldungen und Speicherplatz der Dienste, Sicherungen, Aufgaben, Protokoll, Neustart. |
-| **Einstellungen** | Allgemein, Verbindungen, Anmeldung, Personen, Benachrichtigungen, Eingriffe, Qualität, Hermes, Wiedergaben, Aufräumen. Unter **Qualität** legst du fest, wie scharf, wie groß und in welcher Sprache Filme und Serien sein sollen (Standard: aus). Unter **Personen** fasst Filmarr die Konten einer Person in Seerr, Jellyfin, Keycloak und im Chat zusammen und schlägt vor, was zusammengehört; Anfragen und Wiedergaben zeigen dann ihren Namen. Das Suchfeld über den Reitern findet jede Einstellung („Kategorie“, „Qualität“) und springt hin; auf Wunsch sucht es auch in den Einstellungen von AudioARR ([einstellungen.md](einstellungen.md#suche-in-den-einstellungen)). |
+| **Einstellungen** | Allgemein, Verbindungen, Anmeldung, Personen, Benachrichtigungen, Eingriffe, Qualität, Verkleinern, Hermes, Wiedergaben, Aufräumen. Unter **Qualität** legst du fest, wie scharf, wie groß und in welcher Sprache Filme und Serien sein sollen (Standard: aus). Unter **Personen** fasst Filmarr die Konten einer Person in Seerr, Jellyfin, Keycloak und im Chat zusammen und schlägt vor, was zusammengehört; Anfragen und Wiedergaben zeigen dann ihren Namen. Das Suchfeld über den Reitern findet jede Einstellung („Kategorie“, „Qualität“) und springt hin; auf Wunsch sucht es auch in den Einstellungen von AudioARR ([einstellungen.md](einstellungen.md#suche-in-den-einstellungen)). |
 
 ## Mit Hermes sprechen
 
@@ -240,4 +250,5 @@ nicht eingetragen ist, bekommt eine Absage ([personen.md](personen.md#hermes-und
   prüfen ist
 - [hermes.md](hermes.md), [personen.md](personen.md), [eingriffe.md](eingriffe.md),
   [wiedergaben.md](wiedergaben.md), [aufraeumen.md](aufraeumen.md),
-  [qualitaet.md](qualitaet.md), [betrieb.md](betrieb.md): die einzelnen Bereiche
+  [qualitaet.md](qualitaet.md), [verkleinern.md](verkleinern.md), [betrieb.md](betrieb.md): die
+  einzelnen Bereiche

@@ -1,7 +1,8 @@
 # Verbindungen
 
 Filmarr spricht mit acht Diensten: Seerr, Radarr, Sonarr, SABnzbd, qBittorrent, Prowlarr,
-Jellyfin und Bazarr. Jeder Dienst ist eine **Verbindung**: Adresse, Zugangsdaten und ein paar
+Jellyfin und Bazarr, und nur zum [Verkleinern](verkleinern.md) wahlweise mit Tdarr. Tdarr fehlt
+deshalb im Einrichtungs-Assistenten und gilt nirgends als vergessen. Jeder Dienst ist eine **Verbindung**: Adresse, Zugangsdaten und ein paar
 Optionen. Von jedem Dienst gibt es genau eine Verbindung: Filmarr rechnet mit einer Instanz je
 Dienst.
 
@@ -25,6 +26,7 @@ Verbindungen (`frontend/src/routes/settings/connections/`, `frontend/src/lib/con
 | `prowlarr` | API-Key | 9696 | keine | nein |
 | `jellyfin` | API-Key | 8096 | keine | ja |
 | `bazarr` | API-Key | 6767 | keine | nein |
+| `tdarr` | API-Key, wenn in Tdarr die Anmeldung an ist, sonst nichts | 8266 | keine | nein |
 
 Der Katalog steht in `core/connections/kinds.py` und kommt über `GET
 /api/v1/connections/kinds` in die Oberfläche (Reihenfolge der Karten, Port im Formular, ob der

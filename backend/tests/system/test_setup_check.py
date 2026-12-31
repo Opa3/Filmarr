@@ -257,7 +257,9 @@ async def test_a_set_up_that_fits_is_all_green() -> None:
     assert troubles(report) == {}
     found = lines(report)
     for kind in ServiceKind:
-        assert found[f"connection.{kind.value}"].status is CheckStatus.OK
+        if kind is not ServiceKind.TDARR:
+            assert found[f"connection.{kind.value}"].status is CheckStatus.OK
+    assert "connection.tdarr" not in found  # an add-on is not reported as missing
     assert found["connection.radarr"].message == "Erreichbar, Version 5.0."
     assert found["category.radarr.qbittorrent.category"].status is CheckStatus.OK
     assert found["category.radarr.qbittorrent.unmatched"].message == (

@@ -114,11 +114,11 @@ describe('collect', () => {
 describe('the pages of the app', () => {
 	const entries = navGroups.flatMap((group) => group.entries);
 
-	it('are overview, combined overview, requests, films & series, calendar, subtitles, playbacks, interventions, activity, cleanup, statistics, system and settings', () => {
+	it('are overview, combined overview, requests, films & series, calendar, subtitles, playbacks, interventions, activity, cleanup, shrinking, statistics, system and settings', () => {
 		expect(navGroups.map((group) => [group.id, group.entries.map((item) => item.route)])).toEqual([
 			['start', ['/', '/dashboard']],
 			['media', ['/requests', '/titles', '/calendar', '/subtitles', '/playback', '/suggestions']],
-			['operation', ['/problems', '/activity', '/cleanup', '/stats', '/system']],
+			['operation', ['/problems', '/activity', '/cleanup', '/transcoding', '/stats', '/system']],
 			['management', ['/settings']]
 		]);
 	});
@@ -132,6 +132,7 @@ describe('the pages of the app', () => {
 			'/settings/notifications',
 			'/settings/interventions',
 			'/settings/quality',
+			'/settings/transcoding',
 			'/settings/hermes',
 			'/settings/ai',
 			'/settings/playback',

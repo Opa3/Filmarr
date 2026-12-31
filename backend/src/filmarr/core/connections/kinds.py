@@ -23,6 +23,8 @@ class Authentication(StrEnum):
     API_KEY_OR_LOGIN = "api_key_or_login"
     """An API key or a user name and password; none at all if the service lets Filmarr in
     without (qBittorrent: an address on its allow list)."""
+    API_KEY_OPTIONAL = "api_key_optional"
+    """An API key if the service asks for one (Tdarr with authentication switched on)."""
 
 
 def _categories(value: list[str]) -> list[str]:
@@ -65,6 +67,8 @@ class KindInfo:
     installs_webhook: bool = False
     """Filmarr can enter its webhook in the service itself (Radarr, Sonarr, Seerr). Jellyfin's
     webhook plugin is set up by hand."""
+    add_on: bool = False
+    """A tool for an optional feature: without it, nothing is reported as missing."""
 
 
 KINDS: tuple[KindInfo, ...] = (
@@ -118,6 +122,15 @@ KINDS: tuple[KindInfo, ...] = (
         ServiceKind.JELLYFIN, "Jellyfin", Authentication.API_KEY, 8096, NoOptions, webhooks=True
     ),
     KindInfo(ServiceKind.BAZARR, "Bazarr", Authentication.API_KEY, 6767, NoOptions, webhooks=False),
+    KindInfo(
+        ServiceKind.TDARR,
+        "Tdarr",
+        Authentication.API_KEY_OPTIONAL,
+        8266,
+        NoOptions,
+        webhooks=False,
+        add_on=True,
+    ),
 )
 """Every kind, in the order the web UI shows them."""
 

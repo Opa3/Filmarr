@@ -38,6 +38,11 @@ const messages: Record<keyof typeof de, string> = {
 	'connections.bazarr.apiKey':
 		'The API key is in Bazarr under Settings → General → Security → API Key.',
 
+	'connections.tdarr.purpose':
+		'Converts large files down. Filmarr steers Tdarr for that (Settings → Shrink). Without shrinking Filmarr does not need Tdarr.',
+	'connections.tdarr.apiKey':
+		'Tdarr 3 asks for a sign-in: create a key in Tdarr under Tools → API Keys. Without sign-in leave it empty.',
+
 	'connections.state.unknown': 'Checking',
 	'connections.state.ok': 'Connected',
 	'connections.state.down': 'Not reachable',

@@ -40,6 +40,11 @@ const messages = {
 	'connections.bazarr.apiKey':
 		'Der API-Key steht in Bazarr unter Settings → General → Security → API Key.',
 
+	'connections.tdarr.purpose':
+		'Rechnet große Dateien kleiner. Filmarr steuert Tdarr dafür (Einstellungen → Verkleinern). Ohne dieses Verkleinern braucht Filmarr Tdarr nicht.',
+	'connections.tdarr.apiKey':
+		'Ab Tdarr 3 ist die Anmeldung an: in Tdarr unter Tools → API Keys einen Schlüssel erzeugen. Ohne Anmeldung leer lassen.',
+
 	'connections.state.unknown': 'Wird geprüft',
 	'connections.state.ok': 'Verbunden',
 	'connections.state.down': 'Nicht erreichbar',
