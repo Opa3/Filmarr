@@ -152,3 +152,29 @@ async def test_requests_and_watching_of_the_demo_world(
     # No names of accounts, only how many.
     assert "user_name" not in watching.text
     assert all(set(entry) >= {"plays", "people"} for entry in body["movies"] + body["series"])
+
+
+async def test_people_traffic_indexers_and_storage_of_the_demo_world(
+    app: FastAPI, settings: Settings, client: httpx.AsyncClient
+) -> None:
+    await app.state.job_worker.stop()
+    world = await sync_world(app.state.session_factory, settings.config_dir)
+    await world.all_beats()
+
+    people = (await client.get("/api/v1/stats/people?period=months&tz=Europe/Berlin")).json()
+    assert people["room"], "somebody asked for something that is there"
+    assert people["methods"] == {"direct": 0, "audio": 0, "video": 0}
+    assert people["viewers"] == []
+
+    traffic = (await client.get("/api/v1/stats/traffic?period=days")).json()
+    assert (len(traffic["buckets"]), traffic["downloaded"], traffic["since"]) == (30, 0, None)
+
+    indexers = await client.get("/api/v1/stats/indexers")
+    assert indexers.status_code == 200, indexers.text
+
+    storage = (await client.get("/api/v1/stats/storage")).json()
+    assert (len(storage["buckets"]), storage["used_bytes"], storage["days_to_full"]) == (
+        12,
+        None,
+        None,
+    )

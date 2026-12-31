@@ -35,6 +35,7 @@ describe('jobNameKey', () => {
 			'problems.scan',
 			'problems.services',
 			'quality.sync',
+			'stats.sample',
 			'subtitles.recheck',
 			'sync.fast',
 			'sync.medium',

@@ -147,6 +147,124 @@ export interface WatchStats {
 	watched_read_at: string | null;
 }
 
+/** Watched seconds by what Jellyfin did with the file. */
+export interface Methods {
+	direct: number;
+	/** Only the sound converted. */
+	audio: number;
+	/** The picture converted. */
+	video: number;
+}
+
+export interface Viewer {
+	/** The person, else the account; `null`: nobody said. */
+	name: string | null;
+	movie_seconds: number;
+	episode_seconds: number;
+	plays: number;
+	last_at: string | null;
+	/** Sent to their players, estimated. */
+	bytes: number;
+	/** Of it, outside the home network. */
+	remote_bytes: number;
+	methods: Methods;
+	/** Why Jellyfin converted most often, in its words. */
+	reason: string | null;
+}
+
+export interface ViewingDevice {
+	name: string | null;
+	device: string | null;
+	client: string | null;
+	methods: Methods;
+	reason: string | null;
+}
+
+export interface PersonRoom {
+	name: string | null;
+	titles: number;
+	size_bytes: number;
+	unwatched_titles: number;
+	unwatched_bytes: number;
+}
+
+export interface PeopleStats {
+	period: StatsPeriod;
+	zone: string;
+	start: string;
+	end: string;
+	viewers: Viewer[];
+	/** Only those Jellyfin converted something for. */
+	devices: ViewingDevice[];
+	methods: Methods;
+	reason: string | null;
+	bytes: number;
+	remote_bytes: number;
+	/** Sent data and how it was sent are known from here; `null`: not yet. */
+	measured_since: string | null;
+	/** What each asked for and is on the disk; not bound to the span. */
+	room: PersonRoom[];
+	outdated: 'off' | 'stale' | null;
+	watched_read_at: string | null;
+}
+
+export interface Amount {
+	downloaded: number;
+	uploaded: number;
+}
+
+export interface NamedAmount extends Amount {
+	/** Empty: not known. */
+	name: string;
+}
+
+export interface TrafficBucket extends Amount {
+	start: string;
+}
+
+export interface TrafficStats extends Amount {
+	period: StatsPeriod;
+	zone: string;
+	start: string;
+	end: string;
+	buckets: TrafficBucket[];
+	categories: NamedAmount[];
+	indexers: NamedAmount[];
+	/** Counted from here; `null`: not yet. */
+	since: string | null;
+}
+
+export interface IndexerQuality {
+	/** Empty: not known. */
+	name: string;
+	downloads: number;
+	succeeded: number;
+	failed: number;
+	median_seconds: number | null;
+	uploaded: number;
+}
+
+export interface IndexerStats {
+	period: StatsPeriod;
+	zone: string;
+	indexers: IndexerQuality[];
+}
+
+export interface StorageStats {
+	period: StatsPeriod;
+	zone: string;
+	buckets: { start: string; used_bytes: number | null }[];
+	total_bytes: number | null;
+	used_bytes: number | null;
+	/** What films and series take themselves. */
+	library_bytes: number | null;
+	/** `null`: less than three days of readings. */
+	growth_per_week: number | null;
+	/** `null`: not growing, or not known. */
+	days_to_full: number | null;
+	since: string | null;
+}
+
 export function getLibraryStats(): Promise<LibraryStats> {
 	return apiRequest<LibraryStats>('/stats/library');
 }
@@ -164,6 +282,26 @@ export function getRequestStats(period: StatsPeriod, zone: string): Promise<Requ
 export function getWatchStats(period: StatsPeriod, zone: string): Promise<WatchStats> {
 	const params = new URLSearchParams({ period, tz: zone });
 	return apiRequest<WatchStats>(`/stats/watching?${params.toString()}`);
+}
+
+function periodQuery(period: StatsPeriod, zone: string): string {
+	return new URLSearchParams({ period, tz: zone }).toString();
+}
+
+export function getPeopleStats(period: StatsPeriod, zone: string): Promise<PeopleStats> {
+	return apiRequest<PeopleStats>(`/stats/people?${periodQuery(period, zone)}`);
+}
+
+export function getTrafficStats(period: StatsPeriod, zone: string): Promise<TrafficStats> {
+	return apiRequest<TrafficStats>(`/stats/traffic?${periodQuery(period, zone)}`);
+}
+
+export function getIndexerStats(period: StatsPeriod, zone: string): Promise<IndexerStats> {
+	return apiRequest<IndexerStats>(`/stats/indexers?${periodQuery(period, zone)}`);
+}
+
+export function getStorageStats(period: StatsPeriod, zone: string): Promise<StorageStats> {
+	return apiRequest<StorageStats>(`/stats/storage?${periodQuery(period, zone)}`);
 }
 
 /**

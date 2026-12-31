@@ -14,7 +14,7 @@ from __future__ import annotations
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import JSON, Float, ForeignKey, Index, String, UniqueConstraint
+from sqlalchemy import JSON, BigInteger, Float, ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from filmarr.db.base import Base, utcnow
@@ -123,6 +123,19 @@ class Playback(Base):
     """Watched to the end. Empty: not known (still running, or only the activity log saw it)."""
     sources: Mapped[list[str]] = mapped_column(JSON, default=list)
     """``PlaybackSource`` values, in the order they saw it."""
+
+    sampled_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    """Last time the sessions showed it: the time between two looks is what was watched."""
+    watched_seconds: Mapped[int | None] = mapped_column()
+    """How long it ran without pause, counted from the sessions. Empty: they saw it once at
+    most, the statistics estimate it from start and end."""
+    sent_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    """Estimated from the bitrate of what was sent while it was watched. Empty: not known."""
+    remote: Mapped[bool | None] = mapped_column()
+    """The player is outside the home network (by the address Jellyfin sees). The address
+    itself is not kept."""
+    transcode_reasons: Mapped[list[str] | None] = mapped_column(JSON)
+    """Why Jellyfin converted it, in Jellyfin's words (``VideoCodecNotSupported``, ...)."""
 
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)

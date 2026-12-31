@@ -202,13 +202,9 @@ def _same_disk(one: Space, other: Space) -> bool:
     return abs(one.free_bytes - other.free_bytes) * 100 <= one.total_bytes
 
 
-def library_capacity(readings: Readings | None, kinds: Collection[ServiceKind]) -> int | None:
-    """Size of the disks the root folders of ``kinds`` (Radarr, Sonarr) lie on, each disk once.
-
-    ``None`` when it is not known: nothing read yet, a service could not be asked or names no
-    size. A share of too small a capacity would be wrong. A service without a connection and a
-    root folder it cannot reach do not count.
-    """
+def _library_disks(readings: Readings | None, kinds: Collection[ServiceKind]) -> list[Space] | None:
+    """The disks the root folders of ``kinds`` (Radarr, Sonarr) lie on, each once; ``None`` when
+    a service was not read, could not be asked or names no size."""
     disks: list[Space] = []
     for kind in kinds:
         if readings is None:
@@ -225,7 +221,32 @@ def library_capacity(readings: Readings | None, kinds: Collection[ServiceKind]) 
                 return None
             if not any(_same_disk(space, disk) for disk in disks):
                 disks.append(space)
-    return sum(disk.total_bytes or 0 for disk in disks) or None
+    return disks
+
+
+def library_capacity(readings: Readings | None, kinds: Collection[ServiceKind]) -> int | None:
+    """Size of the disks the root folders of ``kinds`` (Radarr, Sonarr) lie on, each disk once.
+
+    ``None`` when it is not known: nothing read yet, a service could not be asked or names no
+    size. A share of too small a capacity would be wrong. A service without a connection and a
+    root folder it cannot reach do not count.
+    """
+    disks = _library_disks(readings, kinds)
+    return sum(disk.total_bytes or 0 for disk in disks or ()) or None
+
+
+def library_space(
+    readings: Readings | None, kinds: Collection[ServiceKind]
+) -> tuple[int, int] | None:
+    """Size of those disks and the room left on them; ``None`` also when one names no free
+    room."""
+    disks = _library_disks(readings, kinds)
+    if not disks or any(disk.free_bytes is None for disk in disks):
+        return None
+    return (
+        sum(disk.total_bytes or 0 for disk in disks),
+        sum(disk.free_bytes or 0 for disk in disks),
+    )
 
 
 def clients_in_trouble(readings: Readings) -> bool:

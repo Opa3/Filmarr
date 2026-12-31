@@ -503,6 +503,8 @@ def _from_torrent(entry: Mapping[str, Any]) -> Download:
             leechers_total=_whole(entry.get("num_incomplete")),
             availability=_fraction(entry.get("availability")),
             ratio=_fraction(entry.get("ratio")),
+            downloaded_bytes=_whole(entry.get("downloaded")),
+            uploaded_bytes=_whole(entry.get("uploaded")),
             upload_speed=_whole(entry.get("upspeed")),
             seeding_time=timedelta(seconds=seeding_time) if seeding_time is not None else None,
             content_path=_text(entry.get("content_path")) or None,

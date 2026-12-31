@@ -50,6 +50,9 @@ LOOKBACK = timedelta(hours=6)
 """How long before Filmarr first saw it a playback may have begun."""
 COMPLETE_AT = 0.9
 """Watched this far counts as watched to the end (Jellyfin's "MaxResumePct", 90 by default)."""
+MAX_STEP = timedelta(seconds=90)
+"""The most one look at the sessions adds to the time watched: they are asked every half minute,
+a longer gap means they were not."""
 
 WATCHED_KINDS = (MediaKind.MOVIE, MediaKind.EPISODE)
 """Only films and episodes are recorded: no music, no trailers, no live TV."""
@@ -80,6 +83,11 @@ class Sighting:
     paused: bool = False
     completed: bool | None = None
     """Only a stop: watched to the end. ``None``: the source does not say."""
+    bitrate: int | None = None
+    """Only the sessions: bits per second of what is sent now."""
+    remote: bool | None = None
+    reasons: tuple[str, ...] = ()
+    """Only the sessions: why Jellyfin converts it."""
 
 
 def _seconds(value: timedelta | None) -> int | None:
@@ -158,6 +166,23 @@ def _match(rows: Sequence[Playback], sighting: Sighting) -> Playback | None:
                 ),
                 None,
             )
+
+
+def _sample(row: Playback, sighting: Sighting) -> None:
+    """Add what was watched since the sessions showed it last, for the statistics. Time in
+    which it was paused at the last look does not count."""
+    before = row.sampled_at
+    row.sampled_at = sighting.at
+    if sighting.remote is not None:
+        row.remote = sighting.remote or bool(row.remote)
+    if sighting.reasons:
+        row.transcode_reasons = sorted({*(row.transcode_reasons or ()), *sighting.reasons})
+    if before is None or sighting.at <= before:
+        return
+    seconds = 0 if row.paused else int(min(sighting.at - before, MAX_STEP).total_seconds())
+    row.watched_seconds = (row.watched_seconds or 0) + seconds
+    if sighting.bitrate:
+        row.sent_bytes = (row.sent_bytes or 0) + sighting.bitrate * seconds // 8
 
 
 def completed_from(progress: float | None) -> bool | None:
@@ -241,6 +266,8 @@ class Recorder:
     def _apply(self, row: Playback, sighting: Sighting, *, now: datetime) -> None:
         at = sighting.at
         item = sighting.item
+        if sighting.source is PlaybackSource.SESSIONS:
+            _sample(row, sighting)  # before the row takes over what is paused now
         if sighting.source.value not in row.sources:
             row.sources = [*row.sources, sighting.source.value]
         for name, value in (

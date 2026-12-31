@@ -32,6 +32,7 @@ that have a file. Filmarr asks for "what has really arrived", so every listing e
 import re
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
+from ipaddress import IPv6Address, ip_address
 from types import TracebackType
 from typing import Any, ClassVar, Self
 from urllib.parse import quote
@@ -126,6 +127,12 @@ class _WireFolder(_Wire):
     locations: list[str] | None = Field(default=None, alias="Locations")
 
 
+class _WireStream(_Wire):
+    type: str | None = Field(default=None, alias="Type")
+    bit_rate: int | None = Field(default=None, alias="BitRate")
+    is_external: bool | None = Field(default=None, alias="IsExternal")
+
+
 class _WireUserData(_Wire):
     played: bool | None = Field(default=None, alias="Played")
     play_count: int | None = Field(default=None, alias="PlayCount")
@@ -157,6 +164,8 @@ class _WireItem(_Wire):
     index_number_end: int | None = Field(default=None, alias="IndexNumberEnd")
     recursive_item_count: int | None = Field(default=None, alias="RecursiveItemCount")
     media_sources: list[_WireMediaSource] | None = Field(default=None, alias="MediaSources")
+    media_streams: list[_WireStream] | None = Field(default=None, alias="MediaStreams")
+    """Only asked for what plays right now (``/Sessions``)."""
     user_data: _WireUserData | None = Field(default=None, alias="UserData")
 
 
@@ -174,6 +183,8 @@ class _WirePlayState(_Wire):
 class _WireTranscoding(_Wire):
     is_video_direct: bool | None = Field(default=None, alias="IsVideoDirect")
     is_audio_direct: bool | None = Field(default=None, alias="IsAudioDirect")
+    bitrate: int | None = Field(default=None, alias="Bitrate")
+    transcode_reasons: list[str] | str | None = Field(default=None, alias="TranscodeReasons")
 
 
 class _WireSession(_Wire):
@@ -186,6 +197,7 @@ class _WireSession(_Wire):
     now_playing_item: _WireItem | None = Field(default=None, alias="NowPlayingItem")
     play_state: _WirePlayState | None = Field(default=None, alias="PlayState")
     transcoding_info: _WireTranscoding | None = Field(default=None, alias="TranscodingInfo")
+    remote_end_point: str | None = Field(default=None, alias="RemoteEndPoint")
 
 
 class _WireActivity(_Wire):
@@ -341,6 +353,45 @@ def _play_method(session: _WireSession) -> PlayMethod | None:
         # "DirectStream" in the report of an app means the server sends the file unchanged.
         return PlayMethod.DIRECT_PLAY
     return None
+
+
+def _bitrate(session: _WireSession) -> int | None:
+    """Bits per second of what reaches the player: Jellyfin names it for a converted stream;
+    otherwise the file is sent as it is, video and sound tracks together."""
+    transcoding = session.transcoding_info
+    if transcoding is not None and transcoding.bitrate:
+        return transcoding.bitrate
+    item = session.now_playing_item
+    streams = (item.media_streams or []) if item else []
+    inside = [stream for stream in streams if not stream.is_external]
+    if not any(stream.type == "Video" and stream.bit_rate for stream in inside):
+        return None  # the sound alone would say far too little
+    return sum(stream.bit_rate or 0 for stream in inside if stream.type in ("Video", "Audio"))
+
+
+def _remote(address: str | None) -> bool | None:
+    """Whether ``address`` is outside the home network. ``None``: no address to tell by."""
+    text = (address or "").strip()
+    if text.startswith("["):  # [v6]:port
+        text = text[1:].partition("]")[0]
+    elif text.count(":") == 1:  # v4:port
+        text = text.partition(":")[0]
+    try:
+        parsed = ip_address(text.partition("%")[0])
+    except ValueError:
+        return None
+    if isinstance(parsed, IPv6Address) and parsed.ipv4_mapped is not None:
+        parsed = parsed.ipv4_mapped
+    return not (parsed.is_private or parsed.is_loopback or parsed.is_link_local)
+
+
+def _reasons(transcoding: _WireTranscoding | None) -> tuple[str, ...]:
+    if transcoding is None or not transcoding.transcode_reasons:
+        return ()
+    reasons = transcoding.transcode_reasons
+    if isinstance(reasons, str):  # flags written as one string
+        reasons = reasons.split(",")
+    return tuple(reason.strip()[:64] for reason in reasons if reason.strip())
 
 
 def _library_kind(collection_type: str | None) -> LibraryKind:
@@ -604,6 +655,9 @@ class Jellyfin:
                     progress=_progress(position, item.runtime),
                     paused=bool(state.is_paused) if state else False,
                     method=_play_method(session),
+                    bitrate=_bitrate(session),
+                    remote=_remote(session.remote_end_point),
+                    transcode_reasons=_reasons(session.transcoding_info),
                     last_activity_at=_utc(session.last_activity_date),
                 )
             )

@@ -201,6 +201,12 @@ class PlaybackSession(_Model):
     """0.0 to 1.0, ``None`` if the length is unknown."""
     paused: bool = False
     method: PlayMethod | None = None
+    bitrate: int | None = None
+    """Bits per second of what is sent: the converted stream, else the file."""
+    remote: bool | None = None
+    """The player is outside the home network, by the address the server sees."""
+    transcode_reasons: tuple[str, ...] = ()
+    """Why the server converts, in Jellyfin's words. Empty: it does not, or it says nothing."""
     last_activity_at: datetime | None = None
 
 

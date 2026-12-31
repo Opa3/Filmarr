@@ -6,12 +6,16 @@
 	// apart by a 2px gap in the colour of the surface, never by a line around them. The highest
 	// column carries its total, hover and focus show every part of a column, and the table below
 	// has them all. A legend names the series; their colours come from the theme (chart-1/2).
+	//
+	// `side` puts the parts next to each other, for amounts that do not add up (loaded and
+	// uploaded): no total, and the caller brings its own table.
 	let {
 		title,
 		columns,
 		series,
 		format,
-		scale
+		scale,
+		side = false
 	}: {
 		title: string;
 		columns: Column[];
@@ -19,9 +23,13 @@
 		format: (value: number) => string;
 		/** The top of the scale for the highest column (`countTop`, `byteTop`). */
 		scale: (max: number) => number;
+		side?: boolean;
 	} = $props();
 
-	const totals = $derived(columns.map(columnTotal));
+	/** How high each column reaches: the sum of its parts, side by side the largest one. */
+	const totals = $derived(
+		columns.map((column) => (side ? Math.max(0, ...column.values) : columnTotal(column)))
+	);
 	const top = $derived(scale(Math.max(0, ...totals)));
 	const highest = $derived(
 		totals.reduce((best, total, index) => (total > totals[best] ? index : best), 0)
@@ -39,7 +47,8 @@
 
 	function spoken(column: Column, total: number): string {
 		const parts = series.map((entry, index) => `${entry.label} ${format(column.values[index])}`);
-		return `${column.long}: ${parts.join(', ')}; ${t('stats.chart.total')} ${format(total)}`;
+		const all = side ? '' : `; ${t('stats.chart.total')} ${format(total)}`;
+		return `${column.long}: ${parts.join(', ')}${all}`;
 	}
 </script>
 
@@ -98,7 +107,25 @@
 							onfocus={() => (active = index)}
 							onblur={() => (active = null)}
 						>
-							{#if total > 0}
+							{#if total > 0 && side}
+								<div
+									class={[
+										'flex h-full w-full max-w-8 items-end justify-center gap-[2px] transition-opacity',
+										active !== null && active !== index && 'opacity-60'
+									]}
+								>
+									{#each column.values as value, part (series[part].key)}
+										<span
+											class={[
+												'block min-w-0 flex-1 rounded-t-[4px]',
+												value > 0 && 'min-h-[2px]',
+												series[part].mark
+											]}
+											style:height={`${fraction(value, top) * 100}%`}
+										></span>
+									{/each}
+								</div>
+							{:else if total > 0}
 								<div
 									class={[
 										'flex w-full max-w-6 flex-col-reverse gap-[2px] transition-opacity',
@@ -120,7 +147,7 @@
 									{/each}
 								</div>
 							{/if}
-							{#if index === highest && active === null && total > 0}
+							{#if index === highest && active === null && total > 0 && !side}
 								<span
 									class="pointer-events-none absolute left-1/2 -translate-x-1/2 text-xs font-medium whitespace-nowrap tabular-nums"
 									style:bottom={`calc(${fraction(total, top) * 100}% + 2px)`}
@@ -151,7 +178,7 @@
 											>
 										</span>
 									{/each}
-									{#if series.length > 1}
+									{#if series.length > 1 && !side}
 										<span class="flex justify-between gap-3 border-t border-border pt-0.5">
 											<span class="text-fg-muted">{t('stats.chart.total')}</span>
 											<strong class="font-semibold tabular-nums">{format(total)}</strong>
@@ -185,35 +212,37 @@
 		</div>
 	{/if}
 
-	<details class="text-sm">
-		<summary class="cursor-pointer text-fg-muted hover:text-fg">{t('stats.chart.table')}</summary>
-		<div class="mt-2 overflow-x-auto">
-			<table class="w-full max-w-xl text-left">
-				<thead class="text-xs text-fg-muted">
-					<tr>
-						<th scope="col" class="py-1 pr-3 font-medium">{t('stats.chart.when')}</th>
-						{#each series as entry (entry.key)}
-							<th scope="col" class="py-1 pr-3 text-right font-medium">{entry.label}</th>
-						{/each}
-						{#if series.length > 1}
-							<th scope="col" class="py-1 text-right font-medium">{t('stats.chart.total')}</th>
-						{/if}
-					</tr>
-				</thead>
-				<tbody class="divide-y divide-border">
-					{#each columns as column, index (column.key)}
+	{#if !side}
+		<details class="text-sm">
+			<summary class="cursor-pointer text-fg-muted hover:text-fg">{t('stats.chart.table')}</summary>
+			<div class="mt-2 overflow-x-auto">
+				<table class="w-full max-w-xl text-left">
+					<thead class="text-xs text-fg-muted">
 						<tr>
-							<td class="py-1 pr-3">{column.long}</td>
-							{#each column.values as value, part (series[part].key)}
-								<td class="py-1 pr-3 text-right tabular-nums">{format(value)}</td>
+							<th scope="col" class="py-1 pr-3 font-medium">{t('stats.chart.when')}</th>
+							{#each series as entry (entry.key)}
+								<th scope="col" class="py-1 pr-3 text-right font-medium">{entry.label}</th>
 							{/each}
 							{#if series.length > 1}
-								<td class="py-1 text-right tabular-nums">{format(totals[index])}</td>
+								<th scope="col" class="py-1 text-right font-medium">{t('stats.chart.total')}</th>
 							{/if}
 						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	</details>
+					</thead>
+					<tbody class="divide-y divide-border">
+						{#each columns as column, index (column.key)}
+							<tr>
+								<td class="py-1 pr-3">{column.long}</td>
+								{#each column.values as value, part (series[part].key)}
+									<td class="py-1 pr-3 text-right tabular-nums">{format(value)}</td>
+								{/each}
+								{#if series.length > 1}
+									<td class="py-1 text-right tabular-nums">{format(totals[index])}</td>
+								{/if}
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</details>
+	{/if}
 </figure>

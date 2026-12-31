@@ -1,12 +1,13 @@
 """The statistics page (FP-19): the library of Radarr and Sonarr, what was loaded when, the
-requests in Seerr and what was watched in Jellyfin.
+requests in Seerr, what was watched in Jellyfin, each person's share of it, what went through
+the download clients, how the indexers do and how full the disks are.
 
 Read only, from Filmarr's own rows; only the size of the disks comes from what Radarr and Sonarr
 said last (``core/system/readings.py``). Who watched what is private: like every route under
-``/api``, these answer admins only, and they give numbers of accounts, never their names. See
-``docs/statistik.md``.
+``/api``, these answer admins only; only ``/people`` names anybody. See ``docs/statistik.md``.
 """
 
+from collections import Counter
 from datetime import date, datetime
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -19,11 +20,16 @@ from filmarr.core.playback.watcher import watched_outdated
 from filmarr.core.settings.sections.playback import PlaybackSettings
 from filmarr.core.stats.downloads import Protocol, Tally, download_numbers
 from filmarr.core.stats.library import library_stock
+from filmarr.core.stats.people import Methods, people_numbers
 from filmarr.core.stats.periods import Period
 from filmarr.core.stats.requests import request_numbers
+from filmarr.core.stats.sampling import CLIENTS, source_name
+from filmarr.core.stats.storage import storage_numbers
+from filmarr.core.stats.traffic import Amount, indexer_numbers, traffic_numbers
 from filmarr.core.stats.watching import Watched, watching_numbers
 from filmarr.core.system.readings import get_readings, library_capacity
 from filmarr.db.base import utcnow
+from filmarr.db.models.sync import SyncState
 from filmarr.db.models.titles import TitleKind
 from filmarr.integrations.base import ServiceKind
 
@@ -352,4 +358,276 @@ async def get_watch_stats(
         since=numbers.since,
         outdated=outdated,
         watched_read_at=read_at,
+    )
+
+
+class MethodsOut(BaseModel):
+    """Watched seconds by what Jellyfin did with the file."""
+
+    direct: int
+    audio: int
+    """Only the sound converted."""
+    video: int
+    """The picture converted."""
+
+
+class ViewerOut(BaseModel):
+    name: str | None
+    """The person, else the account; ``None``: nobody said."""
+    movie_seconds: int
+    episode_seconds: int
+    plays: int
+    last_at: datetime | None
+    bytes: int
+    """Sent to their players, estimated."""
+    remote_bytes: int
+    """Of it, outside the home network."""
+    methods: MethodsOut
+    reason: str | None
+    """Why Jellyfin converted most often, in its words."""
+
+
+class DeviceOut(BaseModel):
+    name: str | None
+    device: str | None
+    client: str | None
+    methods: MethodsOut
+    reason: str | None
+
+
+class RoomOut(BaseModel):
+    name: str | None
+    titles: int
+    size_bytes: int
+    unwatched_titles: int
+    unwatched_bytes: int
+
+
+class PeopleStatsOut(BaseModel):
+    period: Period
+    zone: str
+    start: datetime
+    end: datetime
+    viewers: list[ViewerOut]
+    devices: list[DeviceOut]
+    """Only those Jellyfin converted something for."""
+    methods: MethodsOut
+    reason: str | None
+    bytes: int
+    remote_bytes: int
+    measured_since: datetime | None
+    room: list[RoomOut]
+    """What each asked for and is on the disk; not bound to the span."""
+    outdated: Literal["off", "stale"] | None
+    watched_read_at: datetime | None
+
+
+class AmountOut(BaseModel):
+    downloaded: int
+    uploaded: int
+
+
+class NamedAmountOut(AmountOut):
+    name: str
+
+
+class TrafficBucketOut(AmountOut):
+    start: date
+
+
+class TrafficStatsOut(BaseModel):
+    period: Period
+    zone: str
+    start: datetime
+    end: datetime
+    buckets: list[TrafficBucketOut]
+    downloaded: int
+    uploaded: int
+    categories: list[NamedAmountOut]
+    indexers: list[NamedAmountOut]
+    """An empty name: not known."""
+    since: datetime | None
+    """Counted from here; ``None``: not yet."""
+
+
+class IndexerOut(BaseModel):
+    name: str
+    downloads: int
+    succeeded: int
+    failed: int
+    median_seconds: int | None
+    uploaded: int
+
+
+class IndexerStatsOut(BaseModel):
+    period: Period
+    zone: str
+    indexers: list[IndexerOut]
+
+
+class StorageBucketOut(BaseModel):
+    start: date
+    used_bytes: int | None
+
+
+class StorageStatsOut(BaseModel):
+    period: Period
+    zone: str
+    buckets: list[StorageBucketOut]
+    total_bytes: int | None
+    used_bytes: int | None
+    library_bytes: int | None
+    """What films and series take themselves."""
+    growth_per_week: int | None
+    days_to_full: int | None
+    since: date | None
+
+
+def _methods(methods: Methods) -> MethodsOut:
+    return MethodsOut(direct=methods.direct, audio=methods.audio, video=methods.video)
+
+
+def _main_reason(reasons: Counter[str]) -> str | None:
+    return min(reasons, key=lambda reason: (-reasons[reason], reason), default=None)
+
+
+def _amount(amount: Amount) -> dict[str, int]:
+    return {"downloaded": amount.downloaded, "uploaded": amount.uploaded}
+
+
+@router.get("/people")
+async def get_people_stats(
+    session: SessionDep,
+    store: SettingsStoreDep,
+    period: PeriodQuery = Period.WEEKS,
+    zone: ZoneQuery = "UTC",
+) -> PeopleStatsOut:
+    """Per person: watched time and data, what Jellyfin had to convert, and the room their
+    requests take."""
+    now = utcnow()
+    numbers = await people_numbers(session, period=period, zone=_zone(zone), now=now)
+    outdated, read_at = await watched_outdated(
+        session, enabled=store.get(PlaybackSettings).enabled, now=now
+    )
+    return PeopleStatsOut(
+        period=numbers.period,
+        zone=zone,
+        start=numbers.start,
+        end=numbers.end,
+        viewers=[
+            ViewerOut(
+                name=viewer.name,
+                movie_seconds=viewer.movie_seconds,
+                episode_seconds=viewer.episode_seconds,
+                plays=viewer.plays,
+                last_at=viewer.last_at,
+                bytes=viewer.bytes,
+                remote_bytes=viewer.remote_bytes,
+                methods=_methods(viewer.methods),
+                reason=_main_reason(viewer.reasons),
+            )
+            for viewer in numbers.viewers
+        ],
+        devices=[
+            DeviceOut(
+                name=device.name,
+                device=device.device,
+                client=device.client,
+                methods=_methods(device.methods),
+                reason=_main_reason(device.reasons),
+            )
+            for device in numbers.devices
+        ],
+        methods=_methods(numbers.methods),
+        reason=_main_reason(numbers.reasons),
+        bytes=numbers.bytes,
+        remote_bytes=numbers.remote_bytes,
+        measured_since=numbers.measured_since,
+        room=[
+            RoomOut(
+                name=room.name,
+                titles=room.titles,
+                size_bytes=room.size_bytes,
+                unwatched_titles=room.unwatched_titles,
+                unwatched_bytes=room.unwatched_bytes,
+            )
+            for room in numbers.room
+        ],
+        outdated=outdated,
+        watched_read_at=read_at,
+    )
+
+
+@router.get("/traffic")
+async def get_traffic_stats(
+    session: SessionDep, period: PeriodQuery = Period.WEEKS, zone: ZoneQuery = "UTC"
+) -> TrafficStatsOut:
+    """What qBittorrent and SABnzbd loaded and uploaded for films and series, per day, week or
+    month, by category and indexer."""
+    numbers = await traffic_numbers(session, period=period, zone=_zone(zone), now=utcnow())
+    began = []
+    for kind in CLIENTS:
+        state = await session.get(SyncState, source_name(kind))
+        if state is not None and (since := (state.cursor or {}).get("since")):
+            began.append(datetime.fromisoformat(since))
+    return TrafficStatsOut(
+        period=numbers.period,
+        zone=zone,
+        start=numbers.start,
+        end=numbers.end,
+        buckets=[
+            TrafficBucketOut(start=start, **_amount(amount)) for start, amount in numbers.buckets
+        ],
+        **_amount(numbers.total),
+        categories=[
+            NamedAmountOut(name=name, **_amount(amount)) for name, amount in numbers.categories
+        ],
+        indexers=[
+            NamedAmountOut(name=name, **_amount(amount)) for name, amount in numbers.indexers
+        ],
+        since=min(began, default=None),
+    )
+
+
+@router.get("/indexers")
+async def get_indexer_stats(
+    session: SessionDep, period: PeriodQuery = Period.WEEKS, zone: ZoneQuery = "UTC"
+) -> IndexerStatsOut:
+    """How many downloads of each indexer were imported or failed, and how long they took."""
+    found = await indexer_numbers(session, period=period, zone=_zone(zone), now=utcnow())
+    return IndexerStatsOut(
+        period=period,
+        zone=zone,
+        indexers=[
+            IndexerOut(
+                name=entry.name,
+                downloads=entry.downloads,
+                succeeded=entry.succeeded,
+                failed=entry.failed,
+                median_seconds=entry.median_seconds,
+                uploaded=entry.uploaded,
+            )
+            for entry in found
+        ],
+    )
+
+
+@router.get("/storage")
+async def get_storage_stats(
+    session: SessionDep, period: PeriodQuery = Period.WEEKS, zone: ZoneQuery = "UTC"
+) -> StorageStatsOut:
+    """How full the disks of films and series were, how fast they fill and when they are
+    full."""
+    numbers = await storage_numbers(session, period=period, zone=_zone(zone), now=utcnow())
+    latest = numbers.latest
+    return StorageStatsOut(
+        period=numbers.period,
+        zone=zone,
+        buckets=[StorageBucketOut(start=start, used_bytes=used) for start, used in numbers.buckets],
+        total_bytes=latest.total_bytes if latest else None,
+        used_bytes=latest.used_bytes if latest else None,
+        library_bytes=latest.library_bytes if latest else None,
+        growth_per_week=numbers.growth_per_week,
+        days_to_full=numbers.days_to_full,
+        since=numbers.since,
     )

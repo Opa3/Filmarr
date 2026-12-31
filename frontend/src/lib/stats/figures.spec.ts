@@ -8,23 +8,17 @@ import {
 	foldRows,
 	fraction,
 	labelled,
-	periodSearch,
 	readPeriod
 } from './figures.ts';
 
 const GB = 1024 ** 3;
 
-describe('readPeriod and periodSearch', () => {
+describe('readPeriod', () => {
 	it('read the period from the address, weeks without one or with an unknown one', () => {
 		expect(readPeriod(new URLSearchParams('period=days'))).toBe('days');
 		expect(readPeriod(new URLSearchParams('period=months'))).toBe('months');
 		expect(readPeriod(new URLSearchParams('period=years'))).toBe('weeks');
 		expect(readPeriod(new URLSearchParams())).toBe('weeks');
-	});
-
-	it('leave the default out of the address', () => {
-		expect(periodSearch('weeks')).toBe('');
-		expect(periodSearch('days')).toBe('?period=days');
 	});
 });
 

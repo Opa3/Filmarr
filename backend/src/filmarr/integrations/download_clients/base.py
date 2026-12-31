@@ -103,6 +103,10 @@ class TorrentDetails(BaseModel):
     """Where the client keeps the files: the folder of the torrent, or its one file."""
     last_activity_at: datetime | None = None
     """When data was last downloaded or uploaded."""
+    downloaded_bytes: int | None = None
+    """Loaded in all, as the client counts it (more than the size after a re-check)."""
+    uploaded_bytes: int | None = None
+    """Shared with others in all."""
 
 
 class UsenetDetails(BaseModel):

@@ -15,18 +15,22 @@
 		type WatchStats,
 		unlessRefused
 	} from '#lib/api/stats.ts';
+	import { access } from '#lib/auth/access.svelte.ts';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
-	import Segmented from '#lib/components/Segmented.svelte';
 	import { button } from '#lib/components/classes.ts';
 	import { formatBytes, formatDate, formatShare } from '#lib/format.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/translate.ts';
 	import { reloadOnLive } from '#lib/live/live.ts';
 	import BarList from '#lib/stats/BarList.svelte';
+	import PeopleTab from '#lib/stats/PeopleTab.svelte';
+	import PeriodSelect from '#lib/stats/PeriodSelect.svelte';
 	import RequestSection from '#lib/stats/RequestSection.svelte';
 	import StackedColumns from '#lib/stats/StackedColumns.svelte';
 	import StatTile from '#lib/stats/StatTile.svelte';
+	import StatsTabs from '#lib/stats/StatsTabs.svelte';
+	import TechTab from '#lib/stats/TechTab.svelte';
 	import WatchSection from '#lib/stats/WatchSection.svelte';
 	import {
 		bucketLong,
@@ -35,13 +39,13 @@
 		countTop,
 		foldRows,
 		formatCount,
-		periodSearch,
 		readPeriod,
 		type BarRow,
 		type Column,
 		type Series
 	} from '#lib/stats/figures.ts';
-	import { goto } from '$app/navigation';
+	import { readTab, statsSearch, type StatsTab } from '#lib/stats/tabs.ts';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ChartColumn from '@lucide/svelte/icons/chart-column';
 
@@ -63,6 +67,9 @@
 	};
 
 	let period = $state<StatsPeriod>(readPeriod(addressParams()));
+	let opened = $state<StatsTab>(readTab(addressParams()));
+	/** People and technology name accounts and clients: admins only. */
+	const tab = $derived<StatsTab>(access.readOnly ? 'overview' : opened);
 	let library = $state<LibraryStats | null>(null);
 	let downloads = $state<DownloadStats | null>(null);
 	let requests = $state<RequestStats | null>(null);
@@ -78,8 +85,16 @@
 	function choose(next: StatsPeriod): void {
 		period = next;
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query
-		void goto(`${resolve('/stats')}${periodSearch(next)}`, { replace: true, shallow: true });
+		void goto(`${resolve('/stats')}${statsSearch(tab, next)}`, { replace: true, shallow: true });
 	}
+
+	// A tab is a link: the page stays, so what it shows follows the address, however it changed
+	// (a tab, the sidebar, back, the jump field).
+	afterNavigate((navigation) => {
+		if (navigation.type === 'enter') return;
+		opened = readTab(addressParams());
+		period = readPeriod(addressParams());
+	});
 
 	async function load(chosen: StatsPeriod): Promise<void> {
 		const ticket = ++asked;
@@ -104,6 +119,7 @@
 	}
 
 	$effect(() => {
+		if (tab !== 'overview') return;
 		const chosen = period;
 		void load(chosen);
 		return reloadOnLive(() => void load(chosen), { events: counted, sources: watched });
@@ -187,7 +203,26 @@
 
 <PageHeader title={t('stats.title')} note={t('stats.note')} />
 
-{#if failed && !library}
+{#if !access.readOnly}
+	<div class="mb-6 max-w-6xl uw:max-w-none">
+		<StatsTabs {tab} {period} />
+	</div>
+{/if}
+
+{#if tab !== 'overview'}
+	<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 uw:max-w-none">
+		<PeriodSelect
+			{period}
+			onchange={choose}
+			note={t(tab === 'people' ? 'stats.people.periodNote' : 'stats.tech.periodNote')}
+		/>
+		{#if tab === 'people'}
+			<PeopleTab {period} {zone} />
+		{:else}
+			<TechTab {period} {zone} />
+		{/if}
+	</div>
+{:else if failed && !library}
 	<EmptyState icon={ChartColumn} text={t('stats.error')}>
 		<button type="button" class={button.secondary} onclick={() => load(period)}
 			>{t('common.retry')}</button
@@ -248,20 +283,8 @@
 			</div>
 		</section>
 
-		<div class="flex flex-wrap items-end gap-x-4 gap-y-2 border-t border-border pt-6">
-			<div class="w-80 max-w-full">
-				<Segmented
-					label={t('stats.period')}
-					value={period}
-					options={[
-						{ value: 'days', label: t('stats.period.days') },
-						{ value: 'weeks', label: t('stats.period.weeks') },
-						{ value: 'months', label: t('stats.period.months') }
-					]}
-					onchange={choose}
-				/>
-			</div>
-			<p class="pb-2.5 text-xs text-fg-muted">{t('stats.periodNote')}</p>
+		<div class="border-t border-border pt-6">
+			<PeriodSelect {period} onchange={choose} note={t('stats.periodNote')} />
 		</div>
 
 		<section aria-labelledby="stats-downloads" class="grid grid-cols-[minmax(0,1fr)] gap-4">

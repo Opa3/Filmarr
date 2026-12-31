@@ -273,6 +273,9 @@ class Watcher:
                         position=found.position,
                         progress=found.progress,
                         paused=found.paused,
+                        bitrate=found.bitrate,
+                        remote=found.remote,
+                        reasons=found.transcode_reasons,
                     ),
                     now=run.now,
                 )
