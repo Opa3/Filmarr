@@ -8,6 +8,27 @@ Diese Datei wird nicht von Hand bearbeitet: Jeder Pull Request legt einen Schnip
 
 ## Unveröffentlicht
 
+## 0.11.0 – 2026-12-31
+
+Verkleinern mit mehr Qualität: feste Datenraten statt sehr kleiner Dateien, HDR-Filme werden
+nicht mehr zu dunkel, und auf Wunsch kommen auch große Dateien dran, die schon 1080p sind. Keine
+Migration, die Skills für Hermes bleiben, wie sie sind.
+
+### Neu
+
+- **Große Dateien verkleinern.** Unter Einstellungen → Verkleinern lassen sich jetzt auch Dateien
+  verkleinern, die schon 1080p sind, aber viel Platz brauchen, zum Beispiel Remux-Dateien. Die
+  Grenze ist einstellbar (Vorgabe 5 GB pro Stunde), der Schalter ist aus. Bereits Verkleinertes
+  wird nicht noch einmal verkleinert.
+
+### Geändert
+
+- Verkleinern: Die Qualität legt jetzt die Datenrate fest. „Mittel“ ergibt bei einem Film von zwei Stunden in 1080p H.264 etwa 5 GB, „Hoch“ etwa 8 GB, „Klein“ etwa 3 GB. Vorher wurden Dateien mit Intel Quick Sync sehr klein und unscharf.
+
+### Behoben
+
+- Verkleinern: HDR-Filme werden beim Umrechnen zu SDR nicht mehr zu dunkel. Die Farben rechnet jetzt der Prozessor um, Dekodieren und Kodieren bleiben auf der Grafikkarte.
+
 ## 0.10.0 – 2026-12-31
 
 Statistik zu Personen, zur Technik und dazu, wie viel Platz das Verkleinern bringt. Migrationen 0017
