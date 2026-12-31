@@ -191,7 +191,8 @@ const messages: Record<keyof typeof de, string> = {
 	'transcoding.container.keep': 'Keep (MP4 stays MP4, otherwise MKV)',
 	'transcoding.container.mp4': 'MP4',
 	'transcoding.settings.quality': 'Quality',
-	'transcoding.settings.quality.hint': 'Higher means larger files.',
+	'transcoding.settings.quality.hint':
+		'A two-hour film in 1080p H.264 comes out at about 8 GB (High), 5 GB (Medium) or 3 GB (Small), smaller with H.265 or 720p.',
 	'transcoding.quality.high': 'High',
 	'transcoding.quality.medium': 'Medium',
 	'transcoding.quality.small': 'Small',
