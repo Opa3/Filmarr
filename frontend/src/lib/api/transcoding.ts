@@ -4,6 +4,7 @@
  * are the section `transcoding`.
  */
 import { ApiError, apiRequest } from './client.ts';
+import type { StatsPeriod } from './stats.ts';
 import type { TitleKind } from './titles.ts';
 
 /** Section "transcoding" (backend/src/filmarr/core/settings/sections/transcoding.py). */
@@ -153,4 +154,52 @@ export type TranscodingCode = 'disabled' | 'unreachable';
 export function transcodingCode(error: unknown): TranscodingCode | null {
 	if (!(error instanceof ApiError)) return null;
 	return error.code === 'disabled' || error.code === 'unreachable' ? error.code : null;
+}
+
+/** Converted films or episodes together. */
+export interface SavedTally {
+	files: number;
+	before_bytes: number;
+	after_bytes: number;
+	/** Converting time of the `timed` files it is known for. */
+	seconds: number;
+	timed: number;
+}
+
+export interface SavedFile {
+	title_id: number | null;
+	kind: TitleKind;
+	name: string;
+	label: string;
+	before_bytes: number;
+	after_bytes: number;
+}
+
+/** `GET /transcoding/stats`: how much room converting has gained. */
+export interface SavingsStats {
+	period: StatsPeriod;
+	zone: string;
+	films: SavedTally;
+	episodes: SavedTally;
+	/** Bytes saved on films before the first bucket, for a running total. */
+	earlier_films: number;
+	earlier_episodes: number;
+	/** Per day, week (Monday) or month, oldest first; `films` and `episodes` in saved bytes. */
+	buckets: { start: string; files: number; films: number; episodes: number }[];
+	/** The files that gained the most. */
+	largest: SavedFile[];
+	/** Playing time over converting time. */
+	speed: number | null;
+	gpu_files: number;
+	cpu_files: number;
+	open_files: number;
+	open_bytes: number;
+	/** What the open files may gain if they shrink like the others did. */
+	expected_bytes: number | null;
+	since: string | null;
+}
+
+export function getSavingsStats(period: StatsPeriod, zone: string): Promise<SavingsStats> {
+	const params = new URLSearchParams({ period, tz: zone });
+	return apiRequest<SavingsStats>(`/transcoding/stats?${params}`);
 }

@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { addressParams } from '#lib/address.ts';
 	import { ApiError } from '#lib/api/client.ts';
 	import { problemOf } from '#lib/api/problems.ts';
+	import type { StatsPeriod } from '#lib/api/stats.ts';
 	import {
 		getTranscoding,
 		listTranscodeItems,
@@ -19,14 +21,19 @@
 	import { formatBytes, formatDateTime, formatRelative } from '#lib/format.ts';
 	import { i18n, t } from '#lib/i18n/index.svelte.ts';
 	import { reloadOnLive } from '#lib/live/live.ts';
+	import { readPeriod } from '#lib/stats/figures.ts';
 	import ItemRow from '#lib/transcoding/ItemRow.svelte';
+	import Savings from '#lib/transcoding/Savings.svelte';
+	import { readView, savingsSearch, type View } from '#lib/transcoding/savings.ts';
 	import { openCount, stateLine } from '#lib/transcoding/words.ts';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Shrink, TriangleAlert } from '@lucide/svelte';
 
 	/**
 	 * "Verkleinern" (docs/verkleinern.md): what Tdarr converts right now and why nothing does,
 	 * how much room was gained, and the files that are still open, done or left as they are.
+	 * "Statistik" tells what was gained over time (`?view=stats`).
 	 */
 	const PAGE_SIZE = 50;
 	/** While something runs its progress is worth asking for often; else once a minute. */
@@ -43,6 +50,23 @@
 	let notice = $state<string | null>(null);
 	/** Only the newest answer counts when the group changes quickly. */
 	let asked = 0;
+	let view = $state<View>(readView(addressParams()));
+	let period = $state<StatsPeriod>(readPeriod(addressParams()));
+
+	function show(next: View, chosen: StatsPeriod): void {
+		view = next;
+		period = chosen;
+		const search = savingsSearch(next, chosen);
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved, plus a query
+		void goto(`${resolve('/transcoding')}${search}`, { replace: true, shallow: true });
+	}
+
+	// The entry in the sidebar changes only the address: the page stays, so the view follows it.
+	afterNavigate((navigation) => {
+		if (navigation.type === 'enter' || navigation.type === 'goto') return;
+		view = readView(addressParams());
+		period = readPeriod(addressParams());
+	});
 
 	function failure(cause: unknown): ApiError {
 		return cause instanceof ApiError ? cause : new ApiError(null);
@@ -198,105 +222,121 @@
 		>
 	</EmptyState>
 {:else}
-	<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 uw:max-w-none">
-		<Card title={t('transcoding.state.title')}>
-			{#if !overview.enabled}
-				<p class="text-sm text-fg-muted">{t('transcoding.off.title')}.</p>
-			{:else if line}
-				<p class="text-sm">
-					{t(line.text)}
-					{#if line.link === 'connections'}
-						<a href={resolve('/settings/connections')} class="link"
-							>{t('transcoding.waiting.connections')}</a
-						>
-					{:else if line.link === 'settings'}
-						<a href={resolve('/settings/transcoding')} class="link">{t('transcoding.off.action')}</a
-						>
+	<div class="mb-6 max-w-xs">
+		<Segmented
+			label={t('transcoding.view')}
+			value={view}
+			options={[
+				{ value: 'overview', label: t('transcoding.view.overview') },
+				{ value: 'stats', label: t('transcoding.view.stats') }
+			]}
+			onchange={(value) => show(value, period)}
+		/>
+	</div>
+	{#if view === 'stats'}
+		<Savings {period} onperiod={(next) => show('stats', next)} />
+	{:else}
+		<div class="grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 uw:max-w-none">
+			<Card title={t('transcoding.state.title')}>
+				{#if !overview.enabled}
+					<p class="text-sm text-fg-muted">{t('transcoding.off.title')}.</p>
+				{:else if line}
+					<p class="text-sm">
+						{t(line.text)}
+						{#if line.link === 'connections'}
+							<a href={resolve('/settings/connections')} class="link"
+								>{t('transcoding.waiting.connections')}</a
+							>
+						{:else if line.link === 'settings'}
+							<a href={resolve('/settings/transcoding')} class="link"
+								>{t('transcoding.off.action')}</a
+							>
+						{/if}
+					</p>
+					{#if overview.detail}
+						<p class="text-xs [overflow-wrap:anywhere] text-fg-muted">{overview.detail}</p>
 					{/if}
-				</p>
-				{#if overview.detail}
-					<p class="text-xs [overflow-wrap:anywhere] text-fg-muted">{overview.detail}</p>
 				{/if}
-			{/if}
-			<dl class="grid grid-cols-2 gap-4 sm:grid-cols-4">
-				<div class="grid gap-0.5">
-					<dt class="text-xs text-fg-muted">{t('transcoding.summary.open')}</dt>
-					<dd class="font-semibold tabular-nums">
-						{t('transcoding.summary.openValue', {
-							count: openCount(overview.counts),
-							size: formatBytes(overview.open_bytes, i18n.locale)
-						})}
-					</dd>
-				</div>
-				<div class="grid gap-0.5">
-					<dt class="text-xs text-fg-muted">{t('transcoding.summary.saved')}</dt>
-					<dd class="font-semibold tabular-nums">
-						{formatBytes(overview.saved_bytes, i18n.locale)}
-					</dd>
-				</div>
-				<div class="grid gap-0.5">
-					<dt class="text-xs text-fg-muted">{t('transcoding.summary.done')}</dt>
-					<dd class="font-semibold tabular-nums">{overview.counts.done ?? 0}</dd>
-				</div>
-				<div class="grid gap-0.5">
-					<dt class="text-xs text-fg-muted">{t('transcoding.summary.excluded')}</dt>
-					<dd class="font-semibold tabular-nums">{overview.excluded}</dd>
-				</div>
-			</dl>
-			{#if overview.checked_at && overview.enabled}
-				<p class="text-xs text-fg-muted">
-					<time
-						datetime={overview.checked_at}
-						title={formatDateTime(overview.checked_at, i18n.locale)}
-						>{t('transcoding.checked', {
-							when: formatRelative(overview.checked_at, i18n.locale)
-						})}</time
-					>
-				</p>
-			{/if}
-		</Card>
-
-		{#if overview.active.length > 0}
-			<Card title={t('transcoding.active.title')} flush>
-				<RowList>
-					{#each overview.active as item (item.id)}
-						<ItemRow {item} onchange={changed} />
-					{/each}
-				</RowList>
+				<dl class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+					<div class="grid gap-0.5">
+						<dt class="text-xs text-fg-muted">{t('transcoding.summary.open')}</dt>
+						<dd class="font-semibold tabular-nums">
+							{t('transcoding.summary.openValue', {
+								count: openCount(overview.counts),
+								size: formatBytes(overview.open_bytes, i18n.locale)
+							})}
+						</dd>
+					</div>
+					<div class="grid gap-0.5">
+						<dt class="text-xs text-fg-muted">{t('transcoding.summary.saved')}</dt>
+						<dd class="font-semibold tabular-nums">
+							{formatBytes(overview.saved_bytes, i18n.locale)}
+						</dd>
+					</div>
+					<div class="grid gap-0.5">
+						<dt class="text-xs text-fg-muted">{t('transcoding.summary.done')}</dt>
+						<dd class="font-semibold tabular-nums">{overview.counts.done ?? 0}</dd>
+					</div>
+					<div class="grid gap-0.5">
+						<dt class="text-xs text-fg-muted">{t('transcoding.summary.excluded')}</dt>
+						<dd class="font-semibold tabular-nums">{overview.excluded}</dd>
+					</div>
+				</dl>
+				{#if overview.checked_at && overview.enabled}
+					<p class="text-xs text-fg-muted">
+						<time
+							datetime={overview.checked_at}
+							title={formatDateTime(overview.checked_at, i18n.locale)}
+							>{t('transcoding.checked', {
+								when: formatRelative(overview.checked_at, i18n.locale)
+							})}</time
+						>
+					</p>
+				{/if}
 			</Card>
-		{/if}
 
-		<Card title={t('transcoding.list.title')} flush>
-			<div class="border-b border-border px-4 py-3">
-				<div class="max-w-md">
-					<Segmented
-						label={t('transcoding.group')}
-						value={group}
-						options={groups}
-						onchange={(value) => (group = value)}
-					/>
-				</div>
-			</div>
-			{#if listed === null || items === null}
-				<p class="px-4 py-3 text-sm text-fg-muted">{t('common.loading')}</p>
-			{:else}
-				{#if listed.length === 0}
-					<p class="px-4 py-3 text-sm text-fg-muted">{emptyText}</p>
-				{:else}
+			{#if overview.active.length > 0}
+				<Card title={t('transcoding.active.title')} flush>
 					<RowList>
-						{#each listed as item (item.id)}
+						{#each overview.active as item (item.id)}
 							<ItemRow {item} onchange={changed} />
 						{/each}
 					</RowList>
-				{/if}
-				{#if items.length < total}
-					<div class="border-t border-border px-4 py-3">
-						<button type="button" class={button.secondary} disabled={loadingMore} onclick={more}>
-							{loadingMore ? t('common.loading') : t('transcoding.more')}
-						</button>
-					</div>
-				{/if}
+				</Card>
 			{/if}
-		</Card>
-	</div>
+
+			<Card title={t('transcoding.list.title')} flush>
+				<div class="border-b border-border px-4 py-3">
+					<div class="max-w-md">
+						<Segmented
+							label={t('transcoding.group')}
+							value={group}
+							options={groups}
+							onchange={(value) => (group = value)}
+						/>
+					</div>
+				</div>
+				{#if listed === null || items === null}
+					<p class="px-4 py-3 text-sm text-fg-muted">{t('common.loading')}</p>
+				{:else}
+					{#if listed.length === 0}
+						<p class="px-4 py-3 text-sm text-fg-muted">{emptyText}</p>
+					{:else}
+						<RowList>
+							{#each listed as item (item.id)}
+								<ItemRow {item} onchange={changed} />
+							{/each}
+						</RowList>
+					{/if}
+					{#if items.length < total}
+						<div class="border-t border-border px-4 py-3">
+							<button type="button" class={button.secondary} disabled={loadingMore} onclick={more}>
+								{loadingMore ? t('common.loading') : t('transcoding.more')}
+							</button>
+						</div>
+					{/if}
+				{/if}
+			</Card>
+		</div>
+	{/if}
 {/if}

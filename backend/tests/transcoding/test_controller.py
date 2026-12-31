@@ -290,6 +290,25 @@ async def test_a_finished_file_is_kept_until_nobody_watches(world: World) -> Non
     assert tdarr.accepted == [PATH]
 
 
+async def test_how_long_a_conversion_took_is_kept_without_the_wait_for_a_viewer(
+    world: World,
+) -> None:
+    tdarr = world.services.tdarr_
+    await world.request()
+    await world.tick()
+    tdarr.files[PATH] = converted()
+    world.services.jellyfin_.playing = [object()]
+    await world.tick(40)
+
+    world.services.jellyfin_.playing = []
+    await world.tick(120)
+
+    item = await world.item()
+    assert item.state is TranscodeState.REPLACING
+    assert item.converted_at == NOON + timedelta(minutes=40)
+    assert item.duration_seconds == 9000.0
+
+
 async def test_a_film_upgraded_while_it_converts_keeps_the_new_file(world: World) -> None:
     tdarr, radarr = world.services.tdarr_, world.services.radarr_
     await world.request()

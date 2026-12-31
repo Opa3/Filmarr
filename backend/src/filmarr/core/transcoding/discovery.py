@@ -200,7 +200,8 @@ def _reset(row: TranscodeItem) -> None:
     row.download_id = None
     row.seed_until = None
     row.progress = row.eta = row.encoder = None
-    row.queued_at = row.replaced_at = row.finished_at = None
+    row.queued_at = row.converted_at = row.replaced_at = row.finished_at = None
+    row.duration_seconds = None
     row.new_path = row.tdarr_path = None
     row.size_after = None
     row.before = {}

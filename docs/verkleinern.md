@@ -12,7 +12,8 @@ ausprobieren. **Das Original ist danach weg**, rückgängig machen lässt sich d
 Code: `backend/src/filmarr/core/transcoding/` (was passiert und wann), Adapter
 `integrations/transcoder/` (Tdarr, mit Filmarrs eigenem Plugin `tdarr_plugin.js`), Einstellungen
 `transcoding` (`core/settings/sections/transcoding.py`), Job `transcoding.run`
-(`jobs/handlers/transcoding.py`), API `api/v1/transcoding.py`, Migration `0016`, Seiten
+(`jobs/handlers/transcoding.py`), API `api/v1/transcoding.py`, Statistik
+`core/stats/savings.py`, Migrationen `0016` und `0017`, Seiten
 `frontend/src/routes/transcoding/` und `routes/settings/transcoding/`, Bausteine unter
 `frontend/src/lib/transcoding/`.
 
@@ -210,10 +211,38 @@ Prozessor und Grafikkarte ein.
 | Tdarr findet die Datei nicht | Tdarr muss die Medien unter denselben Pfaden sehen wie Radarr und Sonarr, sonst unter „Pfade“ übersetzen (`/data/media=/media`, mehrere mit `;`) |
 | Kein Encoder hat funktioniert | Der Bericht des Jobs in Tdarr sagt, warum |
 
+## Statistik
+
+Oben auf der Seite **Verkleinern** lässt sich von **Übersicht** auf **Statistik** umschalten (auch
+direkt unter `/transcoding?view=stats`):
+
+- **Zahlen:** wie viel insgesamt gespart ist und für etwa wie viele weitere Filme das Platz ist,
+  um wie viel die Dateien im Schnitt kleiner wurden, gespart pro Film und pro Folge, was bei den
+  offenen Dateien noch möglich ist, wie lange ein Film dauert und wie viele mit der Grafikkarte
+  gerechnet wurden.
+- **Verlauf:** gespart je Tag (30 Tage), Woche (12 Wochen) oder Monat (12 Monate), Filme und
+  Serien getrennt, wahlweise zusammengezählt. Die Werte stehen darunter auch als Tabelle.
+- **Größte Ersparnis:** die fünf Dateien, bei denen am meisten frei wurde.
+
+So wird gerechnet:
+
+- Jede fertig verkleinerte Datei zählt, auch wenn sie später gelöscht oder durch ein Upgrade
+  ersetzt wurde. Erst wenn die Verbindung zu Radarr oder Sonarr entfernt wird, fallen ihre
+  Zahlen weg.
+- **Noch möglich** ist eine Schätzung: Die offenen Dateien schrumpfen so wie die fertigen im
+  Schnitt. Sie steht erst ab drei fertigen Dateien da.
+- **Platz für weitere Filme** teilt das Gesparte durch die Größe eines verkleinerten Films im
+  Schnitt.
+- **Dauer** zählt vom Einreihen in Tdarr, bis die neue Datei fertig ist; das Warten, bis niemand
+  mehr schaut, gehört nicht dazu. „So schnell wie Abspielen“ teilt die Spieldauer durch diese
+  Zeit. Für Dateien, die mit 0.9.0 verkleinert wurden, ist die Spieldauer nicht bekannt, und die
+  Dauer reicht bis zur Übernahme der neuen Datei.
+
 ## Was gespeichert wird
 
 `transcode_items` hält jede Film- und Folgendatei über der Zielauflösung, mit Stand, Grund und
-Größe vorher und nachher; `transcode_exclusions` die Titel, die nie verkleinert werden;
+Größe vorher und nachher, dazu für die Statistik, wann die neue Datei fertig war und wie lange
+die Datei spielt; `transcode_exclusions` die Titel, die nie verkleinert werden;
 `transcode_status` in einer Zeile, warum gerade nichts läuft. Im Verlauf (`events`):
 `transcoding.requested` (wer „Jetzt verkleinern“ gedrückt hat), `transcoding.done`,
 `transcoding.failed`, `transcoding.torrent_removed`, `transcoding.torrent_kept`.
@@ -228,6 +257,7 @@ wenn das Verkleinern aus ist, und 502, wenn ein Dienst nicht antwortet:
 | --- | --- |
 | `GET /transcoding` | Stand: warum nichts läuft (`waiting`), die laufende Datei, Zahlen und gewonnener Platz |
 | `GET /transcoding/items` | Dateien seitenweise, `group` = `open`, `done` oder `left` |
+| `GET /transcoding/stats` | Die Statistik: Summen, Verlauf (`period` = `days`, `weeks` oder `months`, `tz`), größte Ersparnis |
 | `POST /transcoding/scan` | Dateien in Radarr und Sonarr neu einlesen |
 | `POST /transcoding/items/{id}/convert` | Eine Datei jetzt verkleinern (ohne Zeitfenster und Seedzeit) |
 | `GET /transcoding/titles/{id}` | Die Dateien eines Films oder einer Serie |
