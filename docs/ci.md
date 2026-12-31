@@ -34,8 +34,8 @@ Gemessen im Dezember 2026 auf `ubuntu-latest`, ohne Cache zwischen den Läufen:
 | Keine festen Host-Ports | Der Start-Test veröffentlicht keinen Port und prüft per `docker exec` im Container. |
 | Läufe stapeln sich nicht | `concurrency` pro Branch, ein neuer Lauf bricht den alten ab. |
 | Zeitlimit | 20 Minuten je Job. |
-| Minimale Rechte | `permissions: contents: read`, das Checkout speichert kein Token im Arbeitsverzeichnis. Nur der Job „… und veröffentlichen“ bekommt zusätzlich `packages: write`; er läuft nie für Pull Requests. |
-| Anmeldung bei GHCR | Nur im Veröffentlichungs-Job, mit dem `GITHUB_TOKEN` des Laufs und einer eigenen Docker-Konfiguration unter `$RUNNER_TEMP` (`DOCKER_CONFIG`). Eine gemeinsame Docker-Anmeldung des Runners wird nie angefasst; die Konfiguration wird am Ende gelöscht. |
+| Minimale Rechte | `permissions: contents: read`, das Checkout speichert kein Token im Arbeitsverzeichnis. Nur die Jobs „… und veröffentlichen“ und „latest …“ bekommen zusätzlich `packages: write`; sie laufen nie für Pull Requests. |
+| Anmeldung bei GHCR | Nur in diesen beiden Jobs, mit dem `GITHUB_TOKEN` des Laufs und einer eigenen Docker-Konfiguration unter `$RUNNER_TEMP` (`DOCKER_CONFIG`). Eine gemeinsame Docker-Anmeldung des Runners wird nie angefasst; die Konfiguration wird am Ende gelöscht. |
 | Fremder Code aus Pull Requests | Läuft nur auf GitHubs Wegwerf-Runnern, mit einem Token, das nur lesen darf, und ohne Secrets. Es gibt keinen `pull_request_target`-Auslöser und keinen selbst gehosteten Runner. |
 | Fremde Actions | Nur `actions/checkout`, festgenagelt auf einen Commit. |
 
@@ -44,12 +44,13 @@ beim lokalen Bauen nicht mit anderen Projekten.
 
 ## Jobs und Schritte
 
-Ein Lauf hat genau einen Job. Welcher es ist, hängt vom Auslöser ab:
+Ein Lauf baut in genau einem Job. Welcher es ist, hängt vom Auslöser ab:
 
 | Job | Wann | Rechte |
 | --- | --- | --- |
 | Prüfen, bauen und starten | Pull Requests (auch aus Forks), Start von Hand | nur lesen |
 | Prüfen, bauen, starten und veröffentlichen | Push auf `main`, Tags `v*`, nur in `Opa3/Filmarr` | zusätzlich `packages: write` |
+| latest auf das höchste Release setzen | nach dem Veröffentlichen | zusätzlich `packages: write` |
 
 Beide Jobs führen dieselben Schritte aus (im Workflow als YAML-Anker einmal beschrieben), der
 zweite lädt danach das Image hoch, das den Start-Test gerade bestanden hat:
@@ -74,8 +75,15 @@ Ausgerollt wird nie automatisch.
 | Tag `v1.2.3` | `1.2.3`, `1.2`, `sha-…` |
 | Tag `v1.2.3-rc.1` | `1.2.3-rc.1`, `sha-…` |
 
-Ein Versions-Tag muss zu `version` in `backend/pyproject.toml` passen. Es gibt kein `latest`;
-im Compose-Eintrag steht immer eine feste Version ([betrieb.md](betrieb.md)).
+Ein Versions-Tag muss zu `version` in `backend/pyproject.toml` passen.
+
+`latest` zeigt immer auf das höchste veröffentlichte Release, nie auf den Stand von `main`
+und nie auf eine Vorabversion. Dafür liest der Job „latest auf das höchste Release setzen“ nach
+jedem Hochladen die Releases auf GitHub, lässt Entwürfe, Vorabversionen und alles außer `vX.Y.Z`
+weg und gibt dem Image der höchsten Version zusätzlich den Namen `latest`. Gebaut wird dabei
+nichts. Ein später veröffentlichtes älteres Release bewegt `latest` darum nicht zurück, ein Tag
+ohne Release auf GitHub bewegt es gar nicht.
+Was davon in den Compose-Eintrag gehört, steht in [betrieb.md](betrieb.md#image-und-versionen).
 
 Das Paket ist mit dem Repository verknüpft (Label `org.opencontainers.image.source`), dadurch
 darf der `GITHUB_TOKEN` es beschreiben. Seine Sichtbarkeit stellt man getrennt vom Repository in
