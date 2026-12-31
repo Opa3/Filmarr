@@ -88,7 +88,7 @@ def summary(width: int = 3840, height: int = 1600, size: int = 60 * GIB, **value
 
 def converted(**values: Any) -> FileProgress:
     """A result Tdarr has ready: 1080p H.264, much smaller."""
-    output = {
+    output: dict[str, Any] = {
         "width": 1920,
         "height": 800,
         "size": 8 * GIB,
