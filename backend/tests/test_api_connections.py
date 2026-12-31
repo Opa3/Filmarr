@@ -67,6 +67,7 @@ async def test_the_kinds_say_what_a_connection_needs(client: httpx.AsyncClient) 
         "prowlarr",
         "jellyfin",
         "bazarr",
+        "tdarr",
     ]
     qbittorrent = kinds[4]
     assert qbittorrent["label"] == "qBittorrent"

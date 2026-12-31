@@ -88,6 +88,7 @@ from filmarr.integrations.registry import (
     build_adapter,
 )
 from filmarr.integrations.subtitles.base import SubtitleManager
+from filmarr.integrations.transcoder.base import Transcoder
 
 __all__ = [
     "AdapterNotAvailableError",
@@ -237,6 +238,9 @@ class Connections:
 
     def prowlarr(self) -> AbstractAsyncContextManager[IndexerManager]:
         return cast(AbstractAsyncContextManager[IndexerManager], self.open(ServiceKind.PROWLARR))
+
+    def tdarr(self) -> AbstractAsyncContextManager[Transcoder]:
+        return cast(AbstractAsyncContextManager[Transcoder], self.open(ServiceKind.TDARR))
 
     # ------------------------------------------------------------------------ checking
 

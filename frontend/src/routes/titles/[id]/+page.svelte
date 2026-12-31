@@ -20,6 +20,7 @@
 	import QueueItem from '#lib/titles/QueueItem.svelte';
 	import Seasons from '#lib/titles/Seasons.svelte';
 	import TitleSubtitles from '#lib/subtitles/TitleSubtitles.svelte';
+	import TitleTranscoding from '#lib/transcoding/TitleTranscoding.svelte';
 	import Timeline from '#lib/titles/Timeline.svelte';
 	import TitleBadge from '#lib/titles/TitleBadge.svelte';
 	import Track from '#lib/titles/Track.svelte';
@@ -343,6 +344,10 @@
 						{/key}
 					{/if}
 				</Card>
+
+				{#if !access.readOnly}
+					<TitleTranscoding titleId={title.id} />
+				{/if}
 			</div>
 		</div>
 	</div>

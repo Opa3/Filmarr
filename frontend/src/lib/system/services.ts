@@ -12,7 +12,8 @@ export const serviceName: Record<ConnectionKind, string> = {
 	qbittorrent: 'qBittorrent',
 	prowlarr: 'Prowlarr',
 	jellyfin: 'Jellyfin',
-	bazarr: 'Bazarr'
+	bazarr: 'Bazarr',
+	tdarr: 'Tdarr'
 };
 
 /** The services with a health check of their own. */

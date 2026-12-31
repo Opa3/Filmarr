@@ -168,6 +168,9 @@ class Sonarr(ArrAdapter):
         },
         missing_search="MissingEpisodeSearch",
         cutoff_search="CutoffUnmetEpisodeSearch",
+        rescan_command="RescanSeries",
+        rescan_parameter="seriesId",
+        file_resource="episodefile",
         webhook_events={
             **COMMON_WEBHOOK_EVENTS,
             "seriesadd": WebhookEventKind.TITLE_ADDED,
@@ -373,6 +376,15 @@ class Sonarr(ArrAdapter):
             raise ValueError("changing the monitoring needs at least one series")
         await self._call(
             "PUT", "/series/editor", json={"seriesIds": list(series_ids), "monitored": monitored}
+        )
+
+    async def set_episodes_monitored(self, episode_ids: Sequence[int], *, monitored: bool) -> None:
+        if not episode_ids:
+            raise ValueError("changing the monitoring needs at least one episode")
+        await self._call(
+            "PUT",
+            "/episode/monitor",
+            json={"episodeIds": list(episode_ids), "monitored": monitored},
         )
 
     async def set_quality_profile(self, series_ids: Sequence[int], profile_id: int) -> None:

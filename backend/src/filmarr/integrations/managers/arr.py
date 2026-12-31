@@ -69,6 +69,7 @@ from filmarr.integrations.managers.base import (
 from filmarr.integrations.managers.profiles import (
     canonical_format,
     canonical_profile,
+    capped_profile,
     format_wire,
     parse_format,
     profile_wire,
@@ -862,6 +863,12 @@ class Dialect:
     """``eventType`` of a webhook call, in lower case, with our word for it."""
     webhook_flags: Mapping[WebhookEventKind, tuple[str, ...]]
     """The switches of a notification that turn each event on."""
+    rescan_command: str
+    """The command that reads a title's folder again."""
+    rescan_parameter: str
+    """``movieId`` or ``seriesId``."""
+    file_resource: str
+    """``moviefile`` or ``episodefile``."""
     search_options: Mapping[str, Any] = field(default_factory=dict)
     entry_parameters: Mapping[str, str] = field(default_factory=dict)
     """Added to calls for the queue and the history (Sonarr: send the episode along)."""
@@ -1088,6 +1095,43 @@ class ArrAdapter:
             return Saved(id=profile_id, created=False, changed=False)
         await self._call("PUT", f"/qualityprofile/{profile_id}", json=wire)
         return Saved(id=profile_id, created=False, changed=True)
+
+    async def cap_quality_profile(self, profile_id: int, max_resolution: int) -> int:
+        profile = await self._json("GET", f"/qualityprofile/{profile_id}")
+        if not isinstance(profile, dict):
+            raise self._unexpected("quality profile")
+        try:
+            wire = capped_profile(profile, max_resolution)
+        except ValueError as exc:
+            raise IntegrationResponseError(f"{self.name}: cannot cap the profile: {exc}") from exc
+        if wire is None:
+            return profile_id
+        existing = next(
+            (
+                raw
+                for raw in objs(await self._json("GET", "/qualityprofile"))
+                if text(raw.get("name")) == wire["name"] and number(raw.get("id")) is not None
+            ),
+            None,
+        )
+        if existing is None:
+            created = await self._json("POST", "/qualityprofile", json=wire)
+            return entry_id(obj(created))
+        copy_id = entry_id(existing)
+        wire["id"] = copy_id
+        if canonical_profile(existing) != canonical_profile(wire):
+            await self._call("PUT", f"/qualityprofile/{copy_id}", json=wire)
+        return copy_id
+
+    async def rescan(self, title_id: int) -> None:
+        await self._start(self.dialect.rescan_command, **{self.dialect.rescan_parameter: title_id})
+
+    async def set_file_quality(self, file_id: int, quality: Quality) -> None:
+        path = f"/{self.dialect.file_resource}/{file_id}"
+        current = await self._json("GET", path)
+        if not isinstance(current, dict):
+            raise self._unexpected("file")
+        await self._call("PUT", path, json={**current, "quality": quality_json(quality)})
 
     async def download_clients(self) -> list[ManagerDownloadClient]:
         def parse(raw: Json) -> ManagerDownloadClient:

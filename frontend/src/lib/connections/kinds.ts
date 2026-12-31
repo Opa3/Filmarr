@@ -29,7 +29,8 @@ export const kindTexts: Record<ConnectionKind, KindTexts> = {
 	},
 	prowlarr: { purpose: 'connections.prowlarr.purpose', apiKey: 'connections.prowlarr.apiKey' },
 	jellyfin: { purpose: 'connections.jellyfin.purpose', apiKey: 'connections.jellyfin.apiKey' },
-	bazarr: { purpose: 'connections.bazarr.purpose', apiKey: 'connections.bazarr.apiKey' }
+	bazarr: { purpose: 'connections.bazarr.purpose', apiKey: 'connections.bazarr.apiKey' },
+	tdarr: { purpose: 'connections.tdarr.purpose', apiKey: 'connections.tdarr.apiKey' }
 };
 
 /** The kinds that have options (`categories`). */

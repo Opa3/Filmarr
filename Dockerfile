@@ -28,7 +28,12 @@ COPY frontend/ ./
 COPY docs/hermes/SKILL.md /app/docs/hermes/SKILL.md
 
 FROM frontend-deps AS frontend-check
-RUN pnpm lint && pnpm check && pnpm test && touch /frontend-ok
+# Filmarr's Tdarr plugin is JavaScript and lives with the backend; Node tests it.
+COPY backend/src/filmarr/integrations/transcoder/tdarr_plugin.js /app/backend/src/filmarr/integrations/transcoder/
+COPY backend/tests/integrations/transcoder/tdarr_plugin.test.js /app/backend/tests/integrations/transcoder/
+RUN pnpm lint && pnpm check && pnpm test \
+    && node --test /app/backend/tests/integrations/transcoder/tdarr_plugin.test.js \
+    && touch /frontend-ok
 
 FROM frontend-deps AS frontend-build
 RUN pnpm build

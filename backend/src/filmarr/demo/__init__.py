@@ -54,6 +54,8 @@ async def prepare_demo_connections(
     created: list[ServiceKind] = []
     async with session_factory() as session:
         for kind in ServiceKind:
+            if kind is ServiceKind.TDARR:
+                continue  # the demo world converts nothing
             if await connection_of_kind(session, kind) is not None:
                 continue
             await create_connection(

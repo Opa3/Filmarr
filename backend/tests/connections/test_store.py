@@ -55,6 +55,7 @@ def test_the_catalog_knows_every_kind_once_in_the_order_of_the_page() -> None:
         ServiceKind.PROWLARR,
         ServiceKind.JELLYFIN,
         ServiceKind.BAZARR,
+        ServiceKind.TDARR,
     ]
     assert {info.kind: info.default_port for info in KINDS}[ServiceKind.BAZARR] == 6767
     assert {info.kind for info in KINDS if info.webhooks} == {

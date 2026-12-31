@@ -15,12 +15,16 @@ export const connectionKinds = [
 	'qbittorrent',
 	'prowlarr',
 	'jellyfin',
-	'bazarr'
+	'bazarr',
+	'tdarr'
 ] as const;
 export type ConnectionKind = (typeof connectionKinds)[number];
 
-/** `api_key_or_login`: qBittorrent takes an API key (from 5.2 on) or user and password. */
-export type Authentication = 'api_key' | 'api_key_or_login';
+/**
+ * `api_key_or_login`: qBittorrent takes an API key (from 5.2 on) or user and password.
+ * `api_key_optional`: Tdarr takes a key only while its sign-in is on.
+ */
+export type Authentication = 'api_key' | 'api_key_or_login' | 'api_key_optional';
 
 /**
  * `unknown`: not checked yet; `down`: not reachable; `auth_failed`: the service does not let

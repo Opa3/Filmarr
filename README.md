@@ -137,6 +137,7 @@ Zum Betreiben: [docs/installation.md](docs/installation.md) mit der Beispiel-Com
   [Buchvorlagen: auf welchem Buch ein Film beruht](docs/buchvorlagen.md),
   [Statistik](docs/statistik.md)
 - [Qualitätsregeln: Auflösung, Größe, Sprachen als Profil in Radarr, Sonarr und Bazarr](docs/qualitaet.md)
+- [Verkleinern: große Dateien mit Tdarr auf 1080p rechnen und Platz sparen](docs/verkleinern.md)
 - [KI-Hilfen: Anbieter, Ersatz bei Fehlern, Grenzen, Protokoll](docs/ki.md)
 - [Einführung: Einrichtungs-Assistent und Rundgang](docs/einfuehrung.md)
 - Die Dienste im Einzelnen: [Radarr und Sonarr](docs/radarr-sonarr.md),

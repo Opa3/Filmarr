@@ -951,6 +951,19 @@ class MediaManager(ServiceAdapter, Protocol):
         its scores name have to exist. Sends nothing when it matches already."""
         ...
 
+    async def cap_quality_profile(self, profile_id: int, max_resolution: int) -> int:
+        """The profile ``profile_id`` where it allows nothing above ``max_resolution``, else a
+        copy of it that does not (made or brought up to date)."""
+        ...
+
+    async def rescan(self, title_id: int) -> None:
+        """Read the folder of a film or series again."""
+        ...
+
+    async def set_file_quality(self, file_id: int, quality: Quality) -> None:
+        """Change which quality the file of a film or episode counts as."""
+        ...
+
     async def download_clients(self) -> list[ManagerDownloadClient]: ...
 
     # -------------------------------------------------------------------------- queue
@@ -1268,6 +1281,10 @@ class SeriesManager(MediaManager, Protocol):
     async def set_quality_profile(self, series_ids: Sequence[int], profile_id: int) -> None:
         """Put these series on a quality profile."""
         ...
+
+    async def set_episodes_monitored(
+        self, episode_ids: Sequence[int], *, monitored: bool
+    ) -> None: ...
 
     async def set_season_monitored(
         self, series_id: int, season_number: int, *, monitored: bool

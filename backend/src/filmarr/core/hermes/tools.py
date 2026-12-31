@@ -686,7 +686,7 @@ class HermesTools:
             if service["state"] != ConnectionState.OK.value
         ]
         present = {row.kind for row in rows}
-        missing = [info.label for info in KINDS if info.kind not in present]
+        missing = [info.label for info in KINDS if info.kind not in present and not info.add_on]
         if not rows:
             sentences = [self._say("status.nothing")]
         elif not problems:

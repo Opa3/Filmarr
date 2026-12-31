@@ -23,6 +23,7 @@ ADAPTER_MODULES: dict[ServiceKind, str] = {
     ServiceKind.SABNZBD: "filmarr.integrations.download_clients.sabnzbd",
     ServiceKind.QBITTORRENT: "filmarr.integrations.download_clients.qbittorrent",
     ServiceKind.PROWLARR: "filmarr.integrations.indexers.prowlarr",
+    ServiceKind.TDARR: "filmarr.integrations.transcoder.tdarr",
 }
 """Where the adapter of each kind lives. Each module offers ``build(config, *, transport)``."""
 

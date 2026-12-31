@@ -505,6 +505,7 @@ def _from_torrent(entry: Mapping[str, Any]) -> Download:
             ratio=_fraction(entry.get("ratio")),
             upload_speed=_whole(entry.get("upspeed")),
             seeding_time=timedelta(seconds=seeding_time) if seeding_time is not None else None,
+            content_path=_text(entry.get("content_path")) or None,
             last_activity_at=_moment(entry.get("last_activity")),
         ),
     )

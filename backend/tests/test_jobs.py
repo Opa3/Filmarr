@@ -932,6 +932,7 @@ async def test_the_handlers_of_this_version_register_themselves(
         "filmarr.jobs.handlers.suggestions",
         "filmarr.jobs.handlers.summary",
         "filmarr.jobs.handlers.sync",
+        "filmarr.jobs.handlers.transcoding",
     ]
     assert set(registry.kinds) == {
         "ai.advise",
@@ -956,6 +957,7 @@ async def test_the_handlers_of_this_version_register_themselves(
         "sync.medium",
         "sync.slow",
         "sync.now",
+        "transcoding.run",
     }
     assert {job.name for job in registry.recurring} == {
         "ai.purge_calls",
@@ -973,6 +975,7 @@ async def test_the_handlers_of_this_version_register_themselves(
         "sync.fast",
         "sync.medium",
         "sync.slow",
+        "transcoding.run",
     }
 
 

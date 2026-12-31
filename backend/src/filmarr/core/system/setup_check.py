@@ -267,6 +267,8 @@ class SetupChecker:
             except Exception:  # the stored credentials do not belong to the current key
                 probes.append(Probe(info.kind, None, unreadable=True))
                 continue
+            if config is None and info.add_on:
+                continue
             probes.append(Probe(info.kind, config))
         outcomes = await asyncio.gather(
             *(self._status(probe.config) for probe in probes if probe.config is not None)

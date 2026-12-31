@@ -27,6 +27,7 @@ class ServiceKind(StrEnum):
     SABNZBD = "sabnzbd"
     QBITTORRENT = "qbittorrent"
     PROWLARR = "prowlarr"
+    TDARR = "tdarr"
 
 
 @dataclass(frozen=True)

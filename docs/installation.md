@@ -98,6 +98,7 @@ ist die, unter der ein Mensch den Dienst im Browser öffnet; leer nimmt Filmarr 
 | qBittorrent | wie in Radarr unter Settings → Download Clients | Benutzer und Passwort der WebUI, wie in Radarr eingetragen; ab qBittorrent 5.2 geht auch ein API-Key | – | nichts; Kategorien in Filmarr leer lassen |
 | Prowlarr | wie in den Indexern von Radarr, ohne die Nummer am Ende | Settings → General → Security → API Key | – | nichts |
 | Bazarr | `http://bazarr:6767` | Settings → General → Security → API Key | – | nichts |
+| Tdarr (nur zum [Verkleinern](verkleinern.md)) | `http://tdarr:8266` | Tools → API Keys | – | „Auto accept successful transcodes“ aus lassen |
 
 - **Kategorien** (SABnzbd, qBittorrent): Leer heißt, Filmarr nimmt die Kategorien, die Radarr
   und Sonarr bei sich für den Client eingetragen haben, und lässt alle anderen Downloads (etwa

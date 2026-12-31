@@ -28,6 +28,7 @@ import { email, language, matrix, ntfy, push, webhook } from '#lib/notifications
 import { summaryForm } from '#lib/notifications/summary.ts';
 import { playbackSettings } from '#lib/playback/settings.ts';
 import { qualitySettings } from '#lib/quality/settings.ts';
+import { transcodingSettings } from '#lib/transcoding/settings.ts';
 import { updates } from '#lib/updates/section.ts';
 import type { SectionDef } from '../form.ts';
 import { general } from '../general.ts';
@@ -60,7 +61,8 @@ const serviceNames: Record<(typeof connectionKinds)[number], string> = {
 	qbittorrent: 'qBittorrent',
 	prowlarr: 'Prowlarr',
 	jellyfin: 'Jellyfin',
-	bazarr: 'Bazarr'
+	bazarr: 'Bazarr',
+	tdarr: 'Tdarr'
 };
 
 /** One card per kind of service: what Filmarr needs it for, and where its API key is found. */
@@ -176,6 +178,7 @@ export const catalog: Readonly<Record<string, readonly CatalogPart[]>> = {
 			keywords: ['quality.last.title']
 		})
 	],
+	'/settings/transcoding': [form(transcodingSettings)],
 	'/settings/ai': [
 		form(aiSettings),
 		form(suggestionsSettings),

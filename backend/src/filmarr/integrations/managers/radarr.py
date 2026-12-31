@@ -101,6 +101,9 @@ class Radarr(ArrAdapter):
         },
         missing_search="MissingMoviesSearch",
         cutoff_search="CutoffUnmetMoviesSearch",
+        rescan_command="RescanMovie",
+        rescan_parameter="movieId",
+        file_resource="moviefile",
         webhook_events={
             **COMMON_WEBHOOK_EVENTS,
             "movieadded": WebhookEventKind.TITLE_ADDED,
